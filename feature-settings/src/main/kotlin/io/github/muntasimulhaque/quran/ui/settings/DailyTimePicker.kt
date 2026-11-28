@@ -123,6 +123,16 @@ private val FooterRoom = ControlMetrics.Target + Space.Block + Space.Gutter
  * the interface's own digits, so the page says the hour in the reader's
  * language.
  *
+ * **The 24 hour subject stays the hour alone** (owner decision, 23.9). The
+ * 12 hour subject carries its period beside it because that hour does not say
+ * which half of the day it is; the 24 hour number already does, so a phone
+ * set to it draws `08` with no AM/PM. No `hr` or `hour` follows either: in
+ * English that reads as a duration, and the number is already a clock. The
+ * row that opened the page keeps its `08:00` summary, and the page's title,
+ * tape, and sentence say what the number is. CLDR draws the line the same
+ * way: day periods belong to 12 hour patterns, and its hour-only pattern for
+ * English and Bangla is `HH`.
+ *
  * The line under the tape says what the hour means: the ayah arrives around
  * it. It is the page's only sentence, and it is the promise the batched alarm
  * can keep. Set is the page's one answer and Cancel its quiet exit, in the
