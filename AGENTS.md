@@ -147,6 +147,7 @@ as a dead letter.
 | `ui-kit/` | the theme and palettes, the hand-drawn icons, the shared rows and shapes (the text button, the icon button, the confirm sheet), the rich text and tajweed views, the small formatters |
 | `content-assets/` | the faces the app ships |
 | `tools/` | the offline pipeline (`--args="help"` lists it), with `word-audio` cutting the pronunciation pack; `tools/icons/forge.py` draws every icon and the feature graphic |
+| `scripts/` | the accessibility gate: a time-boxed install and the four classes' counted result |
 | `content/` | `quran.db`, `packs/`, `bundled/`, `word-audio/`, `manifest.json`, `recitation-manifest.json`, `catalog.json`, `build-report.json`, `surah-names-bn.json`, `audio-sources.json`, `audio-edges.txt`, `audit-report.md`; `raw/` is local and gitignored |
 | `licenses/` | the SIL Open Font License the six open faces ship under, wired into the app's assets |
 | `play-store/` | the listing, the store cards per form factor and the frames they are composed from, the hand-off AAB |
@@ -244,6 +245,7 @@ as a dead letter.
 ./gradlew :tools:run --args="storecards --check"       # the store cards match their frames
 ./gradlew :data:connectedDebugAndroidTest   # an instrumented audit, never a release gate
 ./gradlew :app:connectedDebugAndroidTest    # an instrumented audit, never a release gate
+bash scripts/accessibility.sh               # the accessibility leg, counted; see Release
 ./gradlew :tools:run --args="help"          # the content pipeline, every step
 ```
 
@@ -319,12 +321,15 @@ The accessibility classes are the phone's own ear, and no JVM gate can hear:
 a session whose diff touches any file under `feature-reading/`,
 `feature-search/`, `feature-settings/`, `ui-kit/`, or
 `app/src/main/kotlin/io/github/muntasimulhaque/quran/ui/reader/` runs
-`AccessibilityTest`, `LargeTextTest`, `ReadingSemanticsTest`, and
-`KeyboardFocusTest` on `quran_phone` before the hand-off, with the
-clean-install trap respected, and the hand-off says so. Any other session
-skips them and the hand-off says that too. The trigger is a path, never a
-judgment: a path is a fact a diff can be checked against, and whether a
-change touches accessibility is an opinion.
+`scripts/accessibility.sh` on `quran_phone` before the hand-off, with the
+clean-install trap respected, and the hand-off says so. The script gives each
+install three minutes and fails unless `AccessibilityTest`, `LargeTextTest`,
+`ReadingSemanticsTest`, and `KeyboardFocusTest` each ran, no test failed or
+was ignored, and the four counts add up to the runner's own. A Gradle exit of
+0 with a zero-test result is a red leg, not a pass (owner decision, 23.9).
+Any other session skips them and the hand-off says that too. The trigger is a
+path, never a judgment: a path is a fact a diff can be checked against, and
+whether a change touches accessibility is an opinion.
 
 The bundle comes from the newest green `build` run on `main`, not the first
 one after the version bump, and signing is proved by `jarsigner`'s words and
