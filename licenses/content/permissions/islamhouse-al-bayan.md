@@ -60,3 +60,9 @@ The two addresses printed in the book, `albayaninstt@gmail.com` and
 `albayaneducation1@gmail.com` was sent, but this grant is the answer; no
 further publisher address is needed. The grant is the evidence the About page
 and the store record cite.
+
+## Reply sent
+
+The thank-you reply was sent on 29 November 2026 at 14:14. It confirms the
+four conditions and points to the 24.1 update. It is filed in
+`licenses/content/requests/Al-Bayan Simple Translation_ both publisher addresses bounced_ can you forward or confirm_ (1).eml`.

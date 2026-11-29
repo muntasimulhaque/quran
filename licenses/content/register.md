@@ -22,7 +22,7 @@ https://github.com/muntasimulhaque/quran.
 | Recitations, Minshawi and Husary | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | Ask for the upstream publisher if QUL is not the rights holder |
 | Word pronunciation, Alafasy | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The same email covers the recording |
 | Quran metadata and surah introductions | QUL | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The same email covers the metadata |
-| Al-Bayan Simple Translation | Al-Bayan Foundation, via IslamHouse | admin@islamhouse.com | granted 29 Nov 2026 by Abdullah Radman, IslamHouse.com | Text and footnotes unchanged; source IslamHouse.com with https://islamhouse.com/bn/books/263558/; app free; report errors. Evidence: licenses/content/permissions/islamhouse-al-bayan.md |
+| Al-Bayan Simple Translation | Al-Bayan Foundation, via IslamHouse | admin@islamhouse.com | granted 29 Nov 2026 by Abdullah Radman, IslamHouse.com; thank-you reply sent 29 Nov | Text and footnotes unchanged; source IslamHouse.com with https://islamhouse.com/bn/books/263558/; app free; report errors. Evidence: licenses/content/permissions/islamhouse-al-bayan.md |
 | Quranic Arabic Corpus morphology | Kais Dukes, maintained by the quran.com team | info@quran.foundation; sckd@leeds.ac.uk (bounced) | combined email 12:18 and focused follow-up 13:34, awaiting reply | info@ is the route; the Leeds address is dead |
 | Tanzil Uthmani reference | Tanzil, CC BY 3.0 | none needed | public license | Attribution and no changes, as the license requires |
 | quran-align timings | cpfair, CC BY 4.0 | none needed | public license | Attribution, as the license requires |
