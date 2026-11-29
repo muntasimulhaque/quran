@@ -64,8 +64,10 @@ when a newer version ships, on Wi-Fi only.
 
 Credits: Quran text by the King Fahd Complex for the Printing of the Holy
 Quran, audited against the QUL QPC text, with Tanzil as the independent
-cross-reference. Translation by Saheeh International via QuranEnc. Tafsir
-Ibn Kathir and the recitations via the Quranic Universal Library by Tarteel, and the recitations' word timings by quran-align.
+cross-reference. Translation by Saheeh International via QuranEnc, and the
+Bangla Al-Bayan translation via IslamHouse.com. Tafsir Ibn Kathir and the
+recitations via the Quranic Universal Library by Tarteel, and the recitations'
+word timings by quran-align.
 The app's About page names each source and records each dataset's licensing
 status from the content manifest. The source code is MIT.
 
