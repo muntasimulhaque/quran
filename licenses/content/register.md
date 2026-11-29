@@ -17,31 +17,34 @@ https://github.com/muntasimulhaque/quran.
 | QPC Hafs text and tajweed, word by word and ayah by ayah | KFGQPC, via QUL | info@qurancomplex.gov.sa | none yet | Covers QUL resources 58, 87, and the Hafs font 245 |
 | Saheeh International | Noor International Center, via QuranEnc | info@quranenc.com | none yet | Discloses the 3:32 published reading and the missing 7:143 note 403 |
 | Ibn Kathir, English | Dar-us-Salam, via QUL | riyadh@dar-us-salam.com, info@darussalamksa.com | none yet | Asks who the rights holder is if Dar-us-Salam is not |
-| Ibn Kathir, Bangla | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
-| Word-by-word English and Bangla, roots | QUL, credited to Quran.com | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
-| Recitations, Minshawi and Husary | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue; ask for the upstream publisher |
-| Word pronunciation, Alafasy | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
-| Quran metadata and surah introductions | QUL | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
-| Al-Bayan Simple Translation | Al-Bayan Foundation, via IslamHouse | albayaninstt@gmail.com (bounced), noorbadie@yahoo.com, admin@islamhouse.com | address not found for albayaninstt@gmail.com | Resend to noorbadie@yahoo.com, cc admin@islamhouse.com |
-| Quranic Arabic Corpus morphology | Kais Dukes, maintained by the quran.com team | sckd@leeds.ac.uk (bounced), info@quran.foundation (sent) | rejected by the University mail system | The GPL question is in the combined 29 November email; a focused follow-up is recommended |
+| Ibn Kathir, Bangla | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The support inbox auto-replied that it is not monitored |
+| Word-by-word English and Bangla, roots | QUL, credited to Quran.com | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The same email also asks Quran Foundation |
+| Recitations, Minshawi and Husary | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | Ask for the upstream publisher if QUL is not the rights holder |
+| Word pronunciation, Alafasy | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The same email covers the recording |
+| Quran metadata and surah introductions | QUL | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The same email covers the metadata |
+| Al-Bayan Simple Translation | Al-Bayan Foundation, via IslamHouse | noorbadie@yahoo.com, admin@islamhouse.com | sent 29 Nov, awaiting reply | albayaninstt@gmail.com bounced; the printed edition lists noorbadie@yahoo.com |
+| Quranic Arabic Corpus morphology | Kais Dukes, maintained by the quran.com team | info@quran.foundation; sckd@leeds.ac.uk (bounced) | combined email sent 29 Nov, awaiting reply | A focused follow-up is recommended; the Leeds address is dead |
 | Tanzil Uthmani reference | Tanzil, CC BY 3.0 | none needed | public license | Attribution and no changes, as the license requires |
 | quran-align timings | cpfair, CC BY 4.0 | none needed | public license | Attribution, as the license requires |
 | Fonts, OFL and KFGQPC | TypeTogether, Google, KFGQPC | KFGQPC copy sent | none yet | The font license files travel in the package |
 
+The QUL public record is issue 1145:
+https://github.com/TarteelAI/quranic-universal-library/issues/1145
+
 ## The bounced addresses
 
 - `albayaninstt@gmail.com` does not exist. The printed edition also lists
-  `noorbadie@yahoo.com`; use that, and cc IslamHouse so the publisher can be
-  reached through the electronic edition's channel.
+  `noorbadie@yahoo.com`; the request was resent there on 29 November, cc
+  IslamHouse, so the publisher can be reached through the electronic edition's
+  channel.
 - `sckd@leeds.ac.uk` is rejected by the University of Leeds mail system. The
   corpus contact page lists only that address. The site says the corpus is
   maintained by the quran.com team, so `info@quran.foundation` is the route;
   the combined word-by-word and corpus email already went there on 29
   November, and a focused follow-up is the cleaner record.
-- `support@tarteel.ai` auto-replies that the inbox is not monitored. The QUL
-  FAQ asks for a GitHub issue, and the QUL issue template names
-  `naveed.ahmad@tarteel.ai` for licensing. The partnership form and the QUL
-  Discord are the other routes.
+- `support@tarteel.ai` auto-replies that the inbox is not monitored. QUL
+  issue 1145 is open, and the request was sent to `naveed.ahmad@tarteel.ai` on
+  29 November. The partnership form and the QUL Discord are the other routes.
 
 ## If a reply arrives
 

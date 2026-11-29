@@ -1,0 +1,83 @@
+MIME-Version: 1.0
+Date: Sun, 29 Nov 2026 13:06:08 +0600
+Message-ID: <CAE9G2KSkBC0PexYfo9meBLGOmyjkVw-ta7mg8dxwbPx2uZc--g@mail.gmail.com>
+Subject: Licensing permission request: QUL resources in a free Quran app
+From: Muntasim Ul Haque <muntasim.haque@gmail.com>
+To: naveed.ahmad@tarteel.ai
+Content-Type: multipart/alternative; boundary="000000000000786895066164ed45"
+
+--000000000000786895066164ed45
+Content-Type: text/plain; charset="UTF-8"
+
+Assalamu alaikum,
+
+I am Muntasim Ul Haque, developer of Quran: The Noble Book, a free Android
+Quran reader with no ads, no accounts, and no in-app purchases (package
+io.github.muntasimulhaque.quran). The source is public at
+https://github.com/muntasimulhaque/quran and the app is currently in closed
+testing on Google Play (
+https://play.google.com/store/apps/details?id=io.github.muntasimulhaque.quran),
+with a public release planned soon.
+
+I am asking for written confirmation that the app may redistribute the QUL
+resources it uses and for the exact attribution or license line you
+require. The resources are the QPC Hafs script and font, the English and
+Bangla word-by-word lists and roots, Ibn Kathir in English and Bangla, the
+surah introductions and Quran metadata, the Minshawi and Husary
+recitations, the Alafasy word pronunciation, the Saheeh cross-check, and
+the Al-Bayan translation.
+
+The app is free, and nothing is sold. The Quran text, translations, and
+tafsir are not edited by hand, and every file is verified by SHA-256.
+Content is distributed through Google Play and the project's own GitHub
+Releases.
+
+I sent the same request to support@tarteel.ai and received the automated
+reply that the inbox is not monitored. The QUL issue template names your
+address for licensing, so I am writing here. I have also opened a public
+issue with the full resource list:
+https://github.com/TarteelAI/quranic-universal-library/issues/1145
+
+I can send the About page, content/manifest.json, and the exact files for
+review. I am happy to add any license text or attribution you require.
+
+Jazak Allah khair,
+
+Muntasim Ul Haque
+https://github.com/muntasimulhaque/quran
+
+--000000000000786895066164ed45
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr">Assalamu alaikum,<br><br>I am Muntasim Ul Haque, developer=
+ of Quran: The Noble Book, a free Android Quran reader with no ads, no acco=
+unts, and no in-app purchases (package io.github.muntasimulhaque.quran). Th=
+e source is public at <a href=3D"https://github.com/muntasimulhaque/quran" =
+target=3D"_blank">https://github.com/muntasimulhaque/quran</a> and the app =
+is currently in closed testing on Google Play (<a href=3D"https://play.goog=
+le.com/store/apps/details?id=3Dio.github.muntasimulhaque.quran" target=3D"_=
+blank">https://play.google.com/store/apps/details?id=3Dio.github.muntasimul=
+haque.quran</a>), with a public release planned soon.=C2=A0=C2=A0<br><br>I =
+am asking for written confirmation that the app may redistribute the QUL re=
+sources it uses and for the exact attribution or license line you require. =
+The resources are the QPC Hafs script and font, the English and Bangla word=
+-by-word lists and roots, Ibn Kathir in English and Bangla, the surah intro=
+ductions and Quran metadata, the Minshawi and Husary recitations, the=C2=A0=
+Alafasy word pronunciation, the Saheeh cross-check, and the Al-Bayan transl=
+ation.<br><br>The app is free, and nothing is sold. The Quran text, transla=
+tions, and tafsir are not edited by hand, and every file is verified by SHA=
+-256. Content is distributed through Google Play and the project&#39;s own =
+GitHub Releases.<br><br>I sent the same request to <a href=3D"mailto:suppor=
+t@tarteel.ai">support@tarteel.ai</a> and received the automated reply that =
+the inbox is not monitored. The QUL issue template names your address for l=
+icensing, so I am writing here. I have also opened a public issue with the =
+full resource list: <a href=3D"https://github.com/TarteelAI/quranic-univers=
+al-library/issues/1145">https://github.com/TarteelAI/quranic-universal-libr=
+ary/issues/1145</a>=C2=A0<br><br>I can send the About page, content/manifes=
+t.json, and the exact files for review. I am happy to add any license text =
+or attribution you require.<br><br>Jazak Allah khair,<br><br><div>Muntasim =
+Ul Haque<br><a href=3D"https://github.com/muntasimulhaque/quran">https://gi=
+thub.com/muntasimulhaque/quran</a>=C2=A0</div></div>
+
+--000000000000786895066164ed45--
