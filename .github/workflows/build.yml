@@ -146,6 +146,13 @@ jobs:
       - name: Store cards check
         run: ./gradlew :tools:run --args="storecards --check" --console=plain
 
+      # The feature graphic is drawn from the content database on every run,
+      # so this proves the committed file is the drawing the code makes today:
+      # a color, a measure, or a verse that moved is named here and not on a
+      # store page.
+      - name: Feature graphic check
+        run: ./gradlew :tools:run --args="graphic --check" --console=plain
+
       - name: Lint
         run: ./gradlew :app:lintDebug --console=plain
 

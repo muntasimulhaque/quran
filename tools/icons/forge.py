@@ -10,10 +10,10 @@
 # emit writes: app/src/main/res/drawable/ic_launcher_foreground.xml and
 # ic_launcher_monochrome.xml, ic_shortcut_mark.xml, the five mipmap legacy
 # tiles, ic_share_mark and ic_book_mark at mdpi through xxxhdpi,
-# play-store/icon-512.png, and play-store/feature-graphic-1024x500.png.
-# The icon is rebuilt with the repo's own ink on its paper field; the feature
-# graphic is the lapis reading card, set in the repo's own Literata and
-# carrying a real capture from the committed tablet frames.
+# play-store/icon-512.png.
+# The icon is rebuilt with the repo's own ink on its paper field, and the
+# feature graphic is no longer drawn here: it is `tools graphic`, which draws
+# it from the content database (owner decision, 24.3).
 # The drawing traces the owner's reference set: the pages are sail arcs
 # diving into a spine that ends at the V where the two pages meet, each
 # plank folds onto the page's outer edge, and each lower end meets the
@@ -529,7 +529,7 @@ def raster_canvas(size, ss=SS):
 
 def draw_fg(im, scale, cx, cy, ss=SS, dy=0.0, stroke=None, halo=None, stand=None):
     """draw the full fg layer set on any canvas; the icon's surfaces pass the
-    icon's one weight and ink, the banner keeps the defaults."""
+    icon's one weight and ink, and everything else takes the drawing's own."""
     stroke = STROKE if stroke is None else stroke
     halo = HALO if halo is None else halo
     stand = GOLD if stand is None else stand
@@ -671,180 +671,21 @@ def book_mark_png(size, out=None):
 def book_mark_ids():
     return [plank(), mir_segs(plank()), wedge_arc(), mir_segs(wedge_arc()), book_silhouette()]
 
-# --------------------------------------------------------------------- banner
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LITERATA = os.path.join(ROOT, 'content-assets/src/main/res/font/literata_variable.ttf')
-INTERF    = os.path.join(ROOT, 'content-assets/src/main/res/font/inter_variable.ttf')
-READING_FRAME = os.path.join(ROOT, 'play-store/frames/tablet10/01-reading.png')
-STORE_ICON = os.path.join(ROOT, 'play-store/icon-512.png')
-# Ayat al-Kursi's ink inside the ten inch capture, its mark's own ink box, and
-# the column the verse may not leave: the 16:9 centre crop keeps 68 to 956, so
-# the verse is held inside 856 and no line is ever cut (owner decision, 22.9).
-BANNER_VERSE_BOX = (672, 336, 1888, 744)
-BANNER_VERSE_WIDTH = 856
-BANNER_MARK_BOX = (86, 113, 426, 399)
-BANNER_MARK_HEIGHT = 50
-BANNER_LOCK_TOP = 20
-BANNER_NAME_SIZE = 40
-BANNER_CAPTION = 'THE NOBLE BOOK'
-
-def _font(path, size, weight=None):
-    try:
-        f = ImageFont.truetype(path, size)
-        if weight:
-            try:
-                f.set_variation_by_name(weight)
-            except Exception:
-                pass
-        return f
-    except Exception:
-        return None
-
-def ink_alpha(crop, floor=246, gain=1.75, cut=10):
-    """A captured page's luminance as ink, with nothing re-set or reshaped.
-
-    The ten inch frame already holds the QPC Hafs print, its diacritics, its
-    tajweed shapes, and the closing medallion. Reading each pixel's luminance
-    into one alpha field lets the banner paint the verse in the theme's own
-    ink while every glyph keeps the shape the app drew (owner decision, 22.9).
-    """
-    alpha = Image.new('L', crop.size)
-    src = crop.load()
-    dst = alpha.load()
-    for y in range(crop.height):
-        for x in range(crop.width):
-            r, g, b = src[x, y]
-            luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-            value = round(max(0, min(255, (floor - luminance) * gain)))
-            dst[x, y] = 0 if value < cut else value
-    return alpha
-
-def banner_lockup(canvas, draw):
-    """The colophon: the app's own mark beside the app's own name, one line.
-
-    The store graphic is a printed page, so its head is set the way a page's
-    head is: the mark and the name at one optical size, the book's own name
-    tracked beneath, and a single flat gold rule. Nothing here is a copy of a
-    Material header; it is the icon's drawing and the theme's type
-    (owner decision, 22.9).
-    """
-    icon = Image.open(STORE_ICON).convert('RGB')
-    mark = icon.crop(BANNER_MARK_BOX)
-    title = _font(LITERATA, BANNER_NAME_SIZE, 'Regular')
-    if title is None:
-        raise RuntimeError('the display typeface is missing: ' + LITERATA)
-    cap = _font(INTERF, 12, 'Regular')
-    if cap is None:
-        raise RuntimeError('the label typeface is missing: ' + INTERF)
-
-    bbox = draw.textbbox((0, 0), 'Quran', font=title)
-    name_w, name_h = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    mark_h = BANNER_MARK_HEIGHT
-    mark_w = round(mark.width * mark_h / mark.height)
-    gap = 18
-    left = (canvas.width - (mark_w + gap + name_w)) / 2
-    mark = mark.resize((mark_w, mark_h), Image.LANCZOS)
-    canvas.paste(mark, (round(left), round(BANNER_LOCK_TOP + (name_h - mark_h) / 2)))
-    draw.text(
-        (left + mark_w + gap - bbox[0], BANNER_LOCK_TOP - bbox[1]),
-        'Quran',
-        font=title,
-        fill=INK,
-    )
-
-    cap_top = BANNER_LOCK_TOP + name_h + 16
-    track = 5.0
-    widths = [draw.textlength(c, font=cap) for c in BANNER_CAPTION]
-    total = sum(widths) + track * (len(BANNER_CAPTION) - 1)
-    x = (canvas.width - total) / 2
-    for c, w in zip(BANNER_CAPTION, widths):
-        draw.text((x, cap_top), c, font=cap, fill=(120, 104, 72))
-        x += w + track
-
-    rule_top = cap_top + 20
-    draw.rectangle(
-        (canvas.width / 2 - 34, rule_top, canvas.width / 2 + 34, rule_top + 2),
-        fill=GOLD,
-    )
-    return rule_top
-
-def banner_png(out=None):
-    """The page is the store's face: Ayat al-Kursi, set as a reading.
-
-    The graphic is one printed page, not a card of the app. The head is the
-    colophon and the body is the whole Ayat al-Kursi at the width Play's
-    commonest crop keeps, in the theme's ink on the theme's paper, with no
-    gradient, panel, device, or slogan anywhere: the Book is the promise and
-    the verse is the proof (owner decision, 22.9).
-    """
-    W, H = 1024, 500
-    canvas = Image.new('RGB', (W, H), PAPER)
-    draw = ImageDraw.Draw(canvas)
-    rule_top = banner_lockup(canvas, draw)
-
-    if not os.path.isfile(READING_FRAME):
-        raise RuntimeError('the committed reading frame is missing: ' + READING_FRAME)
-    with Image.open(READING_FRAME) as opened:
-        source = opened.convert('RGB')
-    if source.size != (2560, 1800):
-        raise RuntimeError(
-            'the committed reading frame is %dx%d, not 2560x1800: %s'
-            % (source.size[0], source.size[1], READING_FRAME)
-        )
-    crop = source.crop(BANNER_VERSE_BOX)
-    if crop.size != (1216, 408):
-        raise RuntimeError('the Ayat al-Kursi crop is not 1216x408')
-
-    band_top = rule_top + 20
-    fit = min(BANNER_VERSE_WIDTH / crop.width, (H - band_top - 22) / crop.height)
-    width = int(crop.width * fit)
-    height = int(crop.height * fit)
-    x = (W - width) // 2
-    y = round(band_top + (H - band_top - 22 - height) / 2)
-
-    verse = Image.new('RGB', crop.size, INK)
-    verse.putalpha(ink_alpha(crop))
-    verse = verse.resize((width, height), Image.LANCZOS)
-
-    canvas = canvas.convert('RGBA')
-    canvas.alpha_composite(verse, (x, y))
-    result = canvas.convert('RGB')
-    if out:
-        result.save(out)
-    return result
+# The feature graphic lives in :tools, not here. This file drew it as a crop
+# of the ten inch capture, and a crop of a capture is a liability: the box was
+# measured against the 22.6 frame, so the 23.0 recapture left the drawing
+# cutting a different verse and slicing its English at the canvas edge, and
+# the verse it held is fifty words, which at the width Play gives the graphic
+# is a gray field and not a sentence. The store's face is drawn from the
+# content database now, by `./gradlew :tools:run --args=graphic`, and tested
+# against Play's own cutoff band by :tools:test (owner decision, 24.3).
+#
+# What stays here is the mark: the drawing every icon surface carries, and
+# the store icon and its crops, which the graphic recolors from.
+STORE_ICON = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__)))), 'play-store/icon-512.png')
 
 # ------------------------------------------------------------------- preview
-def banner_crops(im, out):
-    """The banner on the shapes Play and a thumbnail can give it."""
-    full = im
-    views = [
-        ('16:9 center', full.crop((68, 0, 956, 500)).resize((480, 270), Image.LANCZOS)),
-        ('4:3 center', full.crop((179, 0, 845, 500)).resize((360, 270), Image.LANCZOS)),
-        ('1:1 stress', full.crop((262, 0, 762, 500)).resize((250, 250), Image.LANCZOS)),
-        ('320x156 thumbnail', full.resize((320, 156), Image.LANCZOS)),
-    ]
-    play = full.convert('RGBA')
-    overlay = Image.new('RGBA', play.size, (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    od.ellipse((464, 202, 560, 298), fill=(255, 255, 255, 205))
-    od.polygon([(498, 226), (498, 274), (542, 250)], fill=(30, 30, 30, 225))
-    play = Image.alpha_composite(play, overlay).convert('RGB').resize((640, 312), Image.LANCZOS)
-
-    sheet = Image.new('RGB', (1600, 1220), (229, 230, 232))
-    draw = ImageDraw.Draw(sheet)
-    draw.text((20, 18), 'Full 1024x500', fill=(30, 30, 30))
-    sheet.paste(full, (20, 42))
-    draw.text((20, 568), 'Play button at center, scaled', fill=(30, 30, 30))
-    sheet.paste(play, (20, 592))
-    x = 1070
-    y = 42
-    for label, view in views:
-        draw.text((x, y - 24), label, fill=(30, 30, 30))
-        sheet.paste(view, (x, y))
-        y += view.height + 62
-    sheet.save(out)
-
-
 def preview():
     """Render every surface family into TEMP. Nothing lands in the repo."""
     out = os.environ.get('TEMP', r'C:/Users/zn/AppData/Local/Temp')
@@ -931,8 +772,6 @@ def preview():
     mono.save(W('mark_mono.png'))
 
     share_png(96, W('mark_share.png'))
-    banner = banner_png(W('mark_banner.png'))
-    banner_crops(banner, W('mark_banner_crops.png'))
     print('previews written:', out)
 
 def emit():
@@ -972,7 +811,6 @@ def emit():
         share_png(size // 2, os.path.join(root, f'app/src/main/res/drawable-{name}/ic_share_mark.png'))
         book_mark_png(size // 2, os.path.join(root, f'ui-kit/src/main/res/drawable-{name}/ic_book_mark.png'))
     render_store(512, os.path.join(root, 'play-store/icon-512.png'))
-    banner_png(out=os.path.join(root, 'play-store/feature-graphic-1024x500.png'))
     print('emitted')
 
 if __name__ == '__main__':

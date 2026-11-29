@@ -1,6 +1,20 @@
+The card's foot and the home screen show one drawing. The feature graphic is
+a cover and not a page: the app's own lapis field, its mark beside its own
+name in Literata, one flat gold rule, and then one verse, its Saheeh
+translation, and its reference, closing with the print's own medallion. The
+verse is 96:1, the first words revealed and the sentence the app exists to
+keep, drawn from the content database on every build rather than cropped from
+a capture, so it cannot drift from the reading and a correction to the text
+reaches the store's face on the same build it reaches the page. Every mark
+stands inside the band Google keeps for its promotional placements, 15
+percent at the top and 20 percent at the sides and the foot, and the drawing
+is read back pixel by pixel by `:tools:test` to prove it. There is no
+gradient, panel, device, or slogan anywhere. The file is 1024 x 500, 24-bit
+PNG with no alpha.
+
 # Store kit
 
-Version: 24.2 (versionCode 244)
+Version: 24.3 (versionCode 245)
 
 ## Listing
 
@@ -119,7 +133,8 @@ is submitted by the account owner.
 
 ## Graphics
 
-The icon and the feature graphic are made; the store cards are composed from
+The icon is drawn by `tools/icons/forge.py` and the feature graphic by
+`./gradlew :tools:run --args="graphic"`; the store cards are composed from
 real captures by `./gradlew :tools:run --args="storecards"`, one folder per
 form factor Play asks for. Every screen inside a card is the screenshot test's
 own capture of the whole display, unedited. The card around it is the store's:
@@ -173,20 +188,25 @@ the silhouette with no ground, because the shade reads only its alpha channel
 and paints the shape in the notification color. The share card carries the
 drawing in the card's own ink beside the name, on the card's own paper, so the
 card's foot and the home screen show one drawing. The feature graphic is
-the page itself: one printed page of the theme's paper, its head the
-colophon of the app's own mark beside its own name in Literata with the
-book's name tracked beneath and one flat gold rule, and its body the whole
-Ayat al-Kursi, set at the width Play's 16:9 crop keeps, in the theme's ink
-with its tajweed shapes and its closing medallion exactly as the ten inch
-capture drew them. There is no gradient, panel, device, or slogan anywhere:
-the Book is the promise and the verse is the proof. The file is
-1024 x 500, 24-bit PNG with no alpha.
+a cover and not a page: the app's own lapis field, its mark beside its own
+name in Literata, one flat gold rule, and then one verse, its Saheeh
+translation, and its reference, closing with the print's own medallion. The
+verse is 96:1, the first words revealed and the sentence the app exists to
+keep, drawn from the content database on every build rather than cropped
+from a capture, so it cannot drift from the reading and a correction to the
+text reaches the store's face on the same build it reaches the page. Every
+mark stands inside the band Google keeps for its promotional placements, 15
+percent at the top and 20 percent at the sides and the foot, and `:tools`
+reads the drawing back pixel by pixel to prove it. There is no gradient,
+panel, device, or slogan anywhere. The file is 1024 x 500, 24-bit PNG with
+no alpha.
 
 Play Console alt text:
 
 - App icon: "An open Quran on a rehal, drawn in dark ink on warm paper."
-- Feature graphic: "The Quran's opening mark and name above Ayat al-Kursi,
-  set in dark ink on a warm paper page."
+- Feature graphic: "The Quran's mark and name in white on a deep blue
+  field, above the first verse revealed, Recite in the name of your Lord
+  who created, with its English and its reference."
 
 The cards are current, composed on this machine in one pass from the frames
 behind them: the phone card at 1080 x 1920, the seven inch card at
@@ -247,6 +267,9 @@ What each set shows, in order:
 The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
+
+## Release notes (24.3, 467 characters)
+24.3 gives the store a new cover. The feature graphic is the app's own deep blue field, its mark and name, one gold rule, and the first verse revealed, Recite in the name of your Lord who created, with its English and its reference, drawn from the app's own content so it can never drift from the reading. The app is unchanged: the same text, translations, tafsirs, recitations, and content database, with every setting where it was. No ads, no trackers, no accounts.
 
 ## Release notes (23.9, 430 characters)
 Saving an ayah now says so, with an Undo that takes back the bookmark and keeps any note you wrote. A verse you type is always answered: 2:255, juz 30, or kahf 10, whatever the filters say, and the References chip is gone because a place you type is not a thing to filter. The reading also teaches the word-by-word gesture once. Text, translations, tafsirs, recitations, and word lists unchanged. No ads, no trackers, no accounts.

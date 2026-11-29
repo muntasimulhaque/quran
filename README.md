@@ -201,7 +201,7 @@ read `content/raw/`, the owner's own exports, which are not in the repository.
 | `feature-reading/`, `feature-search/`, `feature-browse/`, `feature-playback/`, `feature-settings/` | One surface each: the reading, the search sheet, Surahs and Juz and Last Read and Saved, the pill and the player, the settings hub and its pages |
 | `app/` | The shell: the one activity, the view model, the screen that composes the features, the daily ayah's scheduler and notification |
 | `content-assets/` | The typefaces the app ships |
-| `tools/` | The offline pipeline that builds every dataset, and `tools/icons/forge.py`, which draws every icon and the feature graphic |
+| `tools/` | The offline pipeline that builds every dataset; `graphic` draws the store's feature graphic from the content database, and `tools/icons/forge.py` draws every icon |
 | `benchmark/` | The startup profile's generator, development only, never in the bundle |
 
 Every settled design decision lives in the KDoc beside the code it decided,
@@ -210,71 +210,71 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**24.2 (versionCode 244).** The word highlight now waits for the measured
-voice (owner decision, 24.2). The shipped word table is quran-align's 2016 cut;
-its own author measured 73 ms of mean error with a 139 ms spread, and the app's
-sample measured a median of 40 to 50 ms with a ninetieth percentile of 120 to
-140 ms. The app now measures every shipped file against its own recording and
-moves a word change from a silence to the voice that follows it. The whole JVM
-suite, `checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`
-were green on this machine.
+**24.3 (versionCode 245).** The store has a new face, and it is drawn rather
+than photographed (owner decision, 24.3). The feature graphic was a crop of
+the ten inch capture, and a crop of a capture is two liabilities: its box was
+measured against the 22.6 frame, so the 23.0 recapture left the code cutting a
+different verse and slicing the English at the canvas edge, and the verse it
+held, Ayat al-Kursi, is fifty words, which at the width Play gives the graphic
+is a gray field and not a sentence. It also put ink about 110 pixels outside
+each side of the band Google keeps for its promotional placements. The whole
+JVM suite, `checkdb`, `search`, `storecards --check`, `graphic --check`, lint,
+and `assembleDebug` were green on this machine.
 
-The measurement is `tools audio snaps`. It reads the pinned source files,
-checks each one against its SHA-256, and asks the same question `audio edges`
-asks: where is the voice and where is the silence. A boundary the aligner
-placed inside a silence moves to the next onset the audio proves, a word it
-left with no region takes the onset between its neighbours, and the first word
-is pinned to the file's measured first voice. A boundary inside continuous
-speech is left exactly as the aligner cut it: no energy envelope can say where
-one word ends in legato, and inventing a boundary is what the sacred-text rule
-forbids. A correction is written only when the onset differs by at least 80 ms,
-which is longer than the instrument's own step.
+The graphic is a cover now. `./gradlew :tools:run --args="graphic"` reads
+96:1 from the content database, the app's one Arabic face shapes it with the
+JVM's own text layout, and the drawing is made at four times the store's size
+and folded down by a block average instead of a filter: the app's lapis field,
+its mark recolored from the store icon,
+its name in Literata, one flat gold rule, the verse with the print's own
+medallion closing it, the Saheeh translation, and the reference. Every part is
+read and never typed, so a correction to the text reaches the store's face on
+the same build it reaches the page. Nothing is cropped from a capture, so the
+image cannot drift from the app again.
 
-The table is `content/word-snaps.txt`, an app asset beside `audio-edges.txt`.
-It holds 1,388 starts: 1,332 boundaries moved, with a median move of 110 ms and
-a ninetieth percentile of 210 ms, and 56 words added, which is 56 of the 94
-words the aligner left resting. The other 38 have no onset the audio can
-separate from the word before them. The reading lays the measured starts over
-the pack's regions as the playlist is built, so the correction is monotonic: it
-waits longer for the voice, or pins the first word to it, and it never makes a
-word earlier except the first, which lands on the measured first voice. The
-recitation packs and `content/quran.db` are untouched, so no pack moved.
+The letters and their marks are the database's own, and the joins are the
+face's: this print meets two letters in a waist thinner than a store pixel,
+so at this size a speck of the field shows at an intersection, exactly as it
+does in the app's own reading at its own reading size. The drawing fills the
+run as one shape and closes it with a hairline of its own ink, which is as
+far as a picture can go: the marks themselves are the sacred text.
 
-Thirteen source files came back from the CDN as 414-byte error pages. The
-measurement's own SHA-256 check refused them, a re-fetch replaced all thirteen,
-and the finished run measured 12,472 of 12,472 files. The table's hash is
-`6de016533b588dc8358376e4323713a4ab6c6f8f357ded22ff10517a1e4b2e60`.
+Two tests hold it. `FeatureGraphicTest` draws the graphic, reads every pixel
+back, and fails unless the ink stands inside the band Google states as 15
+percent at the top and 20 percent at the sides and the foot, unless the field
+and the words are the theme's own tones cited from `Color.kt`, unless the
+verse and its translation are the database's own rows, and unless the footnote
+markers the reading turns into taps are gone from the one line the graphic
+sets. `FeatureGraphicCommandTest` proves the command writes the file at the
+listing's path and that `graphic --check` names a missing or edited one.
+`graphic --check` joins the gates, so a reprocessed verse, a moved measure, or a
+color that left the palette is a red build and not a store page.
 
-The Quran text, both translations, both tafsirs, the recitations, and the word
-lists are unchanged. `content/quran.db` hashes
+The medallion is drawn rather than typed. The device's shaper applies the
+KFGQPC face's contextual substitution, so the reading appends the number and
+the face wraps it in the rosette; Java2D applies no such substitution, and a
+bare run of the digits draws bare. So the graphic draws the sign and seats the
+number inside it, and the test reads both ink boxes to prove that the rosette
+does not move with the number and that a three-digit number still stands in
+its opening.
+
+The Quran text, both translations, both tafsirs, the recitations, the word
+lists, and the packs are unchanged. `content/quran.db` hashes
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`
-and `checkdb` verified it; no dataset moved, so no pack changed. The manifest
-gains the measured table's source, license, size, and checksum.
+and `checkdb` verified it.
 
-The JVM suite is 664 tests across 108 classes. The new table has its own gate:
-it must cover all 12,472 files, every row must name a drawn word, and the
-measured starts must keep each ayah's word order. No still surface changed, so
-the three committed store sets stand and no capture leg ran. The diff does not
-touch an accessibility path, so the accessibility classes were not owed. The
-instrumented work was skipped: the wash's arithmetic and the table are measured
-on the JVM, and no device class measures the wash itself.
+The JVM suite is 676 tests across 110 classes, twelve of them new. No surface
+inside the app changed, so the three committed store sets stand and no capture
+leg ran; the graphic stopped depending on a capture, which is the same change
+that removes that dependency from the release. The diff touches `tools/`,
+`play-store/`, and the records, and no path the accessibility trigger names,
+so the accessibility classes were not owed. The instrumented work was skipped:
+nothing in the app runs differently, and the graphic is measured on the JVM.
 
-**What changed in 24.2.** The word highlight waits for the measured voice where
-the aligner had placed the boundary in a silence, and 56 words that had no
-region now light. The corrections are measured from the shipped recordings and
-travel as an app asset; the Quran text, both translations, both tafsirs, the
-recitations, and the packs are unchanged.
-
-The signed bundle comes from `build` run 46273791853, green on `main` for the
-commit `3454e5d8`: the whole JVM suite, `checkdb`, `search`,
-`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
-`quran-24.2-vc244.aab` has SHA-256
-`1916ee845fcb6e9d4d491542e8e5eada40de84cdc56d834e58825a36432a5a83`.
-`jarsigner` reads `jar verified`, the manifest carries `24.2` and `244`, and
-the upload certificate is the same key 21.4 through 24.1 shipped under, SHA-256
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
-The 24.2 bundle was submitted for Play review, and the hand-off copy in
-`play-store/aab/` was deleted once Play had it.
+**What changed in 24.3.** The store's feature graphic is the cover drawn from
+the content database: the app's lapis field, its mark and name, one gold rule,
+and 96:1 with its translation and its reference, every mark inside the band
+Google keeps, with the old crop of the ten inch capture gone from the generator.
 
 **What changed in 22.7.** The page follows the reciter by measured time
 (owner decision, 22.7). The word timings of both recitations were cut against a

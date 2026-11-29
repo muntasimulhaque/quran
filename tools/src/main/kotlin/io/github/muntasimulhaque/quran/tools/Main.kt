@@ -35,9 +35,18 @@ fun main(args: Array<String>) {
                 2
             }
         }
+        "graphic" -> when (val option = args.getOrNull(1)) {
+            null -> FeatureGraphic(root).run(checkOnly = false)
+            "--check" -> FeatureGraphic(root).run(checkOnly = true)
+            else -> {
+                println("unknown option: $option")
+                2
+            }
+        }
         "help", "--help" -> {
-            println("usage: tools <verify|audit|search|audio|build|fonts|fetch|checkdb|packs|word-audio|storecards>")
+            println("usage: tools <verify|audit|search|audio|build|fonts|fetch|checkdb|packs|word-audio|storecards|graphic>")
         println("       tools storecards [--check]")
+        println("       tools graphic [--check]")
         println("       tools packs [build|publish]")
         println("       tools audio [sample|bundle|packs|publish|edges|words|snaps]")
         println("       tools audio edges [resume]")

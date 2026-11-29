@@ -146,7 +146,7 @@ as a dead letter.
 | `feature-settings/` | the settings hub and its pages |
 | `ui-kit/` | the theme and palettes, the hand-drawn icons, the shared rows and shapes (the text button, the icon button, the confirm sheet), the rich text and tajweed views, the small formatters |
 | `content-assets/` | the faces the app ships |
-| `tools/` | the offline pipeline (`--args="help"` lists it), with `word-audio` cutting the pronunciation pack; `tools/icons/forge.py` draws every icon and the feature graphic |
+| `tools/` | the offline pipeline (`--args="help"` lists it), with `word-audio` cutting the pronunciation pack and `graphic` drawing the store's feature graphic from the content database; `tools/icons/forge.py` draws every icon |
 | `scripts/` | the accessibility gate: a time-boxed install and the four classes' counted result |
 | `content/` | `quran.db`, `packs/`, `bundled/`, `word-audio/`, `manifest.json`, `recitation-manifest.json`, `catalog.json`, `build-report.json`, `surah-names-bn.json`, `audio-sources.json`, `audio-edges.txt`, `word-snaps.txt`, `audit-report.md`; `raw/` is local and gitignored |
 | `licenses/` | the SIL Open Font License the six open faces ship under, wired into the app's assets |
@@ -243,6 +243,7 @@ as a dead letter.
 ./gradlew :tools:run --args="checkdb"                  # the content gate build.yml runs
 ./gradlew :tools:run --args="search"                   # the content gate build.yml runs
 ./gradlew :tools:run --args="storecards --check"       # the store cards match their frames
+./gradlew :tools:run --args="graphic --check"          # the feature graphic matches its code
 ./gradlew :data:connectedDebugAndroidTest   # an instrumented audit, never a release gate
 ./gradlew :app:connectedDebugAndroidTest    # an instrumented audit, never a release gate
 bash scripts/accessibility.sh               # the accessibility leg, counted; see Release
@@ -259,8 +260,9 @@ release starts.
 A release is three steps and no more.
 
 1. **Gates.** The `gates` job of `build.yml` is the release gate: the whole JVM
-   suite, `checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`,
-   run locally with the commands in Verify. Nothing else gates a release.
+   suite, `checkdb`, `search`, `storecards --check`, `graphic --check`, lint,
+   and `assembleDebug`, run locally with the commands in Verify. Nothing else
+   gates a release.
 2. **Version and record.** `versionCode` by 1, `versionName` up one tenth
    within the major line. Write the release notes and the README status, and
    move the release before this one into `RELEASES.md`; the hand-off record

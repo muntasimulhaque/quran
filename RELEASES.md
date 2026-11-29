@@ -5,6 +5,74 @@ summarized on the [front page](README.md); the releases before it are written
 in full below. The reason a decision was made lives in the KDoc beside the code
 it decided, tagged `owner decision`, and in `git log`.
 
+## 24.2
+
+**24.2 (versionCode 244).** The word highlight now waits for the measured
+voice (owner decision, 24.2). The shipped word table is quran-align's 2016 cut;
+its own author measured 73 ms of mean error with a 139 ms spread, and the app's
+sample measured a median of 40 to 50 ms with a ninetieth percentile of 120 to
+140 ms. The app now measures every shipped file against its own recording and
+moves a word change from a silence to the voice that follows it. The whole JVM
+suite, `checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`
+were green on this machine.
+
+The measurement is `tools audio snaps`. It reads the pinned source files,
+checks each one against its SHA-256, and asks the same question `audio edges`
+asks: where is the voice and where is the silence. A boundary the aligner
+placed inside a silence moves to the next onset the audio proves, a word it
+left with no region takes the onset between its neighbours, and the first word
+is pinned to the file's measured first voice. A boundary inside continuous
+speech is left exactly as the aligner cut it: no energy envelope can say where
+one word ends in legato, and inventing a boundary is what the sacred-text rule
+forbids. A correction is written only when the onset differs by at least 80 ms,
+which is longer than the instrument's own step.
+
+The table is `content/word-snaps.txt`, an app asset beside `audio-edges.txt`.
+It holds 1,388 starts: 1,332 boundaries moved, with a median move of 110 ms and
+a ninetieth percentile of 210 ms, and 56 words added, which is 56 of the 94
+words the aligner left resting. The other 38 have no onset the audio can
+separate from the word before them. The reading lays the measured starts over
+the pack's regions as the playlist is built, so the correction is monotonic: it
+waits longer for the voice, or pins the first word to it, and it never makes a
+word earlier except the first, which lands on the measured first voice. The
+recitation packs and `content/quran.db` are untouched, so no pack moved.
+
+Thirteen source files came back from the CDN as 414-byte error pages. The
+measurement's own SHA-256 check refused them, a re-fetch replaced all thirteen,
+and the finished run measured 12,472 of 12,472 files. The table's hash is
+`6de016533b588dc8358376e4323713a4ab6c6f8f357ded22ff10517a1e4b2e60`.
+
+The Quran text, both translations, both tafsirs, the recitations, and the word
+lists are unchanged. `content/quran.db` hashes
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`
+and `checkdb` verified it; no dataset moved, so no pack changed. The manifest
+gains the measured table's source, license, size, and checksum.
+
+The JVM suite is 664 tests across 108 classes. The new table has its own gate:
+it must cover all 12,472 files, every row must name a drawn word, and the
+measured starts must keep each ayah's word order. No still surface changed, so
+the three committed store sets stand and no capture leg ran. The diff does not
+touch an accessibility path, so the accessibility classes were not owed. The
+instrumented work was skipped: the wash's arithmetic and the table are measured
+on the JVM, and no device class measures the wash itself.
+
+**What changed in 24.2.** The word highlight waits for the measured voice where
+the aligner had placed the boundary in a silence, and 56 words that had no
+region now light. The corrections are measured from the shipped recordings and
+travel as an app asset; the Quran text, both translations, both tafsirs, the
+recitations, and the packs are unchanged.
+
+The signed bundle comes from `build` run 46273791853, green on `main` for the
+commit `3454e5d8`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.2-vc244.aab` has SHA-256
+`1916ee845fcb6e9d4d491542e8e5eada40de84cdc56d834e58825a36432a5a83`.
+`jarsigner` reads `jar verified`, the manifest carries `24.2` and `244`, and
+the upload certificate is the same key 21.4 through 24.1 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The 24.2 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it.
+
 ## 24.1
 
 **24.1 (versionCode 243).** The Al-Bayan translation's About credit now names
