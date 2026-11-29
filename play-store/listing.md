@@ -1,6 +1,6 @@
 # Store kit
 
-Version: 24.1 (versionCode 243)
+Version: 24.2 (versionCode 244)
 
 ## Listing
 
