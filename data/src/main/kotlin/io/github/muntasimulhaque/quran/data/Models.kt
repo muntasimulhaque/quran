@@ -238,11 +238,19 @@ sealed interface ReferenceNote {
  * off: the promise of the search sheet is one field over everything the
  * reader has, and the filters are there for the reader who is drowning in
  * results, not for one who is looking.
+ *
+ * **A typed reference is not one of these** (owner decision, 23.9). The six
+ * fields below are places a word can be found. A reference is the answer
+ * itself: a reader who typed 2:255 named one verse, and there is nothing
+ * left to narrow, so a chip for it could only ever mean "do not understand
+ * 2:255", which is a broken field and not a filter. The typed forms are read
+ * on every query by `ContentDatabase.search`, whatever is off here, and the
+ * Surah names field keeps its place because a name is a source as well as a
+ * place: it also matches names written inside the text.
  */
 data class SearchSources(
     val text: Boolean = true,
     val surahs: Boolean = true,
-    val references: Boolean = true,
     val words: Boolean = true,
     val translations: Boolean = true,
     val tafsirs: Boolean = true,
@@ -251,11 +259,50 @@ data class SearchSources(
 ) {
     /** True while at least one source is on; a search with none has nothing to read. */
     val any: Boolean
-        get() = text || surahs || references || words || translations || tafsirs || notes
+        get() = text || surahs || words || translations || tafsirs || notes
 
     /** The whole library, which is where every search starts. */
     companion object {
         val ALL = SearchSources()
+
+        /**
+         * The set a saved window left behind, in the order the flags were
+         * written.
+         *
+         * Six flags is the shape this build saves. Seven is a window saved by
+         * the build that still offered a References chip: that flag stood
+         * second, and it is dropped rather than shifted into a neighbor, since
+         * a reference is not a source any more and the chips after it keep
+         * their own answers (owner decision, 23.9). Five is the shape from
+         * before notes existed, and a restored window from it has no notes to
+         * search, which is the state it was saved in.
+         *
+         * The arithmetic lives here, beside the six fields it reads, so the
+         * JVM suite can pin it without a window: a rotation is the one moment
+         * a reader's chips are read back from numbers, and a flag landing in
+         * the wrong slot would silently change what their next query read.
+         */
+        fun fromSavedFlags(flags: List<Boolean>): SearchSources {
+            fun on(index: Int) = flags.getOrElse(index) { true }
+            return when (flags.size) {
+                7 -> SearchSources(
+                    text = on(0),
+                    surahs = on(1),
+                    words = on(3),
+                    translations = on(4),
+                    tafsirs = on(5),
+                    notes = on(6),
+                )
+                else -> SearchSources(
+                    text = on(0),
+                    surahs = on(1),
+                    words = on(2),
+                    translations = on(3),
+                    tafsirs = on(4),
+                    notes = on(5),
+                )
+            }
+        }
     }
 }
 

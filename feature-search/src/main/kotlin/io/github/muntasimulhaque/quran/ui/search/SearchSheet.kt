@@ -75,35 +75,24 @@ private const val SETTLE_MILLIS = 120L
 private data class SearchKey(val query: SearchQuery, val sources: SearchSources)
 
 /**
- * The source flags as seven booleans in the saved state: the chips survive the
+ * The source flags as six booleans in the saved state: the chips survive the
  * window with the query they were applied to, so a rotation cannot silently
- * turn a source back on (owner decision, 14.7). A saved state from before
- * notes existed has six; the missing seventh reads as on, which is the default
- * it would have had.
+ * turn a source back on (owner decisions, 14.7 and 23.9). The flag list a
+ * window from another build left behind is read by
+ * [SearchSources.fromSavedFlags], where the arithmetic and its test live.
  */
 private val SearchSourcesSaver: Saver<SearchSources, List<Boolean>> = Saver(
     save = {
         listOf(
             it.text,
             it.surahs,
-            it.references,
             it.words,
             it.translations,
             it.tafsirs,
             it.notes,
         )
     },
-    restore = { flags ->
-        SearchSources(
-            text = flags.getOrElse(0) { true },
-            surahs = flags.getOrElse(1) { true },
-            references = flags.getOrElse(2) { true },
-            words = flags.getOrElse(3) { true },
-            translations = flags.getOrElse(4) { true },
-            tafsirs = flags.getOrElse(5) { true },
-            notes = flags.getOrElse(6) { true },
-        )
-    },
+    restore = { flags -> SearchSources.fromSavedFlags(flags) },
 )
 
 /**
@@ -182,6 +171,16 @@ fun SearchSheet(
     }
     val resultsCurrent = currentKey != null && resultKey == currentKey
     val queryTerms = currentQuery?.terms.orEmpty()
+    // Whether the reader's input names a place in the Book rather than a word
+    // to look for: a numbered reference, a juz, or a surah named in words.
+    // A place is answered by the grammar and not by a source, so the sheet
+    // never asks for a chip on its behalf and draws no "choose a source"
+    // line under it (owner decision, 23.9).
+    val typedReference = remember(text) {
+        Search.reference(text) != null ||
+            Search.juzReference(text) != null ||
+            Search.nameReference(text) != null
+    }
     LaunchedEffect(sheetState.currentValue) {
         if (sheetState.currentValue == SheetValue.Expanded) {
             // Type into a fresh search; return from a result to read the
@@ -207,7 +206,11 @@ fun SearchSheet(
      */
     LaunchedEffect(text, content, sources, attempt) {
         val query = Search.parse(text)
-        if (query == null || !sources.any) {
+        // A typed reference is answered by the grammar itself, so it never
+        // needs a source and never asks for one: the chips name where a word
+        // can be found, and a place the reader typed is found without them
+        // (owner decision, 23.9).
+        if (query == null || (!sources.any && !typedReference)) {
             results = SearchResults()
             resultKey = null
             searching = false
@@ -338,7 +341,9 @@ fun SearchSheet(
                     query = currentQuery,
                     results = results,
                     searching = searching,
-                    hasSources = sources.any,
+                    // The line asks for a source only when the query is one a
+                    // source could answer: a typed place needs none.
+                    hasSources = sources.any || typedReference,
                     failed = failed,
                     current = resultsCurrent,
                     onRetry = { attempt++ },

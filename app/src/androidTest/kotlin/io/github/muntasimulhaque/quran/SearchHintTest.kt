@@ -149,7 +149,7 @@ class SearchHintTest {
      * Opening the source door puts the keyboard away.
      *
      * The door is a choice of place, not a place to type: the sheet gives the
-     * chips its room, which is what keeps seven chips reachable at the largest
+     * chips its room, which is what keeps six chips reachable at the largest
      * text size, where they can be taller than the sheet with the keyboard up
      * (owner decision, 15.0).
      */

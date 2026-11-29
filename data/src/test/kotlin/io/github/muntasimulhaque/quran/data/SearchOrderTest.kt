@@ -116,3 +116,87 @@ class SearchOrderTest {
         assertEquals(listOf(1, 2, 3, 4), hits.filterIsInstance<SearchHit.AyahHit>().map { it.ayah.number })
     }
 }
+
+/**
+ * The one thing the filter list does not offer, pinned without a device.
+ *
+ * A typed reference is a place the reader asked for, not a kind of source; it
+ * is read on every query and never gated by the chips (owner decision, 23.9).
+ * A chip for it could only ever mean "this field does not understand 2:255",
+ * so the sheet offers none, and the six it does offer name places a word can
+ * be found. Removing a field from the data class is what makes the rule hold:
+ * there is no flag left to consult.
+ */
+class SearchSourcesTest {
+
+    @Test
+    fun everySourceNamesAPlaceAWordCanBeFound() {
+        // Six fields, and none of them is a reference: the list is the whole
+        // set a reader can narrow, and each one is a column a word matches.
+        val all = SearchSources.ALL
+        assertTrue(all.text)
+        assertTrue(all.surahs)
+        assertTrue(all.words)
+        assertTrue(all.translations)
+        assertTrue(all.tafsirs)
+        assertTrue(all.notes)
+    }
+
+    @Test
+    fun aSourceTheReaderHasNotGotIsNotCounted() {
+        // Turning everything off is the one state the sheet answers by asking
+        // for a source; nothing else may make the set look empty.
+        assertTrue(SearchSources.ALL.any)
+        val one = SearchSources(text = true, surahs = false, words = false, translations = false, tafsirs = false, notes = false)
+        assertTrue(one.any)
+        val none = SearchSources(text = false, surahs = false, words = false, translations = false, tafsirs = false, notes = false)
+        assertFalse(none.any)
+    }
+
+    @Test
+    fun aWindowSavedBeforeThisBuildKeepsEveryChipItCouldHaveMeant() {
+        // Seven flags is the shape the References chip left: text, surahs,
+        // REFERENCES, words, translations, tafsirs, notes. The reference flag
+        // is dropped, and every chip after it keeps its own answer rather than
+        // sliding one slot and silently turning the wrong source off.
+        val seven = listOf(true, false, false, true, false, true, false)
+        val restored = SearchSources.fromSavedFlags(seven)
+        assertTrue("the text chip keeps its own answer", restored.text)
+        assertFalse("the source names chip is off", restored.surahs)
+        assertTrue("words keep the fourth flag, not the third", restored.words)
+        assertFalse("translations keep the fifth flag", restored.translations)
+        assertTrue("tafsirs keep the sixth flag", restored.tafsirs)
+        assertFalse("notes keep the seventh flag", restored.notes)
+    }
+
+    @Test
+    fun thisBuildsOwnSavedWindowReadsBackAsItWasWritten() {
+        val saved = listOf(false, true, false, true, false, true)
+        val restored = SearchSources.fromSavedFlags(saved)
+        assertEquals(
+            SearchSources(
+                text = false,
+                surahs = true,
+                words = false,
+                translations = true,
+                tafsirs = false,
+                notes = true,
+            ),
+            restored,
+        )
+    }
+
+    @Test
+    fun aWindowThatPredatesNotesReadsAsTheNotesItNeverHad() {
+        // Five flags: there was no notes source when it was written, so the
+        // list restores with no notes to search and everything else intact.
+        val five = listOf(true, false, true, false, false)
+        val restored = SearchSources.fromSavedFlags(five)
+        assertTrue(restored.text)
+        assertFalse(restored.surahs)
+        assertTrue(restored.words)
+        assertFalse(restored.translations)
+        assertFalse(restored.tafsirs)
+        assertTrue("a source the window never had reads as on, its default", restored.notes)
+    }
+}

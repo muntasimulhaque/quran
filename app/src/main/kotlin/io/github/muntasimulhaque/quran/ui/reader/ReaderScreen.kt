@@ -763,6 +763,10 @@ fun ReaderScreen(
                         // the device, and the tap lands on the page that has
                         // it (owner decisions, 19.1 and 23.7).
                         wordsInstalled = wordsInstalled,
+                        // The one gesture the words' aid asks for is taught on
+                        // the head until the reader has held a word, and then
+                        // never again (owner decision, 23.9).
+                        wordHoldTaught = settings.wordHoldTaught,
                         contentLanguage = viewModel.readingLanguage,
                         nextSurahName = nextSurahName,
                         selectedAyah = washedAyah,
@@ -899,6 +903,10 @@ fun ReaderScreen(
                             viewModel.answerReminderNotNow(surah.number)
                         },
                         onPlaceChanged = { ayah -> viewModel.onReadingSettled(ayah) },
+                        // The head taught the gesture; the reader's first hold
+                        // answers it, once, and the sentence never returns
+                        // (owner decision, 23.9).
+                        onWordHeld = { viewModel.markWordHoldTaught() },
                         onJumped = { ayah ->
                             announceView.announceForAccessibility(
                                 resources.getString(

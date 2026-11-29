@@ -58,21 +58,31 @@ private data class OfferedSource(
  * searching, the results are the page, and the door is one tap away when
  * they want to narrow.
  *
+ * **A typed reference has no chip, because it is not a source** (owner
+ * decision, 23.9). A reader who typed 2:255 or kahf 10 named one verse and is
+ * owed that verse whatever is on here: the place they asked for cannot be
+ * narrowed. The chip that stood in the second slot could therefore only ever
+ * turn the grammar off, which is a broken field rather than a filter, and the
+ * six that remain all name places a word can be found. The list keeps its
+ * honesty: "Everything" means every source that exists, and the teaching
+ * line under an empty sheet keeps being true for a reader who turned every
+ * chip off.
+ *
  * The chips wrap instead of scrolling sideways. A row that runs off the edge
  * hides its own contents: a reader cannot turn off a source they cannot see.
  * A source the reader does not have is not offered, rather than offered and
  * empty.
  *
  * **A chosen chip is a tint, not a button** (owner decision, 15.0).
- * Seven sources start on, and seven solid pills over the results read as
- * seven pressed buttons: the accent became the page's background instead of
+ * Six sources start on, and six solid pills over the results read as
+ * six pressed buttons: the accent became the page's background instead of
  * the one chosen thing. A chosen chip now wears the ayah door's own open
  * state, the accent at `Wash.Control` with the accent's ink, so a set of
  * chosen sources reads as what the reader turned on and the solid accent
  * stays for the one place and the one answer. The check stays beside the
  * word, so the state survives a color the reader cannot see.
  *
- * **The door tells the truth when one source is off.** "6 of 7" is a count,
+ * **The door tells the truth when one source is off.** "5 of 6" is a count,
  * and a reader whose one missing source is the reason a query found nothing
  * cannot read which one from it. One source off is named ("Everything but
  * Translations"); two or more keep the count. A source the reader does not
@@ -82,7 +92,7 @@ private data class OfferedSource(
  * off leaves the status line asking for a source, so the door opens itself
  * and the reader is not told to choose from a list that is shut. A quiet
  * "Turn everything on" stands under the chips whenever something is off, so
- * the reader is never left turning seven chips back on by hand.
+ * the reader is never left turning six chips back on by hand.
  *
  * The words of the door stand on the page's own gutter, the line the chips
  * and every other block keep; the press shape hangs 12 dp to their left so
@@ -124,12 +134,6 @@ internal fun FilterRow(
                 stringResource(R.string.search_filter_surahs),
                 sources.surahs,
             ) { on -> sources.copy(surahs = on) },
-        )
-        add(
-            OfferedSource(
-                stringResource(R.string.search_filter_references),
-                sources.references,
-            ) { on -> sources.copy(references = on) },
         )
         if (hasTranslations) {
             add(
@@ -184,7 +188,7 @@ internal fun FilterRow(
     }
     // The door is a choice of place, not a place to type: opening it puts the
     // keyboard away so the chips and the results have the sheet's room. That
-    // is what keeps the seven chips reachable at the largest text size, where
+    // is what keeps the six chips reachable at the largest text size, where
     // they can be taller than the sheet with the keyboard up
     // (owner decision, 15.0).
     val focusManager = LocalFocusManager.current
@@ -260,7 +264,7 @@ internal fun FilterRow(
                         )
                     }
                 }
-                // Seven ways to narrow and no way back to everything is a
+                // Six ways to narrow and no way back to everything is a
                 // trap: the reset stands under the chips, in the quiet shape,
                 // only while there is something to turn back on (owner
                 // decision, 15.0).

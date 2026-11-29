@@ -50,6 +50,12 @@ data class ReadingListState(
     val place: Int,
     /** True when the reader's own word list is on the device. */
     val wordsInstalled: Boolean = true,
+    /**
+     * True while the words are here and the reader has never held one: the
+     * head teaches the gesture once, and opening a word's sheet answers it
+     * (owner decision, 23.9).
+     */
+    val wordHoldTaught: Boolean = true,
     /** The reader's language: the reading reads it, and so does the opening. */
     val contentLanguage: String,
     val nextSurahName: String?,
@@ -121,6 +127,12 @@ data class ReadingListActions(
     val onReminderOn: () -> Unit = {},
     val onReminderNotNow: () -> Unit = {},
     val onPlaceChanged: (Int) -> Unit,
+    /**
+     * The reader opened a word's sheet: the one gesture the words' aid asks
+     * for, done. The store writes the sentence away once, so it stands only
+     * until this (owner decision, 23.9).
+     */
+    val onWordHeld: () -> Unit = {},
     /** The ayah a jump landed on, so the reading can announce the place. */
     val onJumped: (Ayah) -> Unit = {},
     val onOpeningReached: () -> Unit,
@@ -216,6 +228,7 @@ fun ReadingList(
         wordAid = state.wordAid,
         place = state.place,
         wordsInstalled = state.wordsInstalled,
+        wordHoldTaught = state.wordHoldTaught,
         onAddWords = actions.onAddWords,
         contentLanguage = state.contentLanguage,
         nextSurahName = state.nextSurahName,
@@ -251,7 +264,14 @@ fun ReadingList(
         footnote = footnote,
         onFootnote = { footnote = it },
         word = word,
-        onWord = { next -> word = next },
+        onWord = { next ->
+            // The first word the reader ever holds is the gesture the head
+            // teaches, and the act is the answer. Written once, when the
+            // sheet opens and the sentence still stands: a tap that closes a
+            // sheet is not a hold (owner decision, 23.9).
+            if (next != null && word == null && !state.wordHoldTaught) actions.onWordHeld()
+            word = next
+        },
         onHearWord = actions.onHearWord,
         wordVoice = state.wordVoice,
         wordAudio = state.wordAudio,

@@ -548,6 +548,23 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
+     * The reader opened a word's sheet: the one gesture the words' aid asks
+     * for, and the answer to the sentence the surah head stood there to teach.
+     *
+     * The sentence is the head's and the store's, not the page's, because a
+     * reader who never returns to that surah must not meet it again: the
+     * reading says it once, on the first surah opened with the words on the
+     * device, and this write is what takes it away for good (owner decision,
+     * 23.9). Nothing is said back: the sheet arriving under the finger is the
+     * answer the reader asked for.
+     */
+    fun markWordHoldTaught() {
+        if (settings.wordHoldTaught) return
+        settings = settings.copy(wordHoldTaught = true)
+        viewModelScope.launch { settingsStore.setWordHoldTaught(true) }
+    }
+
+    /**
      * Notes that the reader rested on this ayah. A scroll writes many of
      * these in a row, so only the last one inside a short window is kept: the
      * list is readings the reader moved through, not a log of every ayah
@@ -1108,13 +1125,40 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                         ),
                     )
                 } else {
+                    // A save is a mark the page does not draw, so the sentence
+                    // is the only answer a sighted reader gets: without it the
+                    // menu closed and nothing on the glass had changed. It is
+                    // the same sentence a removal gets, with the same Undo, so
+                    // the one act reads the same way whichever way it went
+                    // (owner decision, 23.9).
                     _messages.tryEmit(
-                        ReaderMessage(R.string.action_saved, announceOnly = true),
+                        ReaderMessage(
+                            text = R.string.action_saved,
+                            action = UiKitR.string.action_undo,
+                            onAction = { unmarkSaved(ayah.number) },
+                        ),
                     )
                 }
             } else {
                 _messages.tryEmit(ReaderMessage(UiKitR.string.failure_save))
             }
+        }
+    }
+
+    /**
+     * Takes back a Save the reader has just made, which the sentence's Undo is
+     * for. It is the Save's own undo and not the row's removal: an ayah that
+     * also carries a note keeps both, and only the mark goes. The row that had
+     * no mark before the tap (a note's own row) leaves with the mark it never
+     * asked for, exactly as [SavedStore.setNote] takes a keep the note made
+     * when the note is cleared.
+     */
+    private fun unmarkSaved(ayahNumber: Int) {
+        viewModelScope.launch {
+            val row = saved.value.firstOrNull { it.ayahNumber == ayahNumber }
+            val keepsANote = !row?.note.isNullOrBlank()
+            val done = if (keepsANote) savedStore.unmark(ayahNumber) else savedStore.unsave(ayahNumber)
+            if (!done) _messages.tryEmit(ReaderMessage(UiKitR.string.failure_save))
         }
     }
 
@@ -1164,6 +1208,11 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
      * Puts a removed row back exactly as it was. The Undo action on a removed
      * save or a cleared note calls this; a restored row keeps its words and
      * the moments they were written, not a fresh copy.
+     *
+     * An Undo is the reader taking back the sentence they just read, so the
+     * row is restored and nothing more is said: a second sentence about the
+     * first sentence's own answer was two answers to one tap (owner decision,
+     * 23.9).
      */
     fun restoreSaved(row: SavedAyah) {
         viewModelScope.launch {

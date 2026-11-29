@@ -702,11 +702,23 @@ class ContentDatabase private constructor(
 
     /**
      * One pass over everything the reader enabled: the Arabic text, the
-     * translation packs, the tafsir packs, the word meanings, the surah
-     * names, and references typed as numbers or as a name and an ayah
-     * ("2:255", "baqara 255"). Every source is a prepared statement against
-     * an index column shaped by the same normalizer the query went through,
-     * so results are exact and no index has to be built at search time.
+     * translation packs, the tafsir packs, the word meanings, and the surah
+     * names. Every source is a prepared statement against an index column
+     * shaped by the same normalizer the query went through, so results are
+     * exact and no index has to be built at search time.
+     *
+     * **A typed reference is read first, and it is never filtered.** A reader
+     * who typed "2:255", "juz 30", or "baqara 255" named one place in the
+     * Book; that is the answer, not one of the kinds of source the filter
+     * list offers, so it is looked up whatever the reader turned off (owner
+     * decision, 23.9). When it lands, it is the whole answer: the text, the
+     * translations, the tafsir, and the word list are not asked, so a number
+     * in an unrelated passage cannot become a match beside the verse the
+     * reader named. All three forms a reference is typed in are read the same
+     * way, numbers and names alike, so a placed typed as "baqara 255" is as
+     * certain as one typed as "2:255"; the Surah names source keeps its chip
+     * because a name is also something written inside the text, and a word
+     * that is a name can still be filtered as a word.
      *
      * This is a suspending function because it is called per keystroke and a
      * query the reader has already moved on from must stop rather than finish:
@@ -740,7 +752,7 @@ class ContentDatabase private constructor(
             leading += surahHits(query).also { counts[4] = it.size }
         }
 
-        val landed = if (sources.references) referencedAyahNumber(query.input) else null
+        val landed = referencedAyahNumber(query.input)
         val referenceHit = landed?.let { place ->
             ayah(place.ayah)?.let { SearchHit.ReferenceHit(it, place.juz) }
         }
@@ -984,6 +996,11 @@ class ContentDatabase private constructor(
      * number or as a name: "2:255", "2 255", "baqara 255", "al kahf 10".
      * A named surah that matches nothing, or an ayah past the surah's end,
      * is not a reference: the query stays whatever else it was searched as.
+     *
+     * Every form is read on every query, and never gated by the filter list:
+     * a reader who typed a place asked for that place, and a field that stops
+     * understanding a place because a chip is off is a broken field rather
+     * than a narrowed search (owner decision, 23.9).
      */
     private fun referencedAyahNumber(input: String): Landed? {
         Search.reference(input)?.let { reference ->

@@ -194,6 +194,45 @@ class SavedStore(context: Context) {
     }
 
     /**
+     * Takes the reader's own Save back off an ayah without touching the note
+     * that stands on it: the row goes where nothing else holds it in Saved,
+     * and stays where a note does.
+     *
+     * This is the Undo of a Save and not a removal: [unsave] is the reader's
+     * Remove, and it takes the note with it. A row the reader kept with words
+     * of their own outlives the mark, and losing the words to the undo of the
+     * mark would be the app taking more than the reader asked to take back
+     * (owner decision, 23.9).
+     */
+    suspend fun unmark(ayahNumber: Int): Boolean = withContext(Dispatchers.IO) {
+        guarded("unmark") {
+            writeMutex.withLock {
+                val row = row(ayahNumber)
+                if (row != null) {
+                    // A note is the only other reason a row is here. With no
+                    // note there is nothing left to keep it for, so the row
+                    // goes rather than standing in Saved unmarked.
+                    if (row.note.isNullOrBlank()) {
+                        delete(ayahNumber)
+                    } else {
+                        database().update(
+                            TABLE,
+                            ContentValues().apply {
+                                put(COLUMN_MARKED, 0)
+                                putNull(COLUMN_SAVED_AT)
+                                put(COLUMN_SAVED, 1)
+                            },
+                            "$COLUMN_AYAH = ?",
+                            arrayOf(ayahNumber.toString()),
+                        )
+                    }
+                }
+                refresh()
+            }
+        }
+    }
+
+    /**
      * Puts a removed row back exactly as it was, so an Undo restores the
      * reader's words and the moments they were written, not a fresh copy of
      * the row. A row that is still there is overwritten rather than inserted

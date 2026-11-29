@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 /**
  * The two states the search sheet used to leave unspoken.
  *
- * **One source off is named.** "6 of 7" is a count, and the reader whose one
+ * **One source off is named.** "5 of 6" is a count, and the reader whose one
  * missing source is the reason a query found nothing could not read which one
  * from the door. One source off now says "Everything but Quran text", so the
  * closed door can explain the empty result (owner decision, 15.0).

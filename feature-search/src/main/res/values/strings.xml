@@ -30,7 +30,6 @@
     <string name="search_filter">Search in</string>
     <string name="search_filter_text">Quran text</string>
     <string name="search_filter_surahs">Surah names</string>
-    <string name="search_filter_references">References</string>
     <string name="search_filter_translations">Translations</string>
     <string name="search_filter_words">Word meanings</string>
     <string name="search_filter_tafsirs">Tafsirs</string>

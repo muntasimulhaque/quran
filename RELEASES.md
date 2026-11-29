@@ -5,6 +5,81 @@ summarized on the [front page](README.md); the releases before it are written
 in full below. The reason a decision was made lives in the KDoc beside the code
 it decided, tagged `owner decision`, and in `git log`.
 
+## 23.8
+
+**23.8 (versionCode 240).** The daily ayah keeps an hour, the word sheet
+keeps its counts, and the verse link is gone (owner decision, 23.8). The
+whole JVM suite, `checkdb`, `search`, `storecards --check`, lint, and
+`assembleDebug` were green on this machine.
+
+The reminder no longer promises a minute. `SCHEDULE_EXACT_ALARM` is removed
+and the app declares six permissions; the alarm is the platform's own
+batched one, and the page says "around" the hour the reader chooses. The
+picker is one hour tape, the AM/PM pair, and the line that says the ayah
+arrives around it; the minute tape, the typed field, and the keyboard mark
+are gone. A half hour stored from before keeps its moment until the reader
+next sets it, and the page names the hour it falls in. The exact alarm's
+system screen, its withheld state, and its sentences are gone from the
+manifest, the Daily page, the hub, and the settings plumbing. The manifest,
+the privacy policy, and `AGENTS.md` say six permissions and why both exact
+ones are never declared.
+
+The word sheet's root and dictionary form say how often they stand in the
+Book, as plain facts. The places page, its query, its data file, its
+strings, its test, and the reading-level Back memory are gone; the sheet is
+one page again.
+
+The `quran://ayah` link is gone: the VIEW filter, the parser, the
+`initialReference` path, and the README row are removed, and the benchmark
+opens 2:255 through the reminder's own ayah extra. The internal reference
+links inside the surah introductions stay.
+
+The Quran text, both translations, both tafsirs, the recitations, and the
+word lists are unchanged. `content/quran.db` hashes
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`
+and `checkdb` verified it; no dataset moved, so no pack changed. One
+permission left, and no service, host, or store frame moved. Play's
+foreground service declaration and its two recordings are unchanged. The
+app remains in closed testing, so no public launch work was done.
+
+The device ear ran on `quran_phone` as clean installs:
+`AccessibilityTest`, `LargeTextTest`, `ReadingSemanticsTest`,
+`KeyboardFocusTest`, `DailyAyahToggleTest`, `DailyMissingScreenTest`,
+`DailyReminderTest`, and `WordMeaningTest`. The first run was stopped by the
+AVD sleeping mid-run; with the phone kept awake, the classes reran green.
+`DailyAyahToggleTest`'s new hour-tape case was red once on its own progress
+index, the app was right, the test was fixed, and the class reran green.
+`BanglaCaptureTest` photographed the Bangla reading and hub. The
+`daily-time-picker.png` frame is the new picker, and `word-meaning.png` is
+the word sheet's plain counts. None of the eight store cards shows the
+picker, the Daily page, or the word sheet, so the three committed store
+sets stand, and `storecards --check` says the cards are current.
+
+The signed bundle comes from `build` run 46056908566, green on `main` for
+the commit `d776fd00`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-23.8-vc240.aab` has SHA-256
+`18dbddaef74e4547d3f7db12444d0bffe204bc01c6b10ae4c9699298e0d2ab00`.
+`jarsigner` reads `jar verified`, the bundle's own manifest reads
+`versionName 23.8` and `versionCode 240`, and the upload certificate is
+the same key 21.4 through 23.7 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The 23.8 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it.
+
+**What changed in 23.8.** The daily ayah stops promising a minute (owner
+decision, 23.8). The exact alarm and its permission were the app's one trip
+to the phone's settings, and a reading nudge is not an appointment. The
+alarm is the platform's batched one, the page says "around", and the picker
+is one hour tape. The word sheet's counts stop being doors: a root and a
+dictionary form say how often they stand in the Book, and the places page
+and its data leave with them. The verse link, which no screen could produce,
+leaves the manifest and the README; the benchmark uses the reminder's own
+extra. The Quran text, every dataset, and every pack are unchanged. The
+first `build` run on the version commit was red on `UnusedResourcesTest`:
+the picker's keyboard mark had no surface, so the mark left the set. The
+rerun is green.
+
 ## 23.7
 
 **23.7 (versionCode 239).** The word meanings' invitation closes the

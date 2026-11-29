@@ -30,7 +30,6 @@
     <string name="search_filter">যেখানে খুঁজবেন</string>
     <string name="search_filter_text">কুরআনের লেখা</string>
     <string name="search_filter_surahs">সূরার নাম</string>
-    <string name="search_filter_references">রেফারেন্স</string>
     <string name="search_filter_translations">অনুবাদ</string>
     <string name="search_filter_words">শব্দের অর্থ</string>
     <string name="search_filter_tafsirs">তাফসীর</string>

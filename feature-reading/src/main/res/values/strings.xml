@@ -7,6 +7,11 @@
          surah's head, under the introduction's door, and leaves for good once
          the list is on the device (owner decisions, 19.1 and 23.7). -->
     <string name="reading_add_words">Add word meanings to read each word on its own</string>
+    <!-- The one gesture the words' aid asks for, said on the surah head once
+         the aid is on the device and never used. It is a sentence and not a
+         door: opening a word's sheet is what puts it away (owner decision,
+         23.9). -->
+    <string name="reading_hold_a_word">Press and hold any word to read its meaning</string>
     <string name="reading_revelation_makki">Makki</string>
     <string name="reading_revelation_madani">Madani</string>
     <string name="reading_surah_meta">%1$s · %2$d ayahs</string>

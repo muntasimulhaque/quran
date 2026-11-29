@@ -1,6 +1,6 @@
 # Store kit
 
-Version: 23.8 (versionCode 240)
+Version: 23.9 (versionCode 241)
 
 ## Listing
 
@@ -245,6 +245,9 @@ What each set shows, in order:
 The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
+
+## Release notes (23.9, 430 characters)
+Saving an ayah now says so, with an Undo that takes back the bookmark and keeps any note you wrote. A verse you type is always answered: 2:255, juz 30, or kahf 10, whatever the filters say, and the References chip is gone because a place you type is not a thing to filter. The reading also teaches the word-by-word gesture once. Text, translations, tafsirs, recitations, and word lists unchanged. No ads, no trackers, no accounts.
 
 ## Release notes (23.8, 355 characters)
 The daily ayah is a quiet nudge at an hour you choose, and it arrives around that hour. The picker is now one hour tape, so setting it is one swipe and two taps. A word's root and dictionary form say how often they stand in the Book, as plain facts. Text, translations, tafsirs, recitations, and word lists are unchanged. No ads, no trackers, no accounts.

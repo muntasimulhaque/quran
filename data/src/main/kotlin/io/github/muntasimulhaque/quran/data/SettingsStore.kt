@@ -172,6 +172,22 @@ data class AppSettings(
      */
     val reminderAnswered: Boolean = true,
     /**
+     * Whether the reader has been taught the one gesture the words' aid asks
+     * for. The word sheet opens by pressing and holding a word, and nothing
+     * on the page says so: the aid's own settings page teaches it, and a
+     * reader who never opens that page owns the aid without knowing how to
+     * use it. The reading says it once, in the surah head's own slot, the
+     * first time the surah is read with the words on the device, and the
+     * reader's answer is the sheet itself: opening one writes this true
+     * (owner decision, 23.9).
+     *
+     * A store's own default is true, so an install from before this sentence
+     * keeps it and is never taught a gesture it already knows; the fresh
+     * install's seed writes false, and the sentence stands instead of a door
+     * on the words' settings page until the aid is turned on.
+     */
+    val wordHoldTaught: Boolean = true,
+    /**
      * The one boundary the reader has answered with Not now: the surah whose
      * end the offer was standing on when they tapped it. Zero means no Not
      * now yet, so the offer stands at every boundary; the first Not now
@@ -365,6 +381,7 @@ class SettingsStore(private val context: Context) {
             tajweed = preferences[TAJWEED] ?: false,
             dailyAyah = preferences[DAILY_AYAH] ?: false,
             reminderAnswered = preferences[REMINDER_ANSWERED] ?: true,
+            wordHoldTaught = preferences[WORD_HOLD_TAUGHT] ?: true,
             reminderDismissedSurah = preferences[REMINDER_DISMISSED_SURAH] ?: 0,
             dailyAyahMinute = storedDailyMinute(preferences),
         )
@@ -461,6 +478,7 @@ class SettingsStore(private val context: Context) {
             it[AYAH] = 1
             it[DAILY_AYAH] = false
             it[REMINDER_ANSWERED] = false
+            it[WORD_HOLD_TAUGHT] = false
         }
     }
 
@@ -526,6 +544,16 @@ class SettingsStore(private val context: Context) {
     /** Writes the one-time reminder offer as answered, once. */
     suspend fun setReminderAnswered(answered: Boolean) {
         context.settingsStore.edit { it[REMINDER_ANSWERED] = answered }
+    }
+
+    /**
+     * Writes the words' gesture as taught. The reading draws the sentence
+     * until this is true, and the sheet opening is what writes it, so the
+     * sentence leaves the moment the reader has done the thing it says
+     * (owner decision, 23.9).
+     */
+    suspend fun setWordHoldTaught(taught: Boolean) {
+        context.settingsStore.edit { it[WORD_HOLD_TAUGHT] = taught }
     }
 
     /**
@@ -798,6 +826,7 @@ class SettingsStore(private val context: Context) {
         val DAILY_AYAH = booleanPreferencesKey("daily_ayah")
         /** Whether the one-time reminder offer has been answered. */
         val REMINDER_ANSWERED = booleanPreferencesKey("reminder_answered")
+        val WORD_HOLD_TAUGHT = booleanPreferencesKey("word_hold_taught")
         /** The surah whose end the reader answered with Not now, 0 for none. */
         val REMINDER_DISMISSED_SURAH = intPreferencesKey("reminder_dismissed_surah")
 

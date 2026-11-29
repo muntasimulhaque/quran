@@ -323,6 +323,42 @@ class ContentSearchTest {
         assertEquals(255, reference?.ayah?.ayah)
     }
 
+    /**
+     * A place the reader typed is answered whatever the chips say.
+     *
+     * The filter list offers the places a word can be found, and a reference
+     * is not one of them: it is the place itself. Every source off is the
+     * state a reader reaches by tapping each chip, and a numbered reference
+     * and a named one both still land (owner decision, 23.9).
+     */
+    @Test
+    fun aTypedReferenceIsAnsweredWithEverySourceOff() = runBlocking {
+        val nothing = SearchSources(
+            text = false,
+            surahs = false,
+            words = false,
+            translations = false,
+            tafsirs = false,
+            notes = false,
+        )
+        assertTrue("every chip off is a state the sheet can be in", !nothing.any)
+        val numbered = content.search(request("2:255", translations = false, tafsir = false).copy(sources = nothing))
+        val hit = numbered.hits.filterIsInstance<SearchHit.ReferenceHit>().firstOrNull()
+        assertEquals(2, hit?.ayah?.surah)
+        assertEquals(255, hit?.ayah?.ayah)
+
+        val named = content.search(
+            request("baqara 255", translations = false, tafsir = false).copy(sources = nothing),
+        )
+        val namedHit = named.hits.filterIsInstance<SearchHit.ReferenceHit>().firstOrNull()
+        assertEquals(2, namedHit?.ayah?.surah)
+        assertEquals(255, namedHit?.ayah?.ayah)
+
+        // And a juz, which is the same act in another word.
+        val juz = content.search(request("juz 30", translations = false, tafsir = false).copy(sources = nothing))
+        assertEquals(30, juz.hits.filterIsInstance<SearchHit.ReferenceHit>().firstOrNull()?.juz)
+    }
+
     @Test
     fun namedReferencesJumpToTheAyahToo() = runBlocking {
         // The form the design promises and the reader actually types: the
@@ -505,7 +541,7 @@ class ContentSearchTest {
     fun aReferencePastTheSurahsEndCarriesItsNote() = runBlocking {
         val results = content.search(
             request("2:287", translations = false, tafsir = false)
-                .copy(sources = SearchSources(text = true, surahs = true, references = true)),
+                .copy(sources = SearchSources(text = true, surahs = true)),
         )
         assertEquals(0, results.counts.total)
         assertEquals(ReferenceNote.SurahAyahs(2, 286), results.referenceNote)
@@ -515,7 +551,7 @@ class ContentSearchTest {
     fun aSurahPastTheBookCarriesItsNote() = runBlocking {
         val results = content.search(
             request("999:1", translations = false, tafsir = false)
-                .copy(sources = SearchSources(text = true, surahs = true, references = true)),
+                .copy(sources = SearchSources(text = true, surahs = true)),
         )
         assertEquals(0, results.counts.total)
         assertEquals(ReferenceNote.BookSurahs(114), results.referenceNote)

@@ -84,8 +84,17 @@ internal fun SurahOpening(
     onExpandedChange: (Boolean) -> Unit,
     /** Opens an internal reference the introduction links to, when it does. */
     onOpenReference: (surah: Int, ayah: Int?) -> Unit = { _, _ -> },
-    /** True while the reader's own word list is not on the device. */
+    /**
+     * True while the reader's own word list is not on the device.
+     * @see showWordHold
+     */
     showWordsDoor: Boolean = false,
+    /**
+     * True while the words are on the device and the reader has not yet held a
+     * word. The head teaches the one gesture the aid asks for, in the same
+     * slot the invitation left (owner decision, 23.9).
+     */
+    showWordHold: Boolean = false,
     /** Opens the page that has the word list. */
     onAddWords: () -> Unit = {},
     metrics: ReadingMetrics,
@@ -265,6 +274,32 @@ internal fun SurahOpening(
                 modifier = Modifier
                     .padding(top = Space.Row)
                     .testTag("surah-add-words"),
+            )
+        }
+        // The words are here and the reader has never held one: the aid's one
+        // gesture is a press and hold, and nothing on the page says so. The
+        // settings page that owns the aid teaches it, and a reader who never
+        // opens that page owns the aid without knowing how to use it. So the
+        // head says it once, in the slot the invitation left, on the first
+        // surah the reader opens with the words on the device; opening a
+        // word's sheet is the answer, and the sentence leaves for good
+        // (owner decision, 23.9).
+        //
+        // It is type and not a door: there is nothing behind it to open, and
+        // a control that answers a tap must do something (owner decision,
+        // 6.6). It stands where the invitation stood because the head is the
+        // one place the reading introduces its aids, and it keeps the same
+        // air so the basmalah above the verse is unmoved.
+        if (!expanded && showWordHold) {
+            Text(
+                text = stringResource(R.string.reading_hold_a_word),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Space.Row)
+                    .testTag("surah-word-hold"),
             )
         }
         basmalah?.let { line ->

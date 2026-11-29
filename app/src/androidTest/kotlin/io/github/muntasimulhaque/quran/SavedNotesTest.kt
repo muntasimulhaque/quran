@@ -1,6 +1,9 @@
 package io.github.muntasimulhaque.quran
 
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -107,6 +110,14 @@ class SavedNotesTest {
      * pair sits one tab away in Surahs: there the step is 4 dp (owner report,
      * 12.6). The row now reads as a name and its label, and then the
      * row's own line about it.
+     *
+     * **Every line is read inside the Saved list, not on the window.** A
+     * sheet is drawn over the reading, not instead of it, and the reading's
+     * own bar says the surah's name: a reader on Al-Baqarah with Saved raised
+     * has two nodes that say "Al-Baqarah", and the first is the title band
+     * behind the sheet. The selectors are scoped to the list's own subtree so
+     * the row's lines are the only ones a measure can land on (owner report,
+     * the red leg of 23.9).
      */
     @Test
     fun theAyahStandsUnderItsNameOnTheBrowsRowGap() {
@@ -117,9 +128,9 @@ class SavedNotesTest {
         // Unmerged: the row is one node for the finger and for TalkBack, so
         // the merged tree hands back the row itself for every line in it and
         // only the unmerged tree can be asked where a line stands.
-        val name = compose.onNodeWithText(SURAH_NAME, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val ayah = compose.onNodeWithText(AYAH_LABEL, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val note = compose.onNodeWithText(NOTE, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val name = savedLine(SURAH_NAME)
+        val ayah = savedLine(AYAH_LABEL)
+        val note = savedLine(NOTE)
 
         val step = (ayah.top - name.bottom).value
         assertEquals(
@@ -133,6 +144,20 @@ class SavedNotesTest {
             (note.top - ayah.bottom).value > Space.Line.value,
         )
     }
+
+    /**
+     * One line of the Saved list, addressed inside the list's own subtree.
+     *
+     * The reading behind the sheet says the surah's name as well, so a line is
+     * only unambiguous under `browse-saved` (owner report, the red leg of
+     * 23.9).
+     */
+    private fun savedLine(text: String) = compose
+        .onNode(
+            hasText(text) and hasAnyAncestor(hasTestTag("browse-saved")),
+            useUnmergedTree = true,
+        )
+        .getUnclippedBoundsInRoot()
 
     private fun openSaved() {
         openBrowse()

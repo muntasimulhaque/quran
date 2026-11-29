@@ -104,6 +104,11 @@ internal fun ReadingRows(
     place: Int,
     /** True when the reader's own word list is on the device. */
     wordsInstalled: Boolean = true,
+    /**
+     * True while the words are here and the reader has never held one: the
+     * head teaches the gesture once (owner decision, 23.9).
+     */
+    wordHoldTaught: Boolean = true,
     /** The reader's tap on the head's invitation: the page with the list. */
     onAddWords: () -> Unit = {},
     contentLanguage: String,
@@ -412,6 +417,7 @@ internal fun ReadingRows(
                 onExpandedChange = { open -> if (open) aboutOpen = true else closeAbout() },
                 onOpenReference = onOpenReference,
                 showWordsDoor = !wordsInstalled,
+                showWordHold = wordsInstalled && !wordHoldTaught,
                 onAddWords = onAddWords,
                 metrics = metrics,
             )

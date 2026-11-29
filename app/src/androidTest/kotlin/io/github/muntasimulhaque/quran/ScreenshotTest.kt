@@ -505,6 +505,12 @@ class ScreenshotTest {
             // a long press now, not a field of pairs under every ayah (owner
             // decision, 15.5).
             settings.setWordByWord(false)
+            // The surah head teaches the words' hold once, and the tour must
+            // not photograph a teaching sentence on a store frame: the tour
+            // states the gesture as taught, the way it states the reminder
+            // and the reciter, rather than trusting whatever a last run left
+            // on the AVD.
+            settings.setWordHoldTaught(true)
             // The reminder and the reciter are state a phone keeps across runs,
             // and a test that trusted the device would photograph whatever the
             // last session left: the first ten inch capture in 19.1
