@@ -1,0 +1,62 @@
+MIME-Version: 1.0
+Date: Sun, 29 Nov 2026 12:20:53 +0600
+Message-ID: <CAE9G2KRbR_UgjE0xUqqRDcXbWiBXbJ3i4_LckMwJ=RE8tKBpdg@mail.gmail.com>
+Subject: Confirmation of QPC Hafs text and font use in a free Quran app
+From: Muntasim Ul Haque <muntasim.haque@gmail.com>
+To: info@qurancomplex.gov.sa
+Content-Type: multipart/alternative; boundary="000000000000a7de930661644b78"
+
+--000000000000a7de930661644b78
+Content-Type: text/plain; charset="UTF-8"
+
+Assalamu alaikum,
+
+I am Muntasim Ul Haque, developer of Quran: The Noble Book, a free Android
+Quran reader with no ads, no accounts, and no in-app purchases. The source
+is public at https://github.com/muntasimulhaque/quran and the app is
+currently in closed testing on Google Play (
+https://play.google.com/store/apps/details?id=io.github.muntasimulhaque.quran),
+with a public release planned soon.
+
+The app uses the QPC Hafs text and tajweed annotation (via QUL resources 58
+and 87) and the KFGQPC Hafs Uthmanic Script font (via QUL resource 245).
+The text and the font ship unmodified, the font's license file travels with
+the app, and the app is free.
+
+I am asking for confirmation that this distribution is permitted under the
+King Fahd Complex's terms, for Google Play and the project's GitHub
+Releases, and for the exact attribution or license line you require. If
+there is a permission form or a preferred contact for app developers,
+please send it.
+
+Jazak Allah khair.
+
+Muntasim Ul Haque
+Developer, Quran: The Noble Book
+https://github.com/muntasimulhaque/quran
+
+--000000000000a7de930661644b78
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr">Assalamu alaikum,<br><br>I am Muntasim Ul Haque, developer=
+ of Quran: The Noble Book, a free Android Quran reader with no ads, no acco=
+unts, and no in-app purchases. The source is public at <a href=3D"https://g=
+ithub.com/muntasimulhaque/quran" target=3D"_blank">https://github.com/munta=
+simulhaque/quran</a> and the app is currently in closed testing on Google P=
+lay (<a href=3D"https://play.google.com/store/apps/details?id=3Dio.github.m=
+untasimulhaque.quran" target=3D"_blank">https://play.google.com/store/apps/=
+details?id=3Dio.github.muntasimulhaque.quran</a>), with a public release pl=
+anned soon.=C2=A0<br><br>The app uses the QPC Hafs text and tajweed annotat=
+ion (via QUL resources 58 and 87) and the KFGQPC Hafs Uthmanic Script font =
+(via QUL resource 245). The text and the font ship unmodified, the font&#39=
+;s license file travels with the app, and the app is free.<br><br>I am aski=
+ng for confirmation that this distribution is permitted under the King Fahd=
+ Complex&#39;s terms, for Google Play and the project&#39;s GitHub Releases=
+, and for the exact attribution or license line you require. If there is a =
+permission form or a preferred contact for app developers, please send it.<=
+br><br>Jazak Allah khair.<br><br>Muntasim Ul Haque<br>Developer, Quran: The=
+ Noble Book<br><a href=3D"https://github.com/muntasimulhaque/quran">https:/=
+/github.com/muntasimulhaque/quran</a>=C2=A0</div>
+
+--000000000000a7de930661644b78--

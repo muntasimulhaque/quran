@@ -210,87 +210,53 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**23.9 (versionCode 241).** A Save answers on the glass, a typed reference
-is answered whatever the filter list says, and the reading teaches the one
-gesture the words' aid asks for (owner decision, 23.9). The whole JVM suite,
-`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug` were
-green on this machine.
+**24.0 (versionCode 242).** The recitation now runs without the room tone at
+the head and tail of every file, and the download service answers Android's
+dataSync timeout (owner decision, 24.0). The whole JVM suite, `checkdb`,
+`search`, `storecards --check`, lint, and `assembleDebug` were green on this
+machine.
 
-A reference is the answer, not a place to look: `2:255`, `juz 30`, and
-`baqara 255` are read on every query now, and the chip that could only turn
-that grammar off is gone from `SearchSources`, from the sheet, and from both
-string files. The list names six sources, and each one is a column a word can
-be found in. A window saved before this build had seven flags; the odd one is
-dropped rather than shifted, so every chip after it keeps the answer the
-reader left it at, and `SearchSourcesTest` pins that arithmetic without a
-device. With every chip off, a typed reference still lands and the sheet no
-longer asks the reader to choose a source for it.
+Every ayah's item is clipped to its measured voice: the head starts 20 ms
+before the first sound and the tail ends 310 ms after the last, a 60 ms guard
+and a 250 ms pause. The next item's head is trimmed to its own first voice, so
+the reader hears one controlled pause between two ayahs instead of the uneven
+room tone the files opened and closed with. The wash, the next-word wait, the
+pill's place, and the saved position all read the file's own time through the
+clip, and a resume converts the remembered file position back into the clip.
+The edge table now carries the file duration, so a clip can never end past the
+file; a line without a duration plays as it did before.
 
-A Save now says `Saved` on the glass with an Undo, the same sentence a
-removal has always said, so the one act reads the same way whichever way it
-went. The Undo is the Save's own and not the row's removal: `SavedStore.unmark`
-takes the mark back and keeps the note, so a reader who wrote about an ayah and
-then undid their own bookmark does not lose the writing.
+The download service now handles `onTimeout`: when Android 15 or later takes a
+dataSync service back after its daily limit, the queue is answered as a failed
+transfer, the part file is kept, and the next tap resumes from it. The service
+stops itself before the platform has to kill it.
 
-The words' aid is taught on the reading. Its word sheet opens by pressing and
-holding a word, and only the settings page that owns the aid ever said so. The
-surah head now says it once, in the slot the invitation leaves, on the first
-surah opened with the words on the device, and the first hold is the answer:
-`word_hold_taught` is written then and the sentence never returns. A store
-from before this build defaults to taught, so a reader who already knows the
-gesture is never told.
-
-The Quran text, both translations, both tafsirs, the recitations, and the
-word lists are unchanged. `content/quran.db` hashes
+The Quran text, both translations, both tafsirs, the recitations, and the word
+lists are unchanged. `content/quran.db` hashes
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`
 and `checkdb` verified it; no dataset moved, so no pack changed.
 
-The device ear ran on `quran_phone`: `SaveSentenceTest` is new and green,
-`WordHoldHintTest` is new and green, and `AccessibilityTest`, `LargeTextTest`,
-`ReadingSemanticsTest`, and `KeyboardFocusTest` were re-run through
-`scripts/accessibility.sh` with 10 tests across the four classes.
-`AyahActionsTest`, `ReadingSavedStateTest`, `WordMeaningTest`,
-`SentenceTouchTest`, `SnackbarActionTest`, `BrowseNumbersTest`, and
-`BrowseCenteringTest` were green beside them.
+The JVM suite is 647 tests across 104 classes. `AudioEdgesTest` gained the
+clip cases and `PlaybackClipTest` is new, for the position and resume
+arithmetic. The gapless pause is a listen, not a JVM assertion: the
+instrumented work was skipped because no AVD was attached, and the pause is
+owed on `quran_phone` before the release is called done. No visible surface
+changed, so the three committed store sets stand and the accessibility classes
+were not owed.
 
-`SavedNotesTest` was red on one test, `theAyahStandsUnderItsNameOnTheBrowsRowGap`,
-and it was red the same way on the parent commit with this session's work
-stashed, so the leg was never this session's. The cause was a selector, not the
-app: the sheet is drawn over the reading rather than instead of it, and the
-reading's own bar says the surah's name, so a reader standing on Al-Baqarah
-with Saved raised had two nodes saying "Al-Baqarah" and the measure landed on
-the title band behind the sheet. The test's three lines are addressed inside
-`browse-saved` now, and the measure was proved to still bite: widening the row's
-name-to-ayah step from 4 dp to 16 dp fails the test with exactly that number.
-The class is green three of three, twice.
+**What changed in 24.0.** The player clips each ayah to its measured voice
+(owner decision, 24.0). The head keeps 20 ms before the first sound, the tail
+keeps 310 ms after the last (a 60 ms guard and a 250 ms pause), and the next
+item's head is trimmed to its own first voice, so the room tone that used to
+sit between two ayahs is one controlled pause. The clip is invisible to the
+wash, the next-word wait, the pill, and the saved place: all four read file
+time through the clip, and a resume converts the remembered file position back
+into the clip. The edge table now carries the file duration, so a clip cannot
+end past the file. The download service answers Android's dataSync timeout and
+stops itself cleanly, keeping the part file for the next tap. The Quran text,
+translations, tafsirs, recitations, and word lists are unchanged.
 
-The three committed store sets stand: no store card shows the sentence, the
-chip row, or the surah head, and `storecards --check` says the cards are
-current. The tour states the gesture as taught, the way it states the reminder
-and the reciter, so a later capture cannot photograph a teaching sentence.
-
-The signed bundle comes from `build` run 46221919847, green on `main` for
-the commit `9c85a444`: the whole JVM suite, `checkdb`, `search`,
-`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
-`quran-23.9-vc241.aab` has SHA-256
-`c23798480e4052b8cbf4b36c28213d45523522c9bfa2dea21fb2e75cbc6e67e0`.
-`jarsigner` reads `jar verified`, the manifest carries `23.9` and `241`, and
-the upload certificate is the same key 21.4 through 23.8 shipped under, SHA-256
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
-The 23.9 bundle was submitted for Play review, and the hand-off copy in
-`play-store/aab/` was deleted once Play had it.
-
-**What changed in 23.9.** A place typed into the field is answered, always
-(owner decision, 23.9). The References chip could only ever turn the grammar
-off, which is a broken field and not a filter, so it left the list and
-`SearchSources` with it; a window saved before this build had seven flags and
-the odd one is dropped rather than shifted. A Save stopped being silent: it
-says `Saved` with an Undo, and the Undo takes the mark and not the note, so
-the reader's own words outlive their own bookmark. The words' aid was the one
-feature the reading never taught, so the surah head says the gesture once,
-where the invitation used to stand, and the first hold is the answer. The red
-`SavedNotesTest` leg of the last session was a selector reading the title band
-behind the sheet, not the app, and it is scoped to the Saved list now.
+The signed bundle record follows the run.
 
 **What changed in 22.7.** The page follows the reciter by measured time
 (owner decision, 22.7). The word timings of both recitations were cut against a

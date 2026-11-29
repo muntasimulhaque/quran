@@ -1,0 +1,111 @@
+MIME-Version: 1.0
+Date: Sun, 29 Nov 2026 12:09:03 +0600
+Message-ID: <CAE9G2KSG9_pQUk_n8-EB_c3P9nucO+q2SJ_9BCU+5stPaEav5g@mail.gmail.com>
+Subject: Permission to redistribute QUL resources in a free, ad-free Quran app
+From: Muntasim Ul Haque <muntasim.haque@gmail.com>
+To: support@tarteel.ai
+Content-Type: multipart/alternative; boundary="000000000000596cf70661642163"
+
+--000000000000596cf70661642163
+Content-Type: text/plain; charset="UTF-8"
+
+Assalamu alaikum,
+
+I am Muntasim Ul Haque. I'm developing Quran: The Noble Book (package
+io.github.muntasimulhaque.quran), a free Android Quran reader with no ads,
+no accounts, no trackers, and no in-app purchases. The source is public at
+https://github.com/muntasimulhaque/quran, and the app is currently in
+closed testing on Google Play (
+https://play.google.com/store/apps/details?id=io.github.muntasimulhaque.quran),
+with a public release planned soon.
+
+The app uses the QUL resources listed below. They are credited in the app's
+About page and in content/manifest.json. The Quran text, translations, and
+tafsir are not edited by hand; every file is verified against a recorded
+SHA-256. The app distributes content through Google Play and the project's
+own GitHub Releases, and nothing is sold.
+
+I am writing to ask for written confirmation that this use is permitted and
+for the exact attribution or license line you want us to show. QUL's FAQ
+says the terms vary by resource, so I am asking for the dataset-specific
+answer rather than a general one. If any resource has a different rights
+holder or a restriction, please tell me and I will follow it.
+
+QPC Hafs script, word by word, with tajweed: resource 58
+QPC Hafs script, ayah by ayah: resource 87
+KFGQPC Hafs Uthmanic Script font: resource 245
+English word-by-word: resource 92
+Bangla word-by-word: resource 94
+Tafsir Ibn Kathir, English: resource 35
+Tafsir Ibn Kathir, Bangla: resource 31
+Surah introductions: resource 3
+Quran metadata: surah names 70, ayah 69, sajda 64, juz 68, hizb 67,
+rub 63, manzil 66, ruku 65
+Recitation, Minshawi: https://qul.tarteel.ai/resources/recitation/108
+Recitation, Husary: https://qul.tarteel.ai/resources/recitation/112
+Word pronunciation, Alafasy: https://qul.tarteel.ai/resources/recitation/118
+Saheeh International cross-check: resource 193 (our primary copy is from
+QuranEnc)
+Al-Bayan Simple Translation: resource 185 (we also hold the publisher's
+grant in the printed book)
+
+For the two recitations and the word pronunciation, if QUL is not the
+rights holder, please tell me the upstream publisher or the correct
+contact, and I will write to them directly. The same request applies to the
+Bangla tafsir.
+
+I am happy to add any license text or attribution you require.
+
+Jazak Allah khair for your effort and time. May Allah reward you abundantly.
+
+Muntasim Ul Haque
+Developer, Quran: The Noble Book
+https://github.com/muntasimulhaque/quran
+
+--000000000000596cf70661642163
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr"><div>Assalamu alaikum,<br><br></div><div>I am Muntasim Ul =
+Haque. I&#39;m developing Quran: The Noble=C2=A0Book (package io.github.mun=
+tasimulhaque.quran), a free Android Quran reader with no ads, no accounts, =
+no trackers, and no in-app purchases. The source is public at <a href=3D"ht=
+tps://github.com/muntasimulhaque/quran">https://github.com/muntasimulhaque/=
+quran</a>, and the app is currently in closed testing on Google Play (<a hr=
+ef=3D"https://play.google.com/store/apps/details?id=3Dio.github.muntasimulh=
+aque.quran">https://play.google.com/store/apps/details?id=3Dio.github.munta=
+simulhaque.quran</a>), with a public release planned soon.<br><br>The app u=
+ses the QUL resources listed below. They are credited in the app&#39;s Abou=
+t page and in content/manifest.json. The Quran text, translations, and tafs=
+ir are not edited by hand; every file is verified against a recorded SHA-25=
+6. The app distributes content through Google Play and the project&#39;s ow=
+n GitHub Releases, and nothing is sold.<br><br>I am writing to ask for writ=
+ten confirmation that this use is permitted and for the exact attribution o=
+r license line you want us to show. QUL&#39;s FAQ says the terms vary by re=
+source, so I am asking for the dataset-specific answer rather than a genera=
+l one. If any resource has a different rights holder or a restriction, plea=
+se tell me and I will follow it.<br><br>QPC Hafs script, word by word, with=
+ tajweed: resource 58<br>QPC Hafs script, ayah by ayah: resource 87<br>KFGQ=
+PC Hafs Uthmanic Script font: resource 245<br>English word-by-word: resourc=
+e 92<br>Bangla word-by-word: resource 94<br>Tafsir Ibn Kathir, English: res=
+ource 35<br>Tafsir Ibn Kathir, Bangla: resource 31<br>Surah introductions: =
+resource 3<br>Quran metadata: surah names 70, ayah 69, sajda 64, juz 68, hi=
+zb 67,<br>rub 63, manzil 66, ruku 65<br>Recitation, Minshawi: <a href=3D"ht=
+tps://qul.tarteel.ai/resources/recitation/108">https://qul.tarteel.ai/resou=
+rces/recitation/108</a><br>Recitation, Husary: <a href=3D"https://qul.tarte=
+el.ai/resources/recitation/112">https://qul.tarteel.ai/resources/recitation=
+/112</a><br>Word pronunciation, Alafasy: <a href=3D"https://qul.tarteel.ai/=
+resources/recitation/118">https://qul.tarteel.ai/resources/recitation/118</=
+a><br>Saheeh International cross-check: resource 193 (our primary copy is f=
+rom QuranEnc)<br>Al-Bayan Simple Translation: resource 185 (we also hold th=
+e publisher&#39;s grant in the printed book)<br><br>For the two recitations=
+ and the word pronunciation, if QUL is not the rights holder, please tell m=
+e the upstream publisher or the correct contact, and I will write to them d=
+irectly. The same request applies to the Bangla tafsir.<br><br>I am happy t=
+o add any license text or attribution you require.<br><br>Jazak Allah khair=
+ for your effort and time. May Allah reward you abundantly.<br><br>Muntasim=
+ Ul Haque<br>Developer, Quran: The Noble Book<br><a href=3D"https://github.=
+com/muntasimulhaque/quran">https://github.com/muntasimulhaque/quran</a>=C2=
+=A0</div></div>
+
+--000000000000596cf70661642163--

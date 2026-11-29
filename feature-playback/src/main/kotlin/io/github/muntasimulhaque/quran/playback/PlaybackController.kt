@@ -108,6 +108,16 @@ class PlaybackController(
      */
     private val segmentsByAyah = java.util.concurrent.ConcurrentHashMap<Int, List<WordSegment>>()
 
+    /**
+     * The slice of each ayah's file the player hears, in file time, keyed by
+     * the running ayah number.
+     *
+     * The clip is built with the item and kept beside the word regions, so
+     * the player's own position can always be returned to the file's time
+     * without reading the edge table again (owner decision, 24.0).
+     */
+    private val clipsByAyah = java.util.concurrent.ConcurrentHashMap<Int, PlaybackClip>()
+
     /** The voice edges of every shipped file, or null until they are read. */
     @Volatile
     private var edges: AudioEdges? = null
@@ -202,6 +212,31 @@ class PlaybackController(
     }
 
     /**
+     * The edge table, read once before the first playlist is built.
+     *
+     * [attach] starts the read too, but a Play that lands before it finishes
+     * used to build its items with no clip and keep the lead-in for the whole
+     * session. The first playlist waits for the table, and every later one
+     * reads the field the attach warmed (owner decision, 24.0).
+     */
+    private suspend fun ensureEdges(): AudioEdges? {
+        edges?.let { return it }
+        val loaded = withContext(Dispatchers.IO) { AudioEdges.load(context) }
+        edges = loaded
+        return loaded
+    }
+
+    /**
+     * The file's own position for the player's position, through the clip of
+     * the ayah the player is on. Every reader of the place uses this and none
+     * reads `currentPosition` directly: a clipped item counts from its head,
+     * and the word regions and the place store are both in file time
+     * (owner decision, 24.0).
+     */
+    private fun filePosition(player: Player, ayahNumber: Int): Long =
+        clipFilePosition(player.currentPosition, clipsByAyah[ayahNumber])
+
+    /**
      * Tells the player whether the reading is on the glass.
      *
      * The wash is scheduled by the reading, so this flag is
@@ -238,7 +273,7 @@ class PlaybackController(
         val edges = edges
         val word = recitedWordAt(
             segments = segments,
-            positionMs = player.currentPosition.coerceAtLeast(0L),
+            positionMs = filePosition(player, ayahNumber),
             firstSpeechMs = edges?.firstMs(recitation, ayahNumber) ?: NO_EDGE_MS,
             lastSpeechMs = edges?.lastMs(recitation, ayahNumber) ?: NO_EDGE_MS,
         ) ?: return null
@@ -266,7 +301,7 @@ class PlaybackController(
         val edges = edges
         val wait = nextWordChangeMs(
             segments = segments,
-            positionMs = player.currentPosition.coerceAtLeast(0L),
+            positionMs = filePosition(player, ayahNumber),
             firstSpeechMs = edges?.firstMs(recitation, ayahNumber) ?: NO_EDGE_MS,
             lastSpeechMs = edges?.lastMs(recitation, ayahNumber) ?: NO_EDGE_MS,
         ) ?: return null
@@ -324,9 +359,13 @@ class PlaybackController(
         val ayah = withContext(Dispatchers.IO) {
             database.ayah(ayahNumber)
         } ?: return false
-        if (recitationId != recitation) segmentsByAyah.clear()
+        if (recitationId != recitation) {
+            segmentsByAyah.clear()
+            clipsByAyah.clear()
+        }
         recitationId = recitation
         requestedAyah = ayahNumber
+        ensureEdges()
         val items = withContext(Dispatchers.IO) { itemsFor(recitation, ayah.surah) }
         if (items.isEmpty()) {
             // Without the reciter's word timings there is no audio to point
@@ -396,7 +435,10 @@ class PlaybackController(
         // different ayah, a different reciter, and a surah whose audio has
         // just been fetched all start at the beginning, because none of them
         // is the place the reader left.
-        val startAt = if (resume) resumeOffset(recitation, ayahNumber) else 0L
+        val startAt = clipPlayPosition(
+            rememberedMs = if (resume) resumeOffset(recitation, ayahNumber) else 0L,
+            clip = clipsByAyah[ayah.number],
+        )
         val started = runCatching {
             withContext(Dispatchers.Main) {
                 player.setMediaItems(items, index, startAt)
@@ -945,6 +987,7 @@ class PlaybackController(
         player?.clearMediaItems()
         stoppedAtAyahEnd = false
         segmentsByAyah.clear()
+        clipsByAyah.clear()
     }
 
     /**
@@ -1096,6 +1139,7 @@ class PlaybackController(
         val artist = recitationName(recitation, database.recitations().firstOrNull { it.id == recitation }?.name.orEmpty())
         val ayahs = database.ayahsOfSurah(surah)
         val segmentsForSurah = HashMap<Int, List<WordSegment>>(ayahs.size)
+        val edges = edges
         val items = ayahs.mapNotNull { ayah ->
             val audio = database.recitationAyah(recitation, ayah.number) ?: return@mapNotNull null
             val uri = store.uri(audio.audioPath) ?: return@mapNotNull null
@@ -1106,7 +1150,14 @@ class PlaybackController(
             if (ayah.number in 1..DailyAyah.TOTAL_AYAHS) {
                 ayahsInSurah[ayah.number] = ayah.ayah
             }
-            MediaItem.Builder()
+            // The clip is the ayah's own voice and a short pause, not the
+            // room tone the file opens and closes with. The next item's head
+            // is cut to its own first voice, so the reader hears one
+            // controlled pause between two ayahs and not two
+            // (owner decision, 24.0).
+            val clip = edges?.clipFor(recitation, ayah.number)
+            if (clip == null) clipsByAyah.remove(ayah.number) else clipsByAyah[ayah.number] = clip
+            val builder = MediaItem.Builder()
                 .setMediaId(RecitationPlaylist.mediaId(ayah.number, ayah.surah))
                 .setUri(uri)
                 .setMediaMetadata(
@@ -1126,7 +1177,15 @@ class PlaybackController(
                         }
                         .build(),
                 )
-                .build()
+            if (clip != null) {
+                builder.setClippingConfiguration(
+                    MediaItem.ClippingConfiguration.Builder()
+                        .setStartPositionMs(clip.startMs)
+                        .setEndPositionMs(clip.endMs)
+                        .build(),
+                )
+            }
+            builder.build()
         }
         if (items.size != ayahs.size) return emptyList()
         if (recitationId == recitation) segmentsByAyah.putAll(segmentsForSurah)
@@ -1336,7 +1395,7 @@ class PlaybackController(
         rememberHeard(
             recitationId,
             ayahNumber,
-            player.currentPosition.coerceAtLeast(0),
+            filePosition(player, ayahNumber),
             playing = false,
         )
     }
@@ -1367,7 +1426,7 @@ class PlaybackController(
         val ayahNumber = RecitationPlaylist.runningAyahOf(id) ?: return
         val surah = RecitationPlaylist.surahOf(id)
         val place = playingPlace(id, ayahsInSurah.getOrNull(ayahNumber))
-        val at = player.currentPosition.coerceAtLeast(0)
+        val at = filePosition(player, ayahNumber)
         _state.value = _state.value.copy(
             connected = true,
             isPlaying = player.isPlaying,
@@ -1424,6 +1483,7 @@ class PlaybackController(
         val recitation = recitationId ?: return
         val next = queue.appendAt(surah) ?: return
         scope.launch {
+            ensureEdges()
             val items = withContext(Dispatchers.IO) { itemsFor(recitation, next) }
             if (items.isNotEmpty()) {
                 withContext(Dispatchers.Main) { controller?.addMediaItems(items) }

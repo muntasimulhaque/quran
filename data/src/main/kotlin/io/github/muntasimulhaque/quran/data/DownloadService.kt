@@ -98,6 +98,22 @@ class DownloadService : Service() {
         super.onDestroy()
     }
 
+    /**
+     * Android 15 and later take a dataSync service back when its daily limit
+     * is spent. The platform calls this before it kills the process, and a
+     * service that does not stop itself is an ANR. The queue is answered as a
+     * failed transfer, the part file is kept, and the next tap resumes from
+     * it (owner decision, 24.0).
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        DownloadCenter.abortQueue()
+        if (foreground) {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            foreground = false
+        }
+        stopSelf(startId)
+    }
+
     private fun startForegroundNotice(): Boolean {
         val state = DownloadCenter.state.value
         val notification = notification(state)

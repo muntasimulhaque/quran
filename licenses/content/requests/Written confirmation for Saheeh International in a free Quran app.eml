@@ -1,0 +1,87 @@
+MIME-Version: 1.0
+Date: Sun, 29 Nov 2026 12:13:14 +0600
+Message-ID: <CAE9G2KRR1S23xuf-JrrM8BEHjYmkNXeNE+DOqCu4VfmupB0L6Q@mail.gmail.com>
+Subject: Written confirmation for Saheeh International in a free Quran app
+From: Muntasim Ul Haque <muntasim.haque@gmail.com>
+To: info@quranenc.com
+Content-Type: multipart/alternative; boundary="00000000000052881606616430b0"
+
+--00000000000052881606616430b0
+Content-Type: text/plain; charset="UTF-8"
+
+Assalamu alaikum,
+
+I am Muntasim Ul Haque, developer of Quran: The Noble Book, a free Android
+Quran reader with no ads, no accounts, and no in-app purchases. The source
+is public at https://github.com/muntasimulhaque/quran and the app is
+currently in closed testing on Google Play (
+https://play.google.com/store/apps/details?id=io.github.muntasimulhaque.quran),
+with a public release planned soon.
+
+The app ships the English Saheeh International translation from QuranEnc
+(file english_saheeh, version 1.1.2), unmodified, with its footnotes. The
+translation is credited to Noor International Center and QuranEnc, the
+version is shown in the app's About page, and the republishing terms are
+recorded in content/manifest.json. The app is free and the translation is
+never sold.
+
+I am asking for written confirmation that this distribution is permitted
+under QuranEnc's republishing terms, for Google Play and the project's
+GitHub Releases, and for the exact attribution and version line you want
+shown.
+
+Two details I want to disclose:
+
+1. At 3:32 our copy carries the published reading, which differs from the
+QuranEnc file we received. We believe this restores the published text, but
+if you require the file exactly as distributed, please tell me and I will
+follow your instruction.
+
+2. Saheeh International's note 403 is missing from the source of 7:143.
+Both QuranEnc and QUL carry 401 and 402 and no 403. The app draws 403 as a
+plain superscript that opens nothing, and we did not invent a note. If you
+can supply the verified note, I will add it through the content pipeline.
+
+If a short permission letter for the app store is possible, I would be
+grateful.
+
+Jazak Allah khair.
+
+Muntasim Ul Haque
+Developer, Quran: The Noble Book
+https://github.com/muntasimulhaque/quran
+
+--00000000000052881606616430b0
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr">Assalamu alaikum,<br><br>I am Muntasim Ul Haque, developer=
+ of Quran: The Noble Book, a free Android Quran reader with no ads, no acco=
+unts, and no in-app purchases. The source is public at <a href=3D"https://g=
+ithub.com/muntasimulhaque/quran">https://github.com/muntasimulhaque/quran</=
+a> and the app is currently in closed testing on Google Play (<a href=3D"ht=
+tps://play.google.com/store/apps/details?id=3Dio.github.muntasimulhaque.qur=
+an">https://play.google.com/store/apps/details?id=3Dio.github.muntasimulhaq=
+ue.quran</a>), with a public release planned soon.<br><br>The app ships the=
+ English Saheeh International translation from QuranEnc (file english_sahee=
+h, version 1.1.2), unmodified, with its footnotes. The translation is credi=
+ted to Noor International Center and QuranEnc, the version is shown in the =
+app&#39;s About page, and the republishing terms are recorded in content/ma=
+nifest.json. The app is free and the translation is never sold.<br><br>I am=
+ asking for written confirmation that this distribution is permitted under =
+QuranEnc&#39;s republishing terms, for Google Play and the project&#39;s Gi=
+tHub Releases, and for the exact attribution and version line you want show=
+n.<br><br>Two details I want to disclose:<br><br>1. At 3:32 our copy carrie=
+s the published reading, which differs from the QuranEnc file we received. =
+We believe this restores the published text, but if you require the file ex=
+actly as distributed, please tell me and I will follow your instruction.<br=
+><br>2. Saheeh International&#39;s note 403 is missing from the source of 7=
+:143. Both QuranEnc and QUL carry 401 and 402 and no 403. The app draws 403=
+ as a plain superscript that opens nothing, and we did not invent a note. I=
+f you can supply the verified note, I will add it through the content pipel=
+ine.<br><br>If a short permission letter for the app store is possible, I w=
+ould be grateful.<br><br>Jazak Allah khair.<br><br>Muntasim Ul Haque<br>Dev=
+eloper, Quran: The Noble Book<br><a href=3D"https://github.com/muntasimulha=
+que/quran">https://github.com/muntasimulhaque/quran</a>=C2=A0</div>
+
+--00000000000052881606616430b0--

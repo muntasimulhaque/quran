@@ -1,0 +1,83 @@
+MIME-Version: 1.0
+Date: Sun, 29 Nov 2026 12:18:55 +0600
+Message-ID: <CAE9G2KTp-vZcShM8+TJhbGk+cMgWsfEbjfarNEu+9+vHsCDkLw@mail.gmail.com>
+Subject: Permission for Quran.com word-by-word data and Quranic Arabic Corpus use
+From: Muntasim Ul Haque <muntasim.haque@gmail.com>
+To: info@quran.foundation
+Content-Type: multipart/alternative; boundary="000000000000a493b0066164448a"
+
+--000000000000a493b0066164448a
+Content-Type: text/plain; charset="UTF-8"
+
+Dear Quran Foundation team,
+
+I am Muntasim Ul Haque, developer of Quran: The Noble Book, a free Android
+Quran reader with no ads, no accounts, and no in-app purchases. The source
+is public at https://github.com/muntasimulhaque/quran and the app is
+currently in closed testing on Google Play (
+https://play.google.com/store/apps/details?id=io.github.muntasimulhaque.quran),
+with a public release planned soon.
+
+The app uses two datasets that QUL credits to Quran.com:
+
+1. The English and Bangla word-by-word meanings (QUL resources 92 and 94),
+shown when the reader turns on word meanings.
+
+2. The Quranic Arabic Corpus v0.4 morphology, via the structured export at
+quranpedia.net, used for a word's grammar, dictionary form, and root. The
+app attributes corpus.quran.com.
+
+I am asking for written confirmation of the terms for redistributing the
+word-by-word data in the app and its free downloadable word packs, with
+attribution. If Quran Foundation is the rights holder, may we have
+permission? If QUL is the correct licensor, please point me there.
+
+For the Quranic Arabic Corpus, I want to comply with the GPL. The app's
+code is MIT; the corpus data is GPL. Does this use require the app to be
+GPL, or is a GPL notice plus a source offer for the data sufficient? I am
+happy to add the full GPL text, a link to the corpus source, and any
+attribution you require.
+
+The app is free, and nothing is sold. I can send the About page and the
+exact data files for review.
+
+Thank you for the corpus and for your time.
+
+Muntasim Ul Haque
+Developer, Quran: The Noble Book
+https://github.com/muntasimulhaque/quran
+
+--000000000000a493b0066164448a
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr">Dear Quran Foundation team,<br><br>I am Muntasim Ul Haque,=
+ developer of Quran: The Noble Book, a free Android Quran reader with no ad=
+s, no accounts, and no in-app purchases. The source is public at <a href=3D=
+"https://github.com/muntasimulhaque/quran" target=3D"_blank">https://github=
+.com/muntasimulhaque/quran</a> and the app is currently in closed testing o=
+n Google Play (<a href=3D"https://play.google.com/store/apps/details?id=3Di=
+o.github.muntasimulhaque.quran" target=3D"_blank">https://play.google.com/s=
+tore/apps/details?id=3Dio.github.muntasimulhaque.quran</a>), with a public =
+release planned soon.=C2=A0<br><br>The app uses two datasets that QUL credi=
+ts to Quran.com:<br><br>1. The English and Bangla word-by-word meanings (QU=
+L resources 92 and 94), shown when the reader turns on word meanings.<br><b=
+r>2. The Quranic Arabic Corpus v0.4 morphology, via the structured export a=
+t <a href=3D"http://quranpedia.net">quranpedia.net</a>, used for a word&#39=
+;s grammar, dictionary form, and root. The app attributes <a href=3D"http:/=
+/corpus.quran.com">corpus.quran.com</a>.<br><br>I am asking for written con=
+firmation of the terms for redistributing the word-by-word data in the app =
+and its free downloadable word packs, with attribution. If Quran Foundation=
+ is the rights holder, may we have permission? If QUL is the correct licens=
+or, please point me there.<br><br>For the Quranic Arabic Corpus, I want to =
+comply with the GPL. The app&#39;s code is MIT; the corpus data is GPL. Doe=
+s this use require the app to be GPL, or is a GPL notice plus a source offe=
+r for the data sufficient? I am happy to add the full GPL text, a link to t=
+he corpus source, and any attribution you require.<br><br>The app is free, =
+and nothing is sold. I can send the About page and the exact data files for=
+ review.<br><br>Thank you for the corpus and for your time.<br><br>Muntasim=
+ Ul Haque<br>Developer, Quran: The Noble Book<br><a href=3D"https://github.=
+com/muntasimulhaque/quran">https://github.com/muntasimulhaque/quran</a>=C2=
+=A0</div>
+
+--000000000000a493b0066164448a--
