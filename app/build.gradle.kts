@@ -167,6 +167,16 @@ abstract class PrepareContentAssets : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val audioEdgesFile: RegularFileProperty
 
+    /**
+     * The word starts the audio proved, written by `tools audio snaps`. The
+     * file is optional: without it every ayah reads exactly as the pack cut
+     * it, which is the old reading and never a broken one.
+     */
+    @get:Optional
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val wordSnapsFile: RegularFileProperty
+
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val packsDir: DirectoryProperty
@@ -273,6 +283,13 @@ abstract class PrepareContentAssets : DefaultTask() {
         if (edges.isFile) {
             edges.copyTo(File(content, "audio-edges.txt"), overwrite = true)
         }
+        // The word starts measured from the audio, beside the voice edges:
+        // the same measured table, the same reading, and a pack that is
+        // never republished for a correction (owner decision, 24.2).
+        val snaps = wordSnapsFile.get().asFile
+        if (snaps.isFile) {
+            snaps.copyTo(File(content, "word-snaps.txt"), overwrite = true)
+        }
     }
 }
 
@@ -288,6 +305,7 @@ val prepareContentAssets = tasks.register<PrepareContentAssets>("prepareContentA
     catalogFile.fileValue(contentCatalogFile)
     recitationManifestFile.fileValue(contentRecitationManifest)
     audioEdgesFile.fileValue(rootProject.file("content/audio-edges.txt"))
+    wordSnapsFile.fileValue(rootProject.file("content/word-snaps.txt"))
     packsDir.fileValue(contentPacksDir)
     bundledAudioDir.fileValue(contentBundledAudioDir)
     bundledWordAudioDir.fileValue(contentBundledWordAudioDir)

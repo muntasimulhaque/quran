@@ -109,6 +109,14 @@ class PlaybackController(
     private val segmentsByAyah = java.util.concurrent.ConcurrentHashMap<Int, List<WordSegment>>()
 
     /**
+     * The word starts the audio proved where the pack's table disagrees,
+     * laid over the regions as the playlist is built. The correction is an
+     * asset beside the text, like the voice edges, so a second measurement
+     * changes it without republishing the recitation (owner decision, 24.2).
+     */
+    private val wordSnaps: WordSnaps by lazy { WordSnaps.load(context) }
+
+    /**
      * The slice of each ayah's file the player hears, in file time, keyed by
      * the running ayah number.
      *
@@ -1143,7 +1151,7 @@ class PlaybackController(
         val items = ayahs.mapNotNull { ayah ->
             val audio = database.recitationAyah(recitation, ayah.number) ?: return@mapNotNull null
             val uri = store.uri(audio.audioPath) ?: return@mapNotNull null
-            segmentsForSurah[ayah.number] = audio.segments
+            segmentsForSurah[ayah.number] = wordSnaps.apply(recitation, ayah.number, audio.segments)
             // The ayah's own number travels beside the item, because the id
             // carries the running one and the pill must draw this one (owner
             // report, 19.2).

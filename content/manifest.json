@@ -449,6 +449,21 @@
       "assetUrl": null
     },
     {
+      "id": "word-snaps",
+      "name": "Measured word starts where the recitation table and the audio disagree",
+      "source": "This project, measured from the recitation audio with ffmpeg",
+      "url": "https://github.com/muntasimulhaque/quran",
+      "format": "text",
+      "license": "Derived from the QUL recitation audio; QUL lists no license for the recordings; no Quran text.",
+      "licenseBn": "QUL-এর আবৃত্তি অডিও থেকে তৈরি; রেকর্ডিংয়ের কোনো লাইসেন্স QUL উল্লেখ করেনি; কোনো কুরআন লেখা নেই।",
+      "credit": "Measured by this project from the Al-Minshawi and Al-Husary recordings published via QUL",
+      "usedFor": "The word starts the audio can prove: boundaries the aligner placed in a silence move to the voice that follows, and words it left uncovered take the onset the audio found, so the wash follows the recitation word by word",
+      "path": "content/word-snaps.txt",
+      "bytes": 28348,
+      "sha256": "6de016533b588dc8358376e4323713a4ab6c6f8f357ded22ff10517a1e4b2e60",
+      "assetUrl": null
+    },
+    {
       "id": "word-morphology",
       "name": "Quranic morphology, word by word",
       "source": "Quranic Arabic Corpus v0.4, via Quranpedia.net",

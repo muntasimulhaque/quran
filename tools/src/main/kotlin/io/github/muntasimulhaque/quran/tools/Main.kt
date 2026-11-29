@@ -15,6 +15,7 @@ fun main(args: Array<String>) {
         "audio" -> when (args.getOrNull(1)) {
             "edges" -> AudioEdges(root).run(resume = args.getOrNull(2) == "resume")
             "words" -> AudioWords(root).run()
+            "snaps" -> AudioSnap(root).run()
             else -> Audio(root).run(args.drop(1))
         }
         "build" -> Build(root).run()
@@ -38,9 +39,10 @@ fun main(args: Array<String>) {
             println("usage: tools <verify|audit|search|audio|build|fonts|fetch|checkdb|packs|word-audio|storecards>")
         println("       tools storecards [--check]")
         println("       tools packs [build|publish]")
-        println("       tools audio [sample|bundle|packs|publish|edges|words]")
+        println("       tools audio [sample|bundle|packs|publish|edges|words|snaps]")
         println("       tools audio edges [resume]")
         println("       tools audio words")
+        println("       tools audio snaps")
         println("       tools word-audio [plan|build [surahs]|publish]")
             Runbook.print()
             0
