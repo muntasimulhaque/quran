@@ -23,7 +23,7 @@ https://github.com/muntasimulhaque/quran.
 | Word pronunciation, Alafasy | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
 | Quran metadata and surah introductions | QUL | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
 | Al-Bayan Simple Translation | Al-Bayan Foundation, via IslamHouse | albayaninstt@gmail.com (bounced), noorbadie@yahoo.com, admin@islamhouse.com | address not found for albayaninstt@gmail.com | Resend to noorbadie@yahoo.com, cc admin@islamhouse.com |
-| Quranic Arabic Corpus morphology | Kais Dukes, maintained by the quran.com team | sckd@leeds.ac.uk (bounced), the corpus contact form, info@quran.foundation | rejected by the University mail system | Use the corpus contact form and keep the Quran Foundation copy |
+| Quranic Arabic Corpus morphology | Kais Dukes, maintained by the quran.com team | sckd@leeds.ac.uk (bounced), info@quran.foundation (sent) | rejected by the University mail system | The GPL question is in the combined 29 November email; a focused follow-up is recommended |
 | Tanzil Uthmani reference | Tanzil, CC BY 3.0 | none needed | public license | Attribution and no changes, as the license requires |
 | quran-align timings | cpfair, CC BY 4.0 | none needed | public license | Attribution, as the license requires |
 | Fonts, OFL and KFGQPC | TypeTogether, Google, KFGQPC | KFGQPC copy sent | none yet | The font license files travel in the package |
@@ -34,8 +34,10 @@ https://github.com/muntasimulhaque/quran.
   `noorbadie@yahoo.com`; use that, and cc IslamHouse so the publisher can be
   reached through the electronic edition's channel.
 - `sckd@leeds.ac.uk` is rejected by the University of Leeds mail system. The
-  corpus contact form is the official route. The corpus is maintained by the
-  quran.com team, so the Quran Foundation copy stands as a second route.
+  corpus contact page lists only that address. The site says the corpus is
+  maintained by the quran.com team, so `info@quran.foundation` is the route;
+  the combined word-by-word and corpus email already went there on 29
+  November, and a focused follow-up is the cleaner record.
 - `support@tarteel.ai` auto-replies that the inbox is not monitored. The QUL
   FAQ asks for a GitHub issue, and the QUL issue template names
   `naveed.ahmad@tarteel.ai` for licensing. The partnership form and the QUL
