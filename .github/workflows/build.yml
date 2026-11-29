@@ -26,6 +26,7 @@ on:
       # The catalog, the manifest, the build report, and the recitation
       # manifest: the content the gates read and the assets the build copies.
       - "content/*.json"
+      - "content/*.txt"
       - "content/quran.db"
       - "content/packs/**"
       - "stability-config.txt"

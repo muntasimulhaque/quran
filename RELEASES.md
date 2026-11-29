@@ -5,6 +5,50 @@ summarized on the [front page](README.md); the releases before it are written
 in full below. The reason a decision was made lives in the KDoc beside the code
 it decided, tagged `owner decision`, and in `git log`.
 
+## 24.1
+
+**24.1 (versionCode 243).** The Al-Bayan translation's About credit now names
+IslamHouse.com and links its published edition, as the permission granted on
+29 November 2026 asks (owner decision, 24.1). The whole JVM suite, `checkdb`,
+`search`, `storecards --check`, lint, and `assembleDebug` were green on this
+machine.
+
+IslamHouse.com granted permission for the Al-Bayan Simple Translation on
+29 November 2026, on four conditions: the text and footnotes stay as published,
+the source is named with its material page, the app stays free, and corrections
+are reported. The app already met three. The fourth was a missing URL: the
+About page named IslamHouse.com but did not carry the material page. The credit
+now reads "Al-Bayan Foundation Bangladesh, via the Quranic Universal Library
+and IslamHouse.com, https://islamhouse.com/bn/books/263558/", and the license
+line records the permission date and terms in English and Bangla.
+
+The permission is recorded in
+`licenses/content/permissions/islamhouse-al-bayan.md`, and the register at
+`licenses/content/register.md` carries the date, the terms, and the evidence.
+The 24.0 release is unchanged and remains the one under Play review; 24.1
+follows it with the credit and no other reader-visible change.
+
+The Quran text, both translations, both tafsirs, the recitations, and the word
+lists are unchanged. `content/quran.db` hashes
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`
+and `checkdb` verified it; no dataset moved, so no pack changed. The catalog's
+credit and license lines changed; no pack file did.
+
+The JVM suite is 647 tests across 104 classes. No `feature-settings` code
+changed; the About page draws the new credit from the catalog, so the three
+committed store sets stand and the accessibility classes were not owed.
+
+The signed bundle comes from `build` run 46240557513, green on `main` for
+the commit `db47d031`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.1-vc243.aab` has SHA-256
+`49a0ec2d81065cfa1318b88efa47b2982b6f2edcb9a9af4e0fc095bbbcce8623`.
+`jarsigner` reads `jar verified`, the manifest carries `24.1` and `243`, and
+the upload certificate is the same key 21.4 through 24.0 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The 24.1 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it.
+
 ## 24.0
 
 **24.0 (versionCode 242).** The recitation now runs without the room tone at

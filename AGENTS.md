@@ -148,7 +148,7 @@ as a dead letter.
 | `content-assets/` | the faces the app ships |
 | `tools/` | the offline pipeline (`--args="help"` lists it), with `word-audio` cutting the pronunciation pack; `tools/icons/forge.py` draws every icon and the feature graphic |
 | `scripts/` | the accessibility gate: a time-boxed install and the four classes' counted result |
-| `content/` | `quran.db`, `packs/`, `bundled/`, `word-audio/`, `manifest.json`, `recitation-manifest.json`, `catalog.json`, `build-report.json`, `surah-names-bn.json`, `audio-sources.json`, `audio-edges.txt`, `audit-report.md`; `raw/` is local and gitignored |
+| `content/` | `quran.db`, `packs/`, `bundled/`, `word-audio/`, `manifest.json`, `recitation-manifest.json`, `catalog.json`, `build-report.json`, `surah-names-bn.json`, `audio-sources.json`, `audio-edges.txt`, `word-snaps.txt`, `audit-report.md`; `raw/` is local and gitignored |
 | `licenses/` | the SIL Open Font License the six open faces ship under, wired into the app's assets |
 | `play-store/` | the listing, the store cards per form factor and the frames they are composed from, the hand-off AAB |
 | `benchmark/` | the startup profile's generator, development only, never in the bundle |
