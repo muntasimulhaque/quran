@@ -5,6 +5,65 @@ summarized on the [front page](README.md); the releases before it are written
 in full below. The reason a decision was made lives in the KDoc beside the code
 it decided, tagged `owner decision`, and in `git log`.
 
+## 24.0
+
+**24.0 (versionCode 242).** The recitation now runs without the room tone at
+the head and tail of every file, and the download service answers Android's
+dataSync timeout (owner decision, 24.0). The whole JVM suite, `checkdb`,
+`search`, `storecards --check`, lint, and `assembleDebug` were green on this
+machine.
+
+Every ayah's item is clipped to its measured voice: the head starts 20 ms
+before the first sound and the tail ends 310 ms after the last, a 60 ms guard
+and a 250 ms pause. The next item's head is trimmed to its own first voice, so
+the reader hears one controlled pause between two ayahs instead of the uneven
+room tone the files opened and closed with. The wash, the next-word wait, the
+pill's place, and the saved position all read the file's own time through the
+clip, and a resume converts the remembered file position back into the clip.
+The edge table now carries the file duration, so a clip can never end past the
+file; a line without a duration plays as it did before.
+
+The download service now handles `onTimeout`: when Android 15 or later takes a
+dataSync service back after its daily limit, the queue is answered as a failed
+transfer, the part file is kept, and the next tap resumes from it. The service
+stops itself before the platform has to kill it.
+
+The Quran text, both translations, both tafsirs, the recitations, and the word
+lists are unchanged. `content/quran.db` hashes
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`
+and `checkdb` verified it; no dataset moved, so no pack changed.
+
+The JVM suite is 647 tests across 104 classes. `AudioEdgesTest` gained the
+clip cases and `PlaybackClipTest` is new, for the position and resume
+arithmetic. The gapless pause is a listen, not a JVM assertion: the
+instrumented work was skipped because no AVD was attached, and the pause is
+owed on `quran_phone` before the release is called done. No visible surface
+changed, so the three committed store sets stand and the accessibility classes
+were not owed.
+
+**What changed in 24.0.** The player clips each ayah to its measured voice
+(owner decision, 24.0). The head keeps 20 ms before the first sound, the tail
+keeps 310 ms after the last (a 60 ms guard and a 250 ms pause), and the next
+item's head is trimmed to its own first voice, so the room tone that used to
+sit between two ayahs is one controlled pause. The clip is invisible to the
+wash, the next-word wait, the pill, and the saved place: all four read file
+time through the clip, and a resume converts the remembered file position back
+into the clip. The edge table now carries the file duration, so a clip cannot
+end past the file. The download service answers Android's dataSync timeout and
+stops itself cleanly, keeping the part file for the next tap. The Quran text,
+translations, tafsirs, recitations, and word lists are unchanged.
+
+The signed bundle comes from `build` run 46234897197, green on `main` for
+the commit `9ae97297`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.0-vc242.aab` has SHA-256
+`d3d6ab5d33a57dd424a8439ce1e567b27a54d96ac155a9c40b23e5a157f8ddb7`.
+`jarsigner` reads `jar verified`, the manifest carries `24.0` and `242`, and
+the upload certificate is the same key 21.4 through 23.9 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The 24.0 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it.
+
 ## 23.9
 
 **23.9 (versionCode 241).** A Save answers on the glass, a typed reference
