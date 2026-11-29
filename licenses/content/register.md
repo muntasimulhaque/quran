@@ -17,11 +17,11 @@ https://github.com/muntasimulhaque/quran.
 | QPC Hafs text and tajweed, word by word and ayah by ayah | KFGQPC, via QUL | info@qurancomplex.gov.sa | none yet | Covers QUL resources 58, 87, and the Hafs font 245 |
 | Saheeh International | Noor International Center, via QuranEnc | info@quranenc.com | none yet | Discloses the 3:32 published reading and the missing 7:143 note 403 |
 | Ibn Kathir, English | Dar-us-Salam, via QUL | riyadh@dar-us-salam.com, info@darussalamksa.com | none yet | Asks who the rights holder is if Dar-us-Salam is not |
-| Ibn Kathir, Bangla | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Needs the QUL GitHub issue and the partnership form |
-| Word-by-word English and Bangla, roots | QUL, credited to Quran.com | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Needs the QUL GitHub issue and the partnership form |
-| Recitations, Minshawi and Husary | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Needs the QUL GitHub issue; ask for the upstream publisher |
-| Word pronunciation, Alafasy | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Needs the QUL GitHub issue |
-| Quran metadata and surah introductions | QUL | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Needs the QUL GitHub issue |
+| Ibn Kathir, Bangla | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
+| Word-by-word English and Bangla, roots | QUL, credited to Quran.com | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
+| Recitations, Minshawi and Husary | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue; ask for the upstream publisher |
+| Word pronunciation, Alafasy | QUL, upstream unknown | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
+| Quran metadata and surah introductions | QUL | naveed.ahmad@tarteel.ai (and the QUL GitHub issue) | automated non-monitored reply | Send to naveed.ahmad@tarteel.ai and open the QUL issue |
 | Al-Bayan Simple Translation | Al-Bayan Foundation, via IslamHouse | albayaninstt@gmail.com (bounced), noorbadie@yahoo.com, admin@islamhouse.com | address not found for albayaninstt@gmail.com | Resend to noorbadie@yahoo.com, cc admin@islamhouse.com |
 | Quranic Arabic Corpus morphology | Kais Dukes, maintained by the quran.com team | sckd@leeds.ac.uk (bounced), the corpus contact form, info@quran.foundation | rejected by the University mail system | Use the corpus contact form and keep the Quran Foundation copy |
 | Tanzil Uthmani reference | Tanzil, CC BY 3.0 | none needed | public license | Attribution and no changes, as the license requires |
