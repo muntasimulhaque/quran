@@ -256,7 +256,15 @@ end past the file. The download service answers Android's dataSync timeout and
 stops itself cleanly, keeping the part file for the next tap. The Quran text,
 translations, tafsirs, recitations, and word lists are unchanged.
 
-The signed bundle record follows the run.
+The signed bundle comes from `build` run 46234897197, green on `main` for
+the commit `9ae97297`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.0-vc242.aab` has SHA-256
+`d3d6ab5d33a57dd424a8439ce1e567b27a54d96ac155a9c40b23e5a157f8ddb7`.
+`jarsigner` reads `jar verified`, the manifest carries `24.0` and `242`, and
+the upload certificate is the same key 21.4 through 23.9 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The hand-off copy is in `play-store/aab/`.
 
 **What changed in 22.7.** The page follows the reciter by measured time
 (owner decision, 22.7). The word timings of both recitations were cut against a
