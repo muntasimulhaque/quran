@@ -269,6 +269,15 @@ chip row, or the surah head, and `storecards --check` says the cards are
 current. The tour states the gesture as taught, the way it states the reminder
 and the reciter, so a later capture cannot photograph a teaching sentence.
 
+The signed bundle comes from `build` run 46221919847, green on `main` for
+the commit `9c85a444`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-23.9-vc241.aab` has SHA-256
+`c23798480e4052b8cbf4b36c28213d45523522c9bfa2dea21fb2e75cbc6e67e0`.
+`jarsigner` reads `jar verified`, the manifest carries `23.9` and `241`, and
+the upload certificate is the same key 21.4 through 23.8 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+
 **What changed in 23.9.** A place typed into the field is answered, always
 (owner decision, 23.9). The References chip could only ever turn the grammar
 off, which is a broken field and not a filter, so it left the list and
