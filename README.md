@@ -277,6 +277,8 @@ the commit `9c85a444`: the whole JVM suite, `checkdb`, `search`,
 `jarsigner` reads `jar verified`, the manifest carries `23.9` and `241`, and
 the upload certificate is the same key 21.4 through 23.8 shipped under, SHA-256
 `53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The 23.9 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it.
 
 **What changed in 23.9.** A place typed into the field is answered, always
 (owner decision, 23.9). The References chip could only ever turn the grammar
