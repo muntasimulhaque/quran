@@ -265,6 +265,16 @@ region now light. The corrections are measured from the shipped recordings and
 travel as an app asset; the Quran text, both translations, both tafsirs, the
 recitations, and the packs are unchanged.
 
+The signed bundle comes from `build` run 46273791853, green on `main` for the
+commit `3454e5d8`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.2-vc244.aab` has SHA-256
+`1916ee845fcb6e9d4d491542e8e5eada40de84cdc56d834e58825a36432a5a83`.
+`jarsigner` reads `jar verified`, the manifest carries `24.2` and `244`, and
+the upload certificate is the same key 21.4 through 24.1 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The 24.2 bundle is in `play-store/aab/` for the hand-off.
+
 **What changed in 22.7.** The page follows the reciter by measured time
 (owner decision, 22.7). The word timings of both recitations were cut against a
 different edit of the recordings than the files the app plays: on 284 Husary and
