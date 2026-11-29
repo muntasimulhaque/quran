@@ -1,0 +1,59 @@
+MIME-Version: 1.0
+Date: Sun, 29 Nov 2026 13:34:14 +0600
+Message-ID: <CAE9G2KR10p0ZJsabGW9-R9hbOJen-CsEehmru0sTshHx=vaw1A@mail.gmail.com>
+Subject: Quranic Arabic Corpus GPL question: follow-up to my 29 November email
+From: Muntasim Ul Haque <muntasim.haque@gmail.com>
+To: info@quran.foundation
+Content-Type: multipart/alternative; boundary="000000000000fc166e0661655166"
+
+--000000000000fc166e0661655166
+Content-Type: text/plain; charset="UTF-8"
+
+Dear Quran Foundation team,
+
+I wrote to you in an earlier email about the English and Bangla
+word-by-word data and the Quranic Arabic Corpus. I am following up on the
+corpus question alone.
+
+The corpus contact page lists only sckd@leeds.ac.uk, and the University of
+Leeds mail system rejects it. The site says the corpus is maintained by the
+quran.com team, so I am writing to you.
+
+The app uses the Quranic Arabic Corpus v0.4 morphology, via the structured
+export at quranpedia.net, to show a word's grammar, dictionary form, and
+root. The app attributes corpus.quran.com. The app's code is MIT; the
+corpus data is GPL. Does this use require the app to be GPL, or is a GPL
+notice plus a source offer for the data sufficient?
+
+I am happy to add the full GPL text, a link to the corpus source, and any
+attribution you require. The app is free, and nothing is sold.
+
+Jazak Allah khair,
+
+Muntasim Ul Haque
+Developer, Quran: The Noble Book
+https://github.com/muntasimulhaque/quran
+
+--000000000000fc166e0661655166
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr">Dear Quran Foundation team,<br><br>I wrote to you in an ea=
+rlier email about the English and Bangla word-by-word data and the Quranic =
+Arabic Corpus. I am following up on the corpus question alone.<br><br>The c=
+orpus contact page lists only <a href=3D"mailto:sckd@leeds.ac.uk">sckd@leed=
+s.ac.uk</a>, and the University of Leeds mail system rejects it. The site s=
+ays the corpus is maintained by the <a href=3D"http://quran.com">quran.com<=
+/a> team, so I am writing to you.<br><br>The app uses the Quranic Arabic Co=
+rpus v0.4 morphology, via the structured export at <a href=3D"http://quranp=
+edia.net">quranpedia.net</a>, to show a word&#39;s grammar, dictionary form=
+, and root. The app attributes <a href=3D"http://corpus.quran.com">corpus.q=
+uran.com</a>. The app&#39;s code is MIT; the corpus data is GPL. Does this =
+use require the app to be GPL, or is a GPL notice plus a source offer for t=
+he data sufficient?<br><br>I am happy to add the full GPL text, a link to t=
+he corpus source, and any attribution you require. The app is free, and not=
+hing is sold.<br><br>Jazak Allah khair,<br><br><div>Muntasim Ul Haque<br>De=
+veloper, Quran: The Noble Book<br><a href=3D"https://github.com/muntasimulh=
+aque/quran">https://github.com/muntasimulhaque/quran</a>=C2=A0</div></div>
+
+--000000000000fc166e0661655166--
