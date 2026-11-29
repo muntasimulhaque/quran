@@ -247,7 +247,15 @@ IslamHouse.com material page, and the license line records the permission dated
 change is the condition IslamHouse asked for when it granted permission; no
 other reader-visible surface moved.
 
-The signed bundle record follows the run.
+The signed bundle comes from `build` run 46240557513, green on `main` for
+the commit `db47d031`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.1-vc243.aab` has SHA-256
+`49a0ec2d81065cfa1318b88efa47b2982b6f2edcb9a9af4e0fc095bbbcce8623`.
+`jarsigner` reads `jar verified`, the manifest carries `24.1` and `243`, and
+the upload certificate is the same key 21.4 through 24.0 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The hand-off copy is in `play-store/aab/`.
 
 **What changed in 22.7.** The page follows the reciter by measured time
 (owner decision, 22.7). The word timings of both recitations were cut against a

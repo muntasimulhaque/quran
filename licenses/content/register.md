@@ -36,7 +36,7 @@ https://github.com/TarteelAI/quranic-universal-library/issues/1145
 - `albayaninstt@gmail.com` and `noorbadie@yahoo.com` both failed. A third
   address, `albayaneducation1@gmail.com`, was tried, and IslamHouse.com
   granted permission on 29 November 2026. The grant is the evidence, and the
-  material page URL is owed in the next build's About credit.
+  material page URL is carried in the 24.1 About credit.
 - `sckd@leeds.ac.uk` is rejected by the University of Leeds mail system. The
   corpus contact page lists only that address. The site says the corpus is
   maintained by the quran.com team, so `info@quran.foundation` is the route;

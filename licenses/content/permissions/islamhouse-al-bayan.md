@@ -47,7 +47,7 @@ The reply, verbatim:
 2. **IslamHouse.com is named, with the material page link.** The catalog and
    the manifest must carry `https://islamhouse.com/bn/books/263558/` in the
    credit. The current 24.0 build names IslamHouse.com but does not carry the
-   URL; the next build adds it to the About page.
+   URL; 24.1 carries it in the About credit.
 3. **The app stays free.** Met: no ads, no in-app purchases, no account.
 4. **Errors are reported.** The app's feedback door writes to
    `muntasim.haque@gmail.com`; any reader correction is forwarded to
