@@ -259,6 +259,18 @@ path; the search UI classes ran 19 and passed. The store's search frame was
 captured again after the rebuild and its card recomposed; the other frames
 stand.
 
+The signed bundle comes from `build` run 46367035647, green on `main` for the
+commit `80c35f55`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.4-vc246.aab` has SHA-256
+`dff78c3ea47e733207350ecc30c9dfc70745d75cd637cd04cfee93aed33538b0`.
+`jarsigner` reads `jar verified`, the manifest carries `24.4` and declares
+`246`, and the bundle records the commit `80c35f55`. It carries the new core
+and translation packs themselves: `core.db` is 12,144,640 bytes, `2a42352b`
+for Saheeh, and `a59b2582` for Al-Bayan. The upload certificate is the same
+key 21.4 through 24.3 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+
 **What changed in 24.4.** Search is a page instead of a pass: forty rows read
 on demand, every match reachable, a count that is the answer's, a 40 ms
 pause, cancellation that reaches SQLite, and indexes rebuilt for Unicode
