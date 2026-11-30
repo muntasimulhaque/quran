@@ -34,6 +34,24 @@ object PackSources {
          * entry and never by a table in the app (owner decision, 20.2).
          */
         val nameBn: String = "",
+        /**
+         * The whole name, where the short one is an informal form a reader
+         * choosing a voice does not see elsewhere: a reciter's full name, as
+         * the credit names it. Empty for every pack that has no such form,
+         * and a blank one falls back to [name] (owner decision, 24.6).
+         */
+        val nameFull: String = "",
+        /** The whole name in Bangla; blank falls back to [nameFull] or [name]. */
+        val nameFullBn: String = "",
+        /**
+         * How the recording is recited, where the pack has a named style:
+         * Murattal, Mujawwad, Muallim. It is the word the chooser says under
+         * the name, empty where a pack has no style to name (owner decision,
+         * 24.6).
+         */
+        val style: String = "",
+        /** The style in Bangla; blank falls back to [style]. */
+        val styleBn: String = "",
         val language: String,
         val credit: String,
         /** The pack's credit in Bangla, read beside the English one. */
@@ -165,6 +183,10 @@ object PackSources {
             type = "recitation",
             name = "Minshawi",
             nameBn = "মিনশাবি",
+            nameFull = "Muhammad Siddiq Al-Minshawi",
+            nameFullBn = "মুহাম্মদ সিদ্দিক আল-মিনশাবি",
+            style = "Murattal",
+            styleBn = "মুরাত্তাল",
             language = "ar",
             credit = "Muhammad Siddiq Al-Minshawi, via the Quranic Universal Library",
             creditBn = "\u09ae\u09c1\u09b9\u09be\u09ae\u09cd\u09ae\u09a6 \u09b8\u09bf\u09a6\u09cd\u09a6\u09bf\u0995 \u0986\u09b2-\u09ae\u09bf\u09a8\u09b6\u09be\u09ac\u09bf, \u0995\u09c1\u09b0\u0986\u09a8\u09bf\u0995 \u0987\u0989\u09a8\u09bf\u09ad\u09be\u09b0\u09cd\u09b8\u09be\u09b2 \u09b2\u09be\u0987\u09ac\u09cd\u09b0\u09c7\u09b0\u09bf \u09a5\u09c7\u0995\u09c7",
@@ -178,6 +200,10 @@ object PackSources {
             type = "recitation",
             name = "Husary",
             nameBn = "হুসারি",
+            nameFull = "Mahmoud Khalil Al-Husary",
+            nameFullBn = "মাহমুদ খলিল আল-হুসারি",
+            style = "Murattal",
+            styleBn = "মুরাত্তাল",
             language = "ar",
             credit = "Mahmoud Khalil Al-Husary, via the Quranic Universal Library",
             creditBn = "\u09ae\u09be\u09b9\u09ae\u09c1\u09a6 \u0996\u09b2\u09bf\u09b2 \u0986\u09b2-\u09b9\u09c1\u09b8\u09be\u09b0\u09bf, \u0995\u09c1\u09b0\u0986\u09a8\u09bf\u0995 \u0987\u0989\u09a8\u09bf\u09ad\u09be\u09b0\u09cd\u09b8\u09be\u09b2 \u09b2\u09be\u0987\u09ac\u09cd\u09b0\u09c7\u09b0\u09bf \u09a5\u09c7\u0995\u09c7",

@@ -10,7 +10,9 @@ import io.github.muntasimulhaque.quran.core.localizedDigits as coreLocalizedDigi
 import io.github.muntasimulhaque.quran.data.ContentDatabase
 import io.github.muntasimulhaque.quran.data.ContentPack
 import io.github.muntasimulhaque.quran.data.displayName
+import io.github.muntasimulhaque.quran.data.packFullName
 import io.github.muntasimulhaque.quran.data.packName
+import io.github.muntasimulhaque.quran.data.packStyle
 import io.github.muntasimulhaque.quran.uikit.R
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -88,6 +90,29 @@ fun contentPackName(pack: ContentPack): String = contentPackName(pack.name, pack
 fun contentPackName(name: String, nameBn: String): String {
     val language = LocalConfiguration.current.locales[0].language
     return remember(name, nameBn, language) { packName(name, nameBn, language) }
+}
+
+/**
+ * The whole name of a pack for the chooser, in the reader's own language.
+ *
+ * A reciter's short name is the informal form the pill and the notification
+ * keep, because that row is one line of words over one row of controls; the
+ * chooser is where the reader decides who they will hear, and it has the room
+ * to say the whole name (owner decision, 24.6).
+ */
+@Composable
+fun contentPackFullName(name: String, nameFull: String, nameFullBn: String): String {
+    val language = LocalConfiguration.current.locales[0].language
+    return remember(name, nameFull, nameFullBn, language) {
+        packFullName(name, nameFull, nameFullBn, language)
+    }
+}
+
+/** The recitation style in the reader's own language, or empty for none. */
+@Composable
+fun contentPackStyle(style: String, styleBn: String): String {
+    val language = LocalConfiguration.current.locales[0].language
+    return remember(style, styleBn, language) { packStyle(style, styleBn, language) }
 }
 
 /**

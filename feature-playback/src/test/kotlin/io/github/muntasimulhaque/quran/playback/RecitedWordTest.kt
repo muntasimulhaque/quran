@@ -91,6 +91,40 @@ class RecitedWordTest {
     }
 
     @Test
+    fun `the first word begins with the measured voice, not a late region`() {
+        // Thirty-six ayahs carry a first region that trails the file's own
+        // first voice; the reader heard the reciter and saw nothing marked
+        // (owner decision, 24.6).
+        val segments = listOf(segment(1, 800, 1400), segment(2, 1500, 2000))
+        assertNull(recitedWordAt(segments, 199, firstSpeechMs = 200))
+        assertEquals(1, recitedWordAt(segments, 200, firstSpeechMs = 200))
+        assertEquals(1, recitedWordAt(segments, 799, firstSpeechMs = 200))
+        assertEquals(2, recitedWordAt(segments, 1500, firstSpeechMs = 200))
+    }
+
+    @Test
+    fun `after the voice the next change is the second word`() {
+        val segments = listOf(segment(1, 800, 1400), segment(2, 1500, 2000))
+        assertEquals(200L, nextWordChangeMs(segments, 0, firstSpeechMs = 200))
+        assertEquals(1_300L, nextWordChangeMs(segments, 200, firstSpeechMs = 200))
+    }
+
+    @Test
+    fun `a first region that already begins at the voice keeps its own bounds`() {
+        val segments = listOf(segment(1, 200, 900), segment(2, 1000, 1500))
+        assertEquals(1, recitedWordAt(segments, 200, firstSpeechMs = 200))
+        assertEquals(1, recitedWordAt(segments, 899, firstSpeechMs = 200))
+        assertEquals(2, recitedWordAt(segments, 1000, firstSpeechMs = 200))
+    }
+
+    @Test
+    fun `without an edge the late region still starts its own word`() {
+        val segments = listOf(segment(1, 800, 1400), segment(2, 1500, 2000))
+        assertNull(recitedWordAt(segments, 400))
+        assertEquals(1, recitedWordAt(segments, 800))
+    }
+
+    @Test
     fun `the next change is the first sound`() {
         val segments = listOf(segment(1, 0, 840), segment(2, 1040, 1440))
         assertEquals(540L, nextWordChangeMs(segments, 0, firstSpeechMs = 540))

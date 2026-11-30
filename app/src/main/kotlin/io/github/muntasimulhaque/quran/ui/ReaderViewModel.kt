@@ -1315,6 +1315,10 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 ?: library.recitations.firstOrNull { it.id == recitation }?.name
                 ?: recitation,
             reciterNameBn = pack?.nameBn.orEmpty(),
+            reciterNameFull = pack?.nameFull.orEmpty(),
+            reciterNameFullBn = pack?.nameFullBn.orEmpty(),
+            reciterStyle = pack?.style.orEmpty(),
+            reciterStyleBn = pack?.styleBn.orEmpty(),
             surah = ayah.surah,
             surahName = library.surahs.firstOrNull { it.number == ayah.surah }?.nameSimple
                 ?: getApplication<Application>().getString(R.string.surah_fallback_name, ayah.surah),
@@ -1354,6 +1358,10 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 name = pack?.name ?: reciter.name,
                 bytes = listenBytes(reciter.id, surah),
                 nameBn = pack?.nameBn.orEmpty(),
+                nameFull = pack?.nameFull.orEmpty(),
+                nameFullBn = pack?.nameFullBn.orEmpty(),
+                style = pack?.style.orEmpty(),
+                styleBn = pack?.styleBn.orEmpty(),
             )
         }
 

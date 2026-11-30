@@ -19,6 +19,13 @@ import io.github.muntasimulhaque.quran.data.WordSegment
  * wash rests, because the reading can wake exactly on it. [NO_EDGE_MS] means
  * the file has no measured edge, and the regions alone are read.
  *
+ * One table disagrees with its own audio: on thirty-six ayahs the first
+ * region begins as much as two seconds after the file's measured first
+ * voice, so the reader heard the reciter and saw nothing marked. The first
+ * voiced millisecond is the first word's own beginning, so the wash takes it
+ * whatever the region says. It is the audio's measurement and never an
+ * alignment guess, and no pack is republished for it (owner decision, 24.6).
+ *
  * [holdMaxMs] is the longest a word may stay marked without the next one
  * starting. The export sometimes leaves a gap of twenty seconds where the
  * reciter repeats a phrase; holding the word that was last named is a lie the
@@ -48,13 +55,14 @@ internal fun recitedWordAt(
     var word: Int? = null
     var wordStart = 0L
     var nextStart: Long? = null
-    for (segment in segments) {
-        if (segment.startMs > positionMs) {
+    for ((index, segment) in segments.withIndex()) {
+        val start = startedAt(segment, index, firstSpeechMs)
+        if (start > positionMs) {
             nextStart = segment.startMs
             break
         }
         word = segment.wordTo
-        wordStart = segment.startMs
+        wordStart = start
     }
     if (word != null && nextStart != null &&
         nextStart - wordStart > holdMaxMs &&
@@ -85,25 +93,43 @@ internal fun nextWordChangeMs(
 ): Long? {
     if (segments.isEmpty()) return null
     var current: WordSegment? = null
+    var currentStart = 0L
     var nextStart: Long? = null
-    for (segment in segments) {
-        if (segment.startMs > positionMs) {
+    for ((index, segment) in segments.withIndex()) {
+        val start = startedAt(segment, index, firstSpeechMs)
+        if (start > positionMs) {
             nextStart = segment.startMs
             break
         }
         current = segment
+        currentStart = start
     }
     val candidates = ArrayList<Long>(4)
     if (firstSpeechMs != NO_EDGE_MS && firstSpeechMs > positionMs) candidates += firstSpeechMs
     if (lastSpeechMs != NO_EDGE_MS && lastSpeechMs > positionMs) candidates += lastSpeechMs
     if (nextStart != null) candidates += nextStart
     val now = current
-    if (now != null && nextStart != null && nextStart - now.startMs > holdMaxMs) {
-        val cap = now.startMs + holdMaxMs
+    if (now != null && nextStart != null && nextStart - currentStart > holdMaxMs) {
+        val cap = currentStart + holdMaxMs
         if (cap > positionMs) candidates += cap
     }
     return candidates.filter { it > positionMs }.minOrNull()?.let { it - positionMs }
 }
+
+/**
+ * When a region begins for the reader.
+ *
+ * Every region begins when the table says, except the first when the table
+ * trails the file's measured first voice: the voice began at that
+ * millisecond, and the first word is what sounds first (owner decision,
+ * 24.6). With no measured edge the table's own start stands.
+ */
+private fun startedAt(segment: WordSegment, index: Int, firstSpeechMs: Long): Long =
+    if (index == 0 && firstSpeechMs != NO_EDGE_MS && segment.startMs > firstSpeechMs) {
+        firstSpeechMs
+    } else {
+        segment.startMs
+    }
 
 /** No measured voice edge for this file. */
 internal const val NO_EDGE_MS = -1L

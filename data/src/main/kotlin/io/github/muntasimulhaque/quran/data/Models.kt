@@ -453,6 +453,18 @@ data class ContentPack(
      * never nameless (owner decision, 20.2).
      */
     val nameBn: String = "",
+    /**
+     * The whole name where the short one is an informal form, a reciter's
+     * full name as the credit names it. Blank for every pack that has none,
+     * and the chooser falls back to [name] (owner decision, 24.6).
+     */
+    val nameFull: String = "",
+    /** The whole name in Bangla; blank falls back as [nameBn] does. */
+    val nameFullBn: String = "",
+    /** How the recording is recited: Murattal, Mujawwad, Muallim. */
+    val style: String = "",
+    /** The style in Bangla; blank falls back to [style]. */
+    val styleBn: String = "",
     val language: String,
     val credit: String,
     val license: String,

@@ -15,6 +15,11 @@
     <string name="playback_play_pause">Play or pause</string>
     <string name="playback_next_ayah">Next ayah</string>
     <string name="playback_reciter_ready">Ready to play</string>
+    <!-- The chooser's second line: the style the recording is recited in, then
+         what it would still need for the surah at hand or the word that it is
+         ready. A voice with no named style draws the second half alone, which
+         is the line the chooser already had (owner decision, 24.6). -->
+    <string name="playback_reciter_line">%1$s · %2$s</string>
     <!-- The merged panel's first section: the voices a reader may hear. It
          leads the panel because the block that opens it leads with the
          reciter's name. -->

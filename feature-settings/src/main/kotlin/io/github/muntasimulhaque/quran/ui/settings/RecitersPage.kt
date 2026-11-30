@@ -31,7 +31,9 @@ import io.github.muntasimulhaque.quran.ui.kit.ChoiceRow
 import io.github.muntasimulhaque.quran.ui.kit.DisclosureRow
 import io.github.muntasimulhaque.quran.ui.kit.ChoiceRowNameInset
 import io.github.muntasimulhaque.quran.ui.kit.SheetRowGutter
+import io.github.muntasimulhaque.quran.ui.kit.contentPackFullName
 import io.github.muntasimulhaque.quran.ui.kit.contentPackName
+import io.github.muntasimulhaque.quran.ui.kit.contentPackStyle
 import io.github.muntasimulhaque.quran.ui.kit.sheetVerticalScroll
 import io.github.muntasimulhaque.quran.ui.theme.Space
 /** The pages the settings hub opens, one at a time. */
@@ -67,15 +69,18 @@ fun RecitersPage(
             // by the reader's own alphabet and not the catalog's English one
             // (owner decision, 8.8).
             .map { pack ->
-                pack to contentPackName(pack)
+                pack to contentPackFullName(pack.name, pack.nameFull, pack.nameFullBn)
             }
             .sortedBy { (_, name) -> name.lowercase() }
             .forEach { (pack, name) ->
                 val id = pack.id.removePrefix(ContentDatabase.RECITER_PREFIX)
                 val selected = pack.id == ContentDatabase.reciterPack(settings.recitation)
+                // The voice's whole name over the style it is recited in: the
+                // reader choosing who they will hear deserves both, and the
+                // page has the room the pill does not (owner decision, 24.6).
                 ChoiceRow(
                     title = name,
-                    subtitle = null,
+                    subtitle = contentPackStyle(pack.style, pack.styleBn).ifBlank { null },
                     selected = selected,
                     radio = true,
                     onClick = { actions.onSelectRecitation(id) },

@@ -18,6 +18,18 @@ data class ListenOption(
      * (owner decision, 20.2).
      */
     val nameBn: String = "",
+    /**
+     * The whole name, where the short one is an informal form: what the
+     * chooser draws instead of [name], and never what the pill draws
+     * (owner decision, 24.6).
+     */
+    val nameFull: String = "",
+    /** The whole name in Bangla; blank falls back as [nameBn] does. */
+    val nameFullBn: String = "",
+    /** The recording's style, "Murattal", or empty where it has none. */
+    val style: String = "",
+    /** The style in Bangla; blank falls back to [style]. */
+    val styleBn: String = "",
 )
 
 /**
@@ -39,6 +51,11 @@ data class ListenOffer(
      * (owner decision, 20.2).
      */
     val reciterNameBn: String = "",
+    /** The whole name and the style, for the offer's own chooser. */
+    val reciterNameFull: String = "",
+    val reciterNameFullBn: String = "",
+    val reciterStyle: String = "",
+    val reciterStyleBn: String = "",
     val surah: Int,
     val surahName: String,
     val ayah: Int,

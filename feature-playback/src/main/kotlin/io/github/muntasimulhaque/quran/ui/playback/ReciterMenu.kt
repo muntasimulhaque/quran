@@ -7,7 +7,8 @@ import io.github.muntasimulhaque.quran.playback.ListenOption
 import io.github.muntasimulhaque.quran.ui.kit.PopupMeasure
 import io.github.muntasimulhaque.quran.ui.kit.ChoiceRow
 import io.github.muntasimulhaque.quran.ui.kit.formatBytes
-import io.github.muntasimulhaque.quran.ui.kit.contentPackName
+import io.github.muntasimulhaque.quran.ui.kit.contentPackFullName
+import io.github.muntasimulhaque.quran.ui.kit.contentPackStyle
 
 /**
  * The reciters, as the list the playing pill carries.
@@ -24,6 +25,12 @@ import io.github.muntasimulhaque.quran.ui.kit.contentPackName
  * 48 dp door, and a reader who is about to spend a megabyte can choose the
  * voice it is spent on (owner decision, 16.2).
  *
+ * The row's title is the whole name of the voice and its second line leads
+ * with the style the recording is recited in: "Mahmoud Khalil Al-Husary" over
+ * "Murattal · 675 KB". A reader choosing who they will hear deserves the name
+ * the credit gives and the style the recording is, where the pill, one row of
+ * words, keeps the short name (owner decision, 24.6).
+ *
  * The rows fill the popup, which is drawn at the pill's own
  * [PopupMeasure], also the measure of the anchor the playing pill hangs it
  * from, so the list stands on the capsule's center rather than beside the
@@ -37,12 +44,18 @@ internal fun ReciterChoices(
     onChoose: (String) -> Unit,
 ) {
     options.forEach { option ->
+        val price = if (option.bytes > 0L) {
+            formatBytes(option.bytes)
+        } else {
+            stringResource(R.string.playback_reciter_ready)
+        }
+        val style = contentPackStyle(option.style, option.styleBn)
         ChoiceRow(
-            title = contentPackName(option.name, option.nameBn),
-            subtitle = if (option.bytes > 0L) {
-                formatBytes(option.bytes)
+            title = contentPackFullName(option.name, option.nameFull, option.nameFullBn),
+            subtitle = if (style.isBlank()) {
+                price
             } else {
-                stringResource(R.string.playback_reciter_ready)
+                stringResource(R.string.playback_reciter_line, style, price)
             },
             selected = option.reciter == selected,
             radio = true,

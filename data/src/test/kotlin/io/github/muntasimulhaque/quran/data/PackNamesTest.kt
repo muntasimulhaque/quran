@@ -62,6 +62,78 @@ class PackNamesTest {
     }
 
     @Test
+    fun theChooserReadsTheWholeNameInTheReadersLanguage() {
+        assertEquals(
+            "Mahmoud Khalil Al-Husary",
+            packFullName("Husary", "Mahmoud Khalil Al-Husary", "মাহমুদ খলিল আল-হুসারি", "en"),
+        )
+        assertEquals(
+            "মাহমুদ খলিল আল-হুসারি",
+            packFullName("Husary", "Mahmoud Khalil Al-Husary", "মাহমুদ খলিল আল-হুসারি", "bn"),
+        )
+    }
+
+    @Test
+    fun aPackWithNoWholeNameIsStillNamed() {
+        assertEquals("Saheeh International", packFullName("Saheeh International", "", "", "en"))
+        assertEquals("Saheeh International", packFullName("Saheeh International", "", "", "bn"))
+    }
+
+    @Test
+    fun aWholeNameWithNoBanglaCopyFallsBackToTheEnglishOne() {
+        assertEquals(
+            "Muhammad Siddiq Al-Minshawi",
+            packFullName(
+                "Minshawi",
+                "Muhammad Siddiq Al-Minshawi",
+                "",
+                "bn",
+            ),
+        )
+    }
+
+    @Test
+    fun theStyleIsNamedInTheReadersLanguage() {
+        assertEquals("Murattal", packStyle("Murattal", "মুরাত্তাল", "en"))
+        assertEquals("মুরাত্তাল", packStyle("Murattal", "মুরাত্তাল", "bn"))
+    }
+
+    @Test
+    fun aPackWithNoStyleSaysSoWithNothing() {
+        assertEquals("", packStyle("", "", "en"))
+        assertEquals("", packStyle("", "", "bn"))
+    }
+
+    @Test
+    fun aStyleWithNoBanglaCopyFallsBackToTheEnglishOne() {
+        assertEquals("Murattal", packStyle("Murattal", "", "bn"))
+    }
+
+    @Test
+    fun aReciterNamesItselfThroughItsOwnEntry() {
+        val pack = ContentPack(
+            id = "reciter-husary",
+            type = PackType.Recitation,
+            name = "Husary",
+            nameBn = "হুসারি",
+            nameFull = "Mahmoud Khalil Al-Husary",
+            nameFullBn = "মাহমুদ খলিল আল-হুসারি",
+            style = "Murattal",
+            styleBn = "মুরাত্তাল",
+            language = "ar",
+            credit = "",
+            license = "",
+            version = "1",
+            shipped = true,
+            ayahs = 6236,
+            bytes = 0,
+        )
+        assertEquals("Mahmoud Khalil Al-Husary", pack.fullName("en"))
+        assertEquals("মাহমুদ খলিল আল-হুসারি", pack.fullName("bn"))
+        assertEquals("Husary", pack.displayName("en"))
+    }
+
+    @Test
     fun aPackNamesItselfThroughItsOwnEntry() {
         val pack = ContentPack(
             id = "reciter-minshawi",

@@ -24,6 +24,33 @@ fun packName(name: String, nameBn: String, languageTag: String): String =
 fun ContentPack.displayName(languageTag: String): String = packName(name, nameBn, languageTag)
 
 /**
+ * The pack's whole name, where it has one, in the interface's language.
+ *
+ * A reciter's short name is the informal form the pill and the notification
+ * keep: that row is one line of words over one row of controls, and a full
+ * name there, in Bangla and at 200 percent text, would crowd the place it
+ * exists to name. The chooser is where the reader decides who they will hear,
+ * and it has the room to say the whole name (owner decision, 24.6).
+ */
+fun packFullName(name: String, nameFull: String, nameFullBn: String, languageTag: String): String {
+    val bangla = UiLanguage.of(languageTag) == UiLanguage.Bangla
+    val chosen = if (bangla) nameFullBn.ifBlank { nameFull } else nameFull
+    return chosen.ifBlank { name }
+}
+
+/** [packFullName] for one pack. */
+fun ContentPack.fullName(languageTag: String): String =
+    packFullName(name, nameFull, nameFullBn, languageTag)
+
+/**
+ * The pack's recitation style in the interface's language: "Murattal", or
+ * empty where the pack has no style to name, so a caller draws no separator
+ * for a blank one (owner decision, 24.6).
+ */
+fun packStyle(style: String, styleBn: String, languageTag: String): String =
+    if (UiLanguage.of(languageTag) == UiLanguage.Bangla && styleBn.isNotBlank()) styleBn else style
+
+/**
  * A pack's own line in the reader's language: the catalog's Bangla line when
  * the interface is Bangla and the catalog carries one, and the English line
  * otherwise, so no pack is ever credited in a language nobody wrote for it
