@@ -91,7 +91,7 @@ object PackSources {
             // verse labels, so the door the reader meets in About this surah
             // answers and the words behind it keep one vocabulary
             // (owner decision, 23.5).
-            version = "9",
+            version = "10",
             shipped = true,
             ayahs = 6236,
             datasets = listOf(
@@ -116,7 +116,7 @@ object PackSources {
             language = "en",
             credit = "Noor International Center, via QuranEnc; 3:32 corrected to the published reading",
             creditBn = "Noor International Center, QuranEnc-এর মাধ্যমে; ৩:৩২ প্রকাশিত পাঠ অনুযায়ী সংশোধিত",
-            version = "1.1.2+2",
+            version = "1.1.2+3",
             shipped = true,
             ayahs = 6236,
             datasets = listOf("translation-saheeh"),
@@ -129,7 +129,7 @@ object PackSources {
             language = "en",
             credit = "Tafsir Ibn Kathir, via the Quranic Universal Library",
             creditBn = "\u09a4\u09be\u09ab\u09b8\u09c0\u09b0 \u0987\u09ac\u09a8\u09c7 \u0995\u09be\u09b8\u09c0\u09b0, \u0995\u09c1\u09b0\u0986\u09a8\u09bf\u0995 \u0987\u0989\u09a8\u09bf\u09ad\u09be\u09b0\u09cd\u09b8\u09be\u09b2 \u09b2\u09be\u0987\u09ac\u09cd\u09b0\u09c7\u09b0\u09bf \u09a5\u09c7\u0995\u09c7",
-            version = "QUL",
+            version = "QUL 2",
             shipped = false,
             ayahs = 6236,
             datasets = listOf("tafsir-ibn-kathir-en"),
@@ -142,7 +142,7 @@ object PackSources {
             language = "bn",
             credit = "Al-Bayan Foundation Bangladesh, via the Quranic Universal Library and IslamHouse.com",
             creditBn = "আল-বায়ান ফাউন্ডেশন বাংলাদেশ, কুরআনিক ইউনিভার্সাল লাইব্রেরি ও ইসলামহাউস থেকে",
-            version = "1.0.1",
+            version = "1.0.2",
             shipped = true,
             ayahs = 6236,
             datasets = listOf("translation-al-bayan-bn", "translation-al-bayan-bn-notes"),
@@ -155,7 +155,7 @@ object PackSources {
             language = "bn",
             credit = "Tafsir Ibn Kathir (Bangla), via the Quranic Universal Library",
             creditBn = "\u09a4\u09be\u09ab\u09b8\u09c0\u09b0 \u0987\u09ac\u09a8\u09c7 \u0995\u09be\u09b8\u09c0\u09b0 (\u09ac\u09be\u0982\u09b2\u09be), \u0995\u09c1\u09b0\u0986\u09a8\u09bf\u0995 \u0987\u0989\u09a8\u09bf\u09ad\u09be\u09b0\u09cd\u09b8\u09be\u09b2 \u09b2\u09be\u0987\u09ac\u09cd\u09b0\u09c7\u09b0\u09bf \u09a5\u09c7\u0995\u09c7",
-            version = "QUL",
+            version = "QUL 2",
             shipped = false,
             ayahs = 6236,
             datasets = listOf("tafsir-ibn-kathir-bn"),
@@ -200,7 +200,7 @@ object PackSources {
             // places page reads, so a dictionary form's places are one lookup
             // rather than a pass over the whole list
             // (owner decision, 18.9).
-            version = "QUL 3",
+            version = "QUL 4",
             shipped = false,
             ayahs = 6236,
             datasets = listOf("word-by-word-english", "surah-info-en", "word-morphology"),
@@ -217,7 +217,7 @@ object PackSources {
             // meaning: the sheet's study lines arrive with the word list the
             // reader already turned on. Version 3 carries the lemma index the
             // places page reads (owner decision, 18.9).
-            version = "QUL 3",
+            version = "QUL 4",
             shipped = false,
             ayahs = 6236,
             datasets = listOf("word-by-word-bengali", "word-morphology"),

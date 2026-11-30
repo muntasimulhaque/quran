@@ -2,6 +2,7 @@ package io.github.muntasimulhaque.quran.data
 
 import android.content.Context
 import android.database.Cursor
+import android.os.CancellationSignal
 import android.database.CursorWrapper
 import android.database.MatrixCursor
 import android.database.sqlite.SQLiteDatabase
@@ -14,8 +15,12 @@ import io.github.muntasimulhaque.quran.core.SearchQuery
 import io.github.muntasimulhaque.quran.core.Suggest
 import io.github.muntasimulhaque.quran.core.WordForm
 import io.github.muntasimulhaque.quran.core.WordGrammar
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import kotlin.coroutines.coroutineContext
@@ -98,8 +103,21 @@ class ContentDatabase private constructor(
     private var retired = false
     private var connectionClosed = false
 
-    /** Runs one raw query, holding a ticket until the returned cursor closes. */
-    private fun query(sql: String, args: Array<String>?): Cursor {
+    /**
+     * Runs one raw query, holding a ticket until the returned cursor closes.
+     *
+     * [signal] is the search's own cancellation: SQLite stops a statement
+     * that is still walking an index the moment the reader types again,
+     * instead of finishing the abandoned query beside the new one and
+     * contending for the same core (owner decision, 24.4). A cancelled
+     * statement throws OperationCanceledException, which the session turns
+     * into the coroutine's own cancellation rather than into a failed search.
+     */
+    private fun query(
+        sql: String,
+        args: Array<String>?,
+        signal: CancellationSignal? = null,
+    ): Cursor {
         swapLock.lock()
         try {
             // A database whose turn has passed yields nothing rather than
@@ -112,7 +130,11 @@ class ContentDatabase private constructor(
             swapLock.unlock()
         }
         val cursor = try {
-            database.rawQuery(sql, args)
+            if (signal == null) {
+                database.rawQuery(sql, args)
+            } else {
+                database.rawQuery(sql, args, signal)
+            }
         } catch (failure: Throwable) {
             returnTicket()
             throw failure
@@ -701,278 +723,554 @@ class ContentDatabase private constructor(
     // --------------------------------------------------------------- search
 
     /**
-     * One pass over everything the reader enabled: the Arabic text, the
-     * translation packs, the tafsir packs, the word meanings, and the surah
-     * names. Every source is a prepared statement against an index column
-     * shaped by the same normalizer the query went through, so results are
-     * exact and no index has to be built at search time.
+     * One search's answer, one page at a time.
      *
-     * **A typed reference is read first, and it is never filtered.** A reader
-     * who typed "2:255", "juz 30", or "baqara 255" named one place in the
-     * Book; that is the answer, not one of the kinds of source the filter
-     * list offers, so it is looked up whatever the reader turned off (owner
-     * decision, 23.9). When it lands, it is the whole answer: the text, the
-     * translations, the tafsir, and the word list are not asked, so a number
-     * in an unrelated passage cannot become a match beside the verse the
-     * reader named. All three forms a reference is typed in are read the same
-     * way, numbers and names alike, so a placed typed as "baqara 255" is as
-     * certain as one typed as "2:255"; the Surah names source keeps its chip
-     * because a name is also something written inside the text, and a word
-     * that is a name can still be filtered as a word.
+     * A search used to build every row before it showed any: a query for a
+     * common English word read two hundred ayahs, their words, their
+     * translations, and two hundred tafsir passages, and only then took the
+     * first two hundred. The reader waited for work they would never see.
+     * Since 24.4 a search is a plan and a page (owner decision, 24.4):
      *
-     * This is a suspending function because it is called per keystroke and a
-     * query the reader has already moved on from must stop rather than finish:
-     * every source checks for that between passes, so a superseded search gives
-     * up at the next source instead of holding a worker's core to the end
-     * (owner report).
+     * 1. every source answers with **keys** (ayah numbers, passage ids), which
+     *    is what a full text index is for;
+     * 2. the keys are ordered once, so the count is the count of rows and no
+     *    ayah can be counted twice;
+     * 3. only the keys of the page the reader is holding are hydrated, which
+     *    is where translations, matched words, meanings, and excerpts are read.
      *
-     * Two rules keep the pass itself short, and both are measured facts about
-     * the content rather than guesses:
+     * The plan is kept for the life of the session, so a second page costs its
+     * own rows and nothing else. A session is one query and one set of
+     * filters: a new query is a new session.
      *
-     * - one read per source, never per row. A common word matches a hundred
-     *   and forty ayahs, and asking the database once for each of them, or
-     *   once for each of the word lists behind them, cost more than every
-     *   scan this function does put together (the word table has no index on
-     *   `ayah_number`, so each of those reads was a whole pass over it).
-     * - a source a query cannot match is not read. The Quran's own text
-     *   holds no Latin letter and no digit, and a query that is not Arabic is
-     *   made of Latin letters and digits alone, so "mercy" cannot match a row
-     *   of the Arabic column; the `search` gate in `tools` is what holds that
-     *   about the content.
+     * [search] answers the first page and is the shape every caller already
+     * knows. [session] is the paged form the sheet uses.
      */
-    suspend fun search(request: SearchRequest): SearchResults {
-        val query = request.query
-        val limit = request.limit
-        val sources = request.sources
-        val leading = ArrayList<SearchHit>(9)
-        val counts = intArrayOf(0, 0, 0, 0, 0, 0) // arabic, translation, tafsir, words, surahs, notes
-        coroutineContext.ensureActive()
+    suspend fun search(request: SearchRequest): SearchResults =
+        SearchSession(request).page()
 
-        if (sources.surahs) {
-            leading += surahHits(query).also { counts[4] = it.size }
-        }
+    /** A search the sheet can page through, one page per call. */
+    fun session(request: SearchRequest): SearchSession = SearchSession(request)
 
-        val landed = referencedAyahNumber(query.input)
-        val referenceHit = landed?.let { place ->
-            ayah(place.ayah)?.let { SearchHit.ReferenceHit(it, place.juz) }
-        }
-        referenceHit?.let { leading.add(0, it) }
-        if (landed != null) {
-            // A typed reference is the answer: the text, the translations,
-            // the tafsir, and the word list are not asked, so a number in an
-            // unrelated passage cannot become a "match" beside the verse the
-            // reader named. The Search in row is how the reader asks for the
-            // text instead (owner decision, 19.7).
-            val (hits, capped) = orderSearchHits(leading, emptyList(), emptyList(), limit)
-            return SearchResults(
-                hits = hits,
-                counts = SearchCounts(
-                    surahs = counts[4],
-                    reference = if (referenceHit == null) 0 else 1,
-                ),
-                capped = capped,
-            )
-        }
-        coroutineContext.ensureActive()
+    /**
+     * What the sources said, before any row is read: their keys, and the small
+     * facts a row needs that no page changes (which pack a translation came
+     * from, which passage a tafsir key names).
+     */
+    private class Matches(
+        val leading: List<SearchPlanKey>,
+        val ayahs: List<AyahKey>,
+        val tafsir: List<TafsirKey>,
+        val translationPacks: Map<Int, String>,
+        val notes: Map<Int, Pair<String, List<IntRange>>>,
+        val tafsirEntries: Map<String, TafsirEntry>,
+        val firstAyahOf: (surah: Int, ayah: Int) -> Int?,
+        /**
+         * The column the Arabic index matched, and so the column the matched
+         * words must be read from: `text_search` for the exact answer,
+         * `text_skeleton` for the recall one. A highlight read from the other
+         * column would wash words the query never reached (owner decision,
+         * 19.7).
+         */
+        val arabicColumn: String = "text_search",
+    )
 
-        // The Arabic text, matched on the normalized column, and only for a
-        // query that could match it: a Latin query carries no Arabic letter,
-        // and the column carries no Latin one. The exact index is asked
-        // first; the recall shape is asked only when it names no ayah, so a
-        // query the print already answers keeps its precise result and never
-        // gains the broader spellings beside it (owner decision, 19.7).
-        val arabicMatch = if (sources.text && query.arabic) {
-            arabicMatches(query, limit).also { counts[0] = it.numbers.size }
-        } else {
-            ArabicMatch(emptyList(), skeleton = false)
-        }
-        val arabicNumbers = arabicMatch.numbers
-        val arabicWords = matchedWords(
-            arabicNumbers,
-            if (arabicMatch.skeleton) Search.skeletonTerms(query.terms) else query.terms,
-            if (arabicMatch.skeleton) "text_skeleton" else "text_search",
-        )
-        coroutineContext.ensureActive()
+    /**
+     * Search as a plan and a page.
+     *
+     * One session belongs to one query on one set of filters. It is built and
+     * read on a worker of the caller's coroutine, so cancelling that coroutine
+     * cancels the SQLite statement in flight (see [SearchSession.page]).
+     */
+    inner class SearchSession internal constructor(
+        private val request: SearchRequest,
+    ) {
 
-        // Word meanings, in the reader's language, a single word finding its ayahs.
-        val wordMatches = if (sources.words) {
-            wordMeaningMatches(query, limit, request.wordsPack)
-        } else {
-            emptyMap()
-        }
-        counts[3] = wordMatches.size
-        val meaningWords = matchedWords(wordMatches.mapValues { it.value.positions })
-        coroutineContext.ensureActive()
+        private var matches: Matches? = null
+        private var plan: SearchPlan? = null
+        private var consumed = 0
 
-        // Translations: the enabled packs, each with exact highlight ranges.
-        val translationPacks = if (sources.translations) request.translationPacks else emptyList()
-        val translationByNumber = LinkedHashMap<Int, String>()
-        if (!query.arabic && translationPacks.isNotEmpty()) {
-            for (pack in translationPacks) {
-                val numbers = packMatches(pack, query.terms, query.phrases, limit)
-                counts[1] += numbers.size
-                for (number in numbers) translationByNumber.putIfAbsent(number, pack)
+        /**
+         * One page at a time. A superseded query is cancelled rather than
+         * awaited, and a cancellation can land between the moment the old
+         * coroutine is cancelled and the moment its statement returns, so the
+         * session's own state is guarded: two pages of one plan can never
+         * read the same key twice or skip one (owner decision, 24.4).
+         */
+        private val gate = Mutex()
+
+        /** The next page of the ordered answer, and whether another follows. */
+        suspend fun page(): SearchResults = gate.withLock { readPage() }
+
+        private suspend fun readPage(): SearchResults {
+            val query = request.query
+            val signal = CancellationSignal()
+            val job = coroutineContext[Job]
+            val registration = job?.invokeOnCompletion { signal.cancel() }
+            try {
+                return withContext(Dispatchers.IO) { pageBlocking(query, signal) }
+            } catch (cancelled: android.os.OperationCanceledException) {
+                // A query the reader has moved past is not a failure: it is the
+                // coroutine's own cancellation, and the sheet must not draw the
+                // failed line over a search that was replaced on purpose.
+                throw CancellationException("the search was superseded", cancelled)
+            } finally {
+                registration?.dispose()
             }
         }
-        val translationTexts = translationTexts(translationByNumber)
-        coroutineContext.ensureActive()
 
-        // The reader's own notes. They are the one source that is not in the
-        // content database: the note is the reader's work, stored beside it,
-        // and the sheet hands the rows in with the request. A note is matched
-        // with the same folding as the rest, and only the note's own excerpt
-        // becomes the row's evidence. A note is never allowed to cost a full
-        // note read per keystroke beyond the saved rows the reader has, and
-        // the list is capped like every other source.
-        val noteMatches = if (sources.notes && !query.terms.isEmpty()) {
-            request.notes.asSequence()
-                .mapNotNull { saved ->
-                    val note = saved.note?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        private suspend fun pageBlocking(query: SearchQuery, signal: CancellationSignal): SearchResults {
+            val built = matches ?: match(query, signal).also { matches = it }
+            val ordered = plan ?: searchPlan(
+                leading = built.leading,
+                ayahs = built.ayahs,
+                tafsir = built.tafsir,
+                firstAyahOf = built.firstAyahOf,
+            ).also { plan = it }
+            if (ordered.keys.isEmpty()) return emptyAnswer(query)
+
+            val from = consumed
+            val size = request.limit.coerceAtLeast(1)
+            val to = minOf(from + size, ordered.keys.size)
+            if (from >= to) return SearchResults(counts = ordered.counts)
+            consumed = to
+            return SearchResults(
+                hits = hydrate(ordered.keys.subList(from, to), built, query, signal),
+                counts = ordered.counts,
+                hasMore = to < ordered.keys.size,
+            )
+        }
+
+        /**
+         * Every source's keys, read once.
+         *
+         * The order the sources are asked in is the order they always were,
+         * and a cancellation is read between them, so a superseded search gives
+         * up at the next source rather than at the end.
+         */
+        private suspend fun match(query: SearchQuery, signal: CancellationSignal): Matches {
+            val sources = request.sources
+            val leading = ArrayList<SearchPlanKey>(9)
+            if (sources.surahs) {
+                for (hit in surahHits(query)) leading += SearchPlanKey.Surah(hit.surah.number)
+            }
+
+            val landed = referencedAyahNumber(query.input)
+            if (landed != null) {
+                // A typed reference is the answer: the text, the translations,
+                // the tafsir, and the word list are not asked, so a number in
+                // an unrelated passage cannot become a "match" beside the verse
+                // the reader named (owner decision, 19.7). The place leads the
+                // surah name the same query may also have matched.
+                leading.add(0, SearchPlanKey.Reference(landed.ayah, landed.juz))
+                return Matches(
+                    leading = leading,
+                    ayahs = emptyList(),
+                    tafsir = emptyList(),
+                    translationPacks = emptyMap(),
+                    notes = emptyMap(),
+                    tafsirEntries = emptyMap(),
+                    firstAyahOf = ::firstAyahOfPassage,
+                )
+            }
+            coroutineContext.ensureActive()
+
+            // The Arabic text, matched on the normalized column, and only for
+            // a query that could match it: a Latin query carries no Arabic
+            // letter, and the column carries no Latin one. The exact index is
+            // asked first; the recall shape is asked only when it names no
+            // ayah (owner decision, 19.7).
+            val arabicMatch = if (sources.text && query.arabic) {
+                arabicMatches(query, signal)
+            } else {
+                ArabicMatch(emptyList(), skeleton = false)
+            }
+            coroutineContext.ensureActive()
+
+            val meanings = if (sources.words) {
+                wordMeaningAyahs(query, request.wordsPack, signal)
+            } else {
+                emptyList()
+            }
+            coroutineContext.ensureActive()
+
+            // Translations: every match, in the Book's own order, each under
+            // the first enabled pack that carries it. No text is read here; a
+            // page reads the text of the rows it shows.
+            val translationPacks = LinkedHashMap<Int, String>()
+            if (sources.translations && !query.arabic) {
+                for (pack in request.translationPacks) {
+                    for (number in packMatches(pack, query.terms, query.phrases, signal)) {
+                        translationPacks.putIfAbsent(number, pack)
+                    }
+                    coroutineContext.ensureActive()
+                }
+            }
+            coroutineContext.ensureActive()
+
+            // The reader's own notes. They are the one source that is not in
+            // the content database: the note is the reader's work, stored
+            // beside it, and the sheet hands the rows in with the request. The
+            // list is small, one row per kept ayah, and the excerpt is the
+            // note's own evidence.
+            val notes = LinkedHashMap<Int, Pair<String, List<IntRange>>>()
+            if (sources.notes) {
+                for (saved in request.notes) {
+                    val note = saved.note?.takeIf { it.isNotBlank() } ?: continue
                     val (excerpt, ranges) = Search.excerpt(
                         note,
                         query.terms,
                         arabic = query.arabic,
                         window = 160,
                     )
-                    if (ranges.isEmpty()) null else saved.ayahNumber to (excerpt to ranges)
+                    if (ranges.isNotEmpty()) notes[saved.ayahNumber] = excerpt to ranges
                 }
-                .take(limit)
-                .toList()
-        } else {
-            emptyList()
-        }
-        counts[5] = noteMatches.size
-        coroutineContext.ensureActive()
-
-        // One read for every ayah any source touched, instead of one read per
-        // row: a search that matched two hundred ayahs must not cost two
-        // hundred queries.
-        val wanted = LinkedHashSet<Int>(arabicNumbers.size + wordMatches.size + translationByNumber.size)
-        wanted += arabicNumbers
-        wanted += wordMatches.keys
-        wanted += translationByNumber.keys
-        wanted += noteMatches.map { it.first }
-        val rows = loadRows(wanted)
-        for ((number, matched) in arabicWords) {
-            rows[number]?.matchedWords = matched
-        }
-        for ((number, match) in wordMatches) {
-            val row = rows[number] ?: continue
-            row.meaning = match.meaning
-            row.matchedWordText = meaningWords[number].orEmpty()
-        }
-        for ((number, note) in noteMatches) {
-            val row = rows[number] ?: continue
-            row.note = note.first
-            row.noteRanges = note.second
-        }
-        for ((number, pack) in translationByNumber) {
-            val row = rows[number] ?: continue
-            val translation = translationTexts[pack]?.get(number) ?: continue
-            // A search row is prose, not the reading: it has no marker to
-            // tap, so the stored sentence's bracketed numbers go and the
-            // highlight is measured on the words that remain. Before this,
-            // a result for an ayah with a note printed "Allāh,[2]" at the
-            // reader (owner report, 14.5).
-            val readable = RichText.plain(translation.text)
-            row.translation = TranslationHit(
-                pack = pack,
-                packName = request.packNames[pack] ?: pack,
-                text = readable,
-                ranges = Search.matchRanges(readable, query.terms, arabic = false),
-                footnotes = translation.footnotes,
-            )
-        }
-        coroutineContext.ensureActive()
-
-        // Tafsir: each passage that matched, shown with its own range. A pack
-        // that carries the search index answers from it, and one built before
-        // the index answers from the folded copy held in memory; either way
-        // the passages and their ayahs are read in two batched queries.
-        val tafsirHits = ArrayList<SearchHit.TafsirHitResult>()
-        val tafsirPacks = if (sources.tafsirs) request.tafsirPacks else emptyList()
-        // Only the packs without an index of their own are folded into
-        // memory; a pack that carries one answers from its own file.
-        synchronized(tafsirIndex) {
-            val withoutIndex = tafsirPacks.filterNot { hasTable(it, "tafsir_passage_fts") }.toSet()
-            if (withoutIndex.isNotEmpty()) tafsirIndex.ensure(withoutIndex)
-        }
-        val passageAyahs = LinkedHashMap<String, Int>()
-        val matchedPassages = ArrayList<Pair<String, PassageRow>>()
-        for (pack in tafsirPacks) {
-            coroutineContext.ensureActive()
-            if (!attachedPack(pack)) continue
-            val passages = tafsirMatches(pack, query, limit)
-            counts[2] += passages.size
-            for (passage in passages) {
-                val number = firstAyahOfPassage(passage.surah, passage.fromAyah) ?: continue
-                passageAyahs[passage.key] = number
-                matchedPassages += pack to passage
             }
-        }
-        val passageRows = loadRows(passageAyahs.values.toList())
-        for ((pack, passage) in matchedPassages) {
-            val number = passageAyahs[passage.key] ?: continue
-            val row = passageRows[number] ?: continue
-            // The query's script decides the highlighter, not the pack's
-            // language: an Arabic query into an English tafsir still has to
-            // find and wash the Arabic quotation, and an English query into
-            // an Arabic tafsir still has to find the English words.
-            val (excerpt, ranges) = Search.excerpt(
-                passage.text,
-                Search.expandedTerms(query.terms),
-                arabic = query.arabic,
-                window = 200,
-            )
-            tafsirHits += SearchHit.TafsirHitResult(
-                pack = pack,
-                packName = request.packNames[pack] ?: pack,
-                surah = passage.surah,
-                surahName = surahCache[passage.surah]?.nameSimple ?: "Surah ${passage.surah}",
-                fromAyah = passage.fromAyah,
-                toAyah = passage.toAyah,
-                ayah = row.ayah,
-                text = excerpt,
-                ranges = ranges,
+            coroutineContext.ensureActive()
+
+            // One key per ayah a source reached, ranked by its strongest one.
+            val byAyah = LinkedHashMap<Int, AyahKey>(512)
+            fun put(number: Int, kind: Int, meaning: Boolean = false, note: Boolean = false) {
+                val current = byAyah[number]
+                byAyah[number] = if (current == null) {
+                    AyahKey(number, kind, meaning, note)
+                } else {
+                    current.copy(
+                        kind = minOf(current.kind, kind),
+                        meaning = current.meaning || meaning,
+                        note = current.note || note,
+                    )
+                }
+            }
+            for (number in arabicMatch.numbers) put(number, 0)
+            for (number in translationPacks.keys) put(number, 1)
+            for (number in meanings) put(number, 2, meaning = true)
+            for (number in notes.keys) {
+                if (number in byAyah) put(number, byAyah.getValue(number).kind, note = true)
+                else put(number, 2, note = true)
+            }
+            coroutineContext.ensureActive()
+
+            // Tafsir: each passage that matched, in the Book's own order. A
+            // pack that carries the search index answers from it, and one
+            // built before the index answers from the folded copy held in
+            // memory; either way the keys are read here and the text only for
+            // the page that shows it.
+            val tafsirPacks = if (sources.tafsirs) request.tafsirPacks else emptyList()
+            synchronized(tafsirIndex) {
+                val withoutIndex = tafsirPacks.filterNot { hasTable(it, "tafsir_passage_fts") }.toSet()
+                if (withoutIndex.isNotEmpty()) tafsirIndex.ensure(withoutIndex)
+            }
+            val tafsirKeys = ArrayList<TafsirKey>()
+            val tafsirEntries = LinkedHashMap<String, TafsirEntry>()
+            for (pack in tafsirPacks) {
+                coroutineContext.ensureActive()
+                if (!attachedPack(pack)) continue
+                for (entry in tafsirMatches(pack, query, signal)) {
+                    val id = "${entry.pack}|${entry.surah}|${entry.fromAyah}|${entry.toAyah}"
+                    if (tafsirEntries.putIfAbsent(id, entry) != null) continue
+                    tafsirKeys += TafsirKey(entry.pack, entry.surah, entry.fromAyah, entry.toAyah)
+                }
+            }
+
+            return Matches(
+                leading = leading,
+                ayahs = byAyah.values.toList(),
+                tafsir = tafsirKeys,
+                translationPacks = translationPacks,
+                notes = notes,
+                tafsirEntries = tafsirEntries,
+                firstAyahOf = ::firstAyahOfPassage,
+                arabicColumn = if (arabicMatch.skeleton) "text_skeleton" else "text_search",
             )
         }
 
-        val ayahHits = rows.values.map { row ->
-            SearchHit.AyahHit(
-                ayah = row.ayah,
-                arabicMatchedWords = row.matchedWords,
-                translation = row.translation,
-                wordMeaning = row.meaning,
-                matchedWordText = row.matchedWordText,
-                note = row.note,
-                noteRanges = row.noteRanges,
+        /**
+         * Nothing matched: a reference past the Book is owed its surah's own
+         * count, and a misspelled word is owed the word itself. Both are read
+         * only when the answer is empty, so no other query pays for them.
+         */
+        private suspend fun emptyAnswer(query: SearchQuery): SearchResults {
+            val note = referenceNote(query)
+            val suggestion = if (note == null) suggestionFor(query, request) else null
+            return SearchResults(suggestion = suggestion, referenceNote = note)
+        }
+
+        /**
+         * The rows of one page, read together.
+         *
+         * One read per thing a row needs, never one per row: the page's ayahs,
+         * their matched words, their meanings, their translation lines, and the
+         * text of the passages it shows. The reads are bounded by the page, so
+         * a search for the commonest word in the Book costs the same as a
+         * search for a rare one.
+         */
+        private suspend fun hydrate(
+            keys: List<SearchPlanKey>,
+            matches: Matches,
+            query: SearchQuery,
+            signal: CancellationSignal,
+        ): List<SearchHit> {
+            if (keys.isEmpty()) return emptyList()
+            val ayahNumbers = LinkedHashSet<Int>(keys.size * 2)
+            val references = ArrayList<Int>(keys.size)
+            val passages = ArrayList<SearchPlanKey.Tafsir>(keys.size)
+            for (key in keys) {
+                when (key) {
+                    is SearchPlanKey.Surah -> Unit
+                    is SearchPlanKey.Reference -> references += key.ayah
+                    is SearchPlanKey.Ayah -> ayahNumbers += key.number
+                    is SearchPlanKey.Tafsir -> {
+                        ayahNumbers += key.ayah
+                        passages += key
+                    }
+                }
+            }
+            val rows = loadRows(ayahNumbers + references, signal)
+            val page = ayahNumbers.toList()
+            // Only a row whose key carries meaning evidence can need a gloss,
+            // and only a row that matched the Arabic needs its words read.
+            val meaningPage = keys.filterIsInstance<SearchPlanKey.Ayah>()
+                .filter { it.meaning }
+                .map { it.number }
+            val arabicPage = keys.filterIsInstance<SearchPlanKey.Ayah>()
+                .filter { it.kind == 0 }
+                .map { it.number }
+
+            val arabicTerms = if (matches.arabicColumn == "text_skeleton") {
+                Search.skeletonTerms(query.terms)
+            } else {
+                query.terms
+            }
+            val matchedWords = if (arabicPage.isEmpty()) {
+                emptyMap()
+            } else {
+                matchedWords(arabicPage, arabicTerms, matches.arabicColumn)
+            }
+            coroutineContext.ensureActive()
+            val meanings = if (meaningPage.isEmpty()) {
+                emptyMap()
+            } else {
+                pageMeanings(meaningPage, query, request.wordsPack)
+            }
+            val meaningWords = matchedWords(meanings.mapValues { it.value.positions })
+            coroutineContext.ensureActive()
+            val translationTexts = translationTexts(
+                page.mapNotNull { number -> matches.translationPacks[number]?.let { number to it } }.toMap(),
             )
+            coroutineContext.ensureActive()
+            val passageTexts = if (passages.isEmpty()) {
+                emptyMap()
+            } else {
+                val byPack = passages.groupBy { it.pack }
+                val out = HashMap<String, String>(passages.size * 2)
+                for ((pack, list) in byPack) {
+                    val ids = list.mapNotNull { entry ->
+                        matches.tafsirEntries["${entry.pack}|${entry.surah}|${entry.fromAyah}|${entry.toAyah}"]
+                            ?.sourceId
+                    }
+                    for ((id, text) in passageTexts(pack, ids)) out["$pack|$id"] = text
+                    coroutineContext.ensureActive()
+                }
+                out
+            }
+
+            val hits = ArrayList<SearchHit>(keys.size)
+            for (key in keys) {
+                when (key) {
+                    is SearchPlanKey.Surah -> surahCache[key.number]?.let { hits += SearchHit.SurahHit(it) }
+                    is SearchPlanKey.Reference -> rows[key.ayah]?.let {
+                        hits += SearchHit.ReferenceHit(it.ayah, key.juz)
+                    }
+                    is SearchPlanKey.Ayah -> {
+                        val row = rows[key.number] ?: continue
+                        val meaning = meanings[key.number]
+                        val pack = matches.translationPacks[key.number]
+                        val translation = pack?.let { chosen ->
+                            val line = translationTexts[chosen]?.get(key.number)
+                            line?.let {
+                                // A search row is prose, not the reading: it has no
+                                // marker to tap, so the stored sentence's bracketed
+                                // numbers go and the highlight is measured on the
+                                // words that remain (owner report, 14.5).
+                                val readable = RichText.plain(it.text)
+                                TranslationHit(
+                                    pack = chosen,
+                                    packName = request.packNames[chosen] ?: chosen,
+                                    text = readable,
+                                    ranges = Search.matchRanges(readable, query.terms, arabic = false),
+                                    footnotes = it.footnotes,
+                                )
+                            }
+                        }
+                        hits += SearchHit.AyahHit(
+                            ayah = row.ayah,
+                            arabicMatchedWords = matchedWords[key.number].orEmpty(),
+                            translation = translation,
+                            wordMeaning = meaning?.meaning,
+                            matchedWordText = meaningWords[key.number].orEmpty(),
+                            note = matches.notes[key.number]?.first,
+                            noteRanges = matches.notes[key.number]?.second.orEmpty(),
+                        )
+                    }
+                    is SearchPlanKey.Tafsir -> {
+                        val row = rows[key.ayah] ?: continue
+                        val entry = matches.tafsirEntries[
+                            "${key.pack}|${key.surah}|${key.fromAyah}|${key.toAyah}"
+                        ] ?: continue
+                        val text = passageTexts["${key.pack}|${entry.sourceId}"] ?: continue
+                        // The query's script decides the highlighter, not the
+                        // pack's language: an Arabic query into an English tafsir
+                        // still has to wash the Arabic quotation, and an English
+                        // query into an Arabic tafsir still has to find the
+                        // English words. A passage whose excerpt carries no
+                        // visible match is not a result: it would be a result
+                        // the reader cannot see the reason for.
+                        val (excerpt, ranges) = Search.excerpt(
+                            text,
+                            Search.expandedTerms(query.terms),
+                            arabic = query.arabic,
+                            window = 200,
+                        )
+                        if (ranges.isEmpty()) continue
+                        hits += SearchHit.TafsirHitResult(
+                            pack = key.pack,
+                            packName = request.packNames[key.pack] ?: key.pack,
+                            surah = key.surah,
+                            surahName = surahCache[key.surah]?.nameSimple ?: "Surah ${key.surah}",
+                            fromAyah = key.fromAyah,
+                            toAyah = key.toAyah,
+                            ayah = row.ayah,
+                            text = excerpt,
+                            ranges = ranges,
+                        )
+                    }
+                }
+            }
+            return hits
         }
-        // The kinds run from the verse outward, each still in Quran order
-        // inside itself; the pure function carries the reasoning and the
-        // test, so this call site only has to hand it what it found.
-        val (hits, capped) = orderSearchHits(leading, ayahHits, tafsirHits, limit)
-        val counted = SearchCounts(counts[0], counts[1], counts[2], counts[3], counts[4], counts[5])
-        if (counted.total > 0) {
-            return SearchResults(hits = hits, counts = counted, capped = capped)
-        }
-        // Nothing matched. A reference past its surah is owed that surah's own
-        // count, and a misspelled word is owed the word itself. Both are read
-        // here, after every source has already answered and only when the
-        // answer was empty, so no other query pays for them, and the reader's
-        // library is read for a vocabulary at most once per connection
-        // (owner decision, 22.3).
-        val note = referenceNote(query)
-        val suggestion = if (note == null) suggestionFor(query, request) else null
-        return SearchResults(
-            hits = hits,
-            counts = counted,
-            capped = capped,
-            suggestion = suggestion,
-            referenceNote = note,
-        )
     }
 
+    /** The distinct matching ayahs, and the gloss each matched word carried. */
+    private class WordPage(val meaning: String, val positions: Set<Int>)
+
+    /**
+     * The ayahs whose word meanings matched, read as distinct ayah numbers.
+     *
+     * The old read took the first `limit * 4` matching rows, which is not the
+     * same thing as the first `limit` ayahs: for `the`, the 800 rows it read
+     * reached only 178 ayahs, so a page of two hundred was underfilled before
+     * the reader scrolled (owner report). A reader's page is a page of ayahs,
+     * so the query asks for ayahs.
+     */
+    private fun wordMeaningAyahs(
+        query: SearchQuery,
+        wordsPack: String,
+        signal: CancellationSignal,
+    ): List<Int> {
+        if (query.arabic || !attachedPack(wordsPack)) return emptyList()
+        val pack = schema(wordsPack)
+        if (hasTable(wordsPack, "word_meaning_fts")) {
+            val match = Search.matchExpression(query.terms, query.phrases) ?: return emptyList()
+            return query(
+                "SELECT DISTINCT m.ayah_number FROM $pack.word_meaning m " +
+                    "WHERE m.rowid IN (SELECT docid FROM $pack.word_meaning_fts " +
+                    "WHERE word_meaning_fts MATCH ?) ORDER BY m.ayah_number",
+                arrayOf(match),
+                signal,
+            ).use { cursor ->
+                buildList(cursor.count) {
+                    while (cursor.moveToNext()) add(cursor.getInt(0))
+                }
+            }
+        }
+        val condition = query.terms.joinToString(" AND ") { "meaning_search LIKE ? ESCAPE '\\'" }
+        return query(
+            "SELECT DISTINCT ayah_number FROM $pack.word_meaning WHERE $condition " +
+                "ORDER BY ayah_number",
+            query.terms.map { Search.pattern(it) }.toTypedArray(),
+            signal,
+        ).use { cursor ->
+            buildList(cursor.count) {
+                while (cursor.moveToNext()) add(cursor.getInt(0))
+            }
+        }
+    }
+
+    /**
+     * The meaning each of these ayahs' matched words carried, and which word
+     * positions carried it.
+     *
+     * The page's ayahs are known, so this is one read for the page: the gloss
+     * that made the ayah a result, and the positions the row draws in the
+     * ayah's own order.
+     */
+    private fun pageMeanings(
+        ayahNumbers: List<Int>,
+        query: SearchQuery,
+        wordsPack: String,
+    ): Map<Int, WordPage> {
+        if (ayahNumbers.isEmpty() || query.arabic || !attachedPack(wordsPack)) return emptyMap()
+        val chosen = schema(wordsPack)
+        val matched = matchedMeaningPositions(ayahNumbers, query.terms, chosen)
+        if (matched.isEmpty()) return emptyMap()
+        val out = HashMap<Int, WordPage>(matched.size * 2)
+        for (chunk in matched.keys.chunked(400)) {
+            val placeholders = chunk.joinToString(",") { "?" }
+            query(
+                "SELECT ayah_number, position, meaning FROM $chosen.word_meaning " +
+                    "WHERE ayah_number IN ($placeholders)",
+                chunk.map { it.toString() }.toTypedArray(),
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val ayah = cursor.getInt(0)
+                    val position = cursor.getInt(1)
+                    if (position !in matched[ayah].orEmpty()) continue
+                    val meaning = cursor.getString(2)?.trim().orEmpty()
+                    if (meaning.isEmpty()) continue
+                    val current = out[ayah]
+                    out[ayah] = if (current == null) {
+                        WordPage(meaning, setOf(position))
+                    } else {
+                        WordPage(current.meaning, current.positions + position)
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    /**
+     * Which word positions of these ayahs carry the query, read once.
+     *
+     * The page's ayahs are already a short list, so this is one read with an
+     * `IN` clause rather than the whole pack, and it is the same folded column
+     * the index used, so a position that comes back is a position the search
+     * really matched.
+     */
+    private fun matchedMeaningPositions(
+        ayahNumbers: List<Int>,
+        terms: List<String>,
+        pack: String,
+    ): Map<Int, MutableSet<Int>> {
+        if (ayahNumbers.isEmpty() || terms.isEmpty()) return emptyMap()
+        val out = HashMap<Int, MutableSet<Int>>(ayahNumbers.size * 2)
+        val condition = terms.joinToString(" OR ") { "meaning_search LIKE ? ESCAPE '\\'" }
+        for (chunk in ayahNumbers.chunked(400)) {
+            val placeholders = chunk.joinToString(",") { "?" }
+            query(
+                "SELECT ayah_number, position FROM $pack.word_meaning " +
+                    "WHERE ayah_number IN ($placeholders) AND ($condition)",
+                (chunk.map { it.toString() } + terms.map { Search.pattern(it) }).toTypedArray(),
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    out.getOrPut(cursor.getInt(0)) { LinkedHashSet() }.add(cursor.getInt(1))
+                }
+            }
+        }
+        return out
+    }
+
+    /** One ayah's hydrated row, while a page is being built. */
     private class Row(val ayah: Ayah) {
         var matchedWords: Set<Int> = emptySet()
         var translation: TranslationHit? = null
@@ -1124,7 +1422,19 @@ class ContentDatabase private constructor(
     private fun indexedMatch(
         terms: List<String>,
         phrases: List<List<String>> = emptyList(),
-    ): String? = Search.matchExpression(terms, phrases)
+        legacy: Boolean = true,
+    ): String? = Search.matchExpression(terms, phrases, legacy)
+
+    /**
+     * Whether a pack's index was built by search schema 2, which tokenizes on
+     * Unicode punctuation.
+     *
+     * A pack without the table is older than the schema and is asked in the
+     * legacy shape. A pack is never rewritten on the phone, so an old pack
+     * keeps answering exactly as it did, and the two shapes live beside each
+     * other until the reader's pack updates (owner decision, 24.4).
+     */
+    private fun schemaTwo(id: String?): Boolean = hasTable(id, "search_schema")
 
     private class ArabicMatch(val numbers: List<Int>, val skeleton: Boolean)
 
@@ -1141,15 +1451,16 @@ class ContentDatabase private constructor(
      * matched words must be read from, so the highlight and the row cannot
      * disagree.
      */
-    private fun arabicMatches(query: SearchQuery, limit: Int): ArabicMatch {
+    private fun arabicMatches(query: SearchQuery, signal: CancellationSignal): ArabicMatch {
+        val legacy = !schemaTwo(null)
         if (hasTable(null, "ayah_fts")) {
-            indexedMatch(query.terms, query.phrases)?.let { match ->
-                val exact = ftsAyahs("ayah_fts", match, limit)
+            indexedMatch(query.terms, query.phrases, legacy)?.let { match ->
+                val exact = ftsAyahs("ayah_fts", match, signal)
                 if (exact.isNotEmpty()) return ArabicMatch(exact, skeleton = false)
             }
             if (hasTable(null, "ayah_skeleton_fts")) {
                 Search.skeletonExpression(query.terms)?.let { match ->
-                    val recall = ftsAyahs("ayah_skeleton_fts", match, limit)
+                    val recall = ftsAyahs("ayah_skeleton_fts", match, signal)
                     if (recall.isNotEmpty()) return ArabicMatch(recall, skeleton = true)
                 }
             }
@@ -1158,8 +1469,9 @@ class ContentDatabase private constructor(
         // The old LIKE path, for a core pack built before the index existed.
         val condition = query.terms.joinToString(" AND ") { "text_search LIKE ? ESCAPE '\\'" }
         val numbers = query(
-            "SELECT number FROM ayah WHERE $condition ORDER BY number LIMIT ?",
-            (query.terms.map { Search.pattern(it) } + limit.toString()).toTypedArray(),
+            "SELECT number FROM ayah WHERE $condition ORDER BY number",
+            query.terms.map { Search.pattern(it) }.toTypedArray(),
+            signal,
         ).use { cursor ->
             buildList(cursor.count) {
                 while (cursor.moveToNext()) add(cursor.getInt(0))
@@ -1168,18 +1480,30 @@ class ContentDatabase private constructor(
         return ArabicMatch(numbers, skeleton = false)
     }
 
-    /** The running numbers one index names, in the Book's own order. */
-    private fun ftsAyahs(table: String, match: String, limit: Int): List<Int> =
-        query(
-            "SELECT number FROM ayah WHERE rowid IN " +
-                "(SELECT docid FROM $table WHERE $table MATCH ?) " +
-                "ORDER BY number LIMIT ?",
-            arrayOf(match, limit.toString()),
-        ).use { cursor ->
-            buildList(cursor.count) {
-                while (cursor.moveToNext()) add(cursor.getInt(0))
-            }
+    /**
+     * The running numbers one index names, in the Book's own order.
+     *
+     * Every ayah the index names is read, not a page of them: the plan is what
+     * orders them, and a source that stopped at its own page would make the
+     * count a floor and the later pages short (owner decision, 24.4). The read
+     * is a walk of one index, which is what a full text index exists for. The
+     * shipped core pack's ayah rowid is its running number, and the content
+     * gate proves that for every build, so the direct form is one lookup
+     * rather than a join.
+     */
+    private fun ftsAyahs(
+        table: String,
+        match: String,
+        signal: CancellationSignal,
+    ): List<Int> = query(
+        "SELECT docid FROM $table WHERE $table MATCH ? ORDER BY docid",
+        arrayOf(match),
+        signal,
+    ).use { cursor ->
+        buildList(cursor.count) {
+            while (cursor.moveToNext()) add(cursor.getInt(0))
         }
+    }
 
     private fun matchedWords(
         numbers: List<Int>,
@@ -1199,56 +1523,6 @@ class ContentDatabase private constructor(
             }
             out
         }
-    }
-
-    /**
-     * The ayahs whose word *meanings* matched, each with the meaning and the
-     * positions of the words that carried it. The words themselves are read
-     * separately, for every matched ayah at once.
-     *
-     * One query finds the meanings: row values in an `IN` clause are not on
-     * every SQLite this app runs on, and a cross product that the reader would
-     * see as words that never matched is worse than no words at all.
-     */
-    private fun wordMeaningMatches(
-        query: SearchQuery,
-        limit: Int,
-        wordsPack: String,
-    ): Map<Int, WordMatch> {
-        if (query.arabic || !attachedPack(wordsPack)) return emptyMap()
-        val rows = if (hasTable(wordsPack, "word_meaning_fts")) {
-            indexedMatch(query.terms, query.phrases)?.let { match ->
-                val pack = schema(wordsPack)
-                query(
-                    "SELECT m.ayah_number, m.position, m.meaning FROM $pack.word_meaning m " +
-                        "WHERE m.rowid IN (SELECT docid FROM $pack.word_meaning_fts " +
-                        "WHERE word_meaning_fts MATCH ?) ORDER BY m.ayah_number LIMIT ?",
-                    arrayOf(match, (limit * 4).toString()),
-                )
-            }
-        } else {
-            null
-        } ?: run {
-            val condition = query.terms.joinToString(" AND ") { "meaning_search LIKE ? ESCAPE '\\'" }
-            query(
-                "SELECT ayah_number, position, meaning FROM ${schema(wordsPack)}.word_meaning WHERE $condition " +
-                    "ORDER BY ayah_number LIMIT ?",
-                (query.terms.map { Search.pattern(it) } + (limit * 4).toString()).toTypedArray(),
-            )
-        }
-        val meanings = LinkedHashMap<Int, String>()
-        val positions = LinkedHashMap<Int, MutableSet<Int>>()
-        rows.use { cursor ->
-            while (cursor.moveToNext()) {
-                val number = cursor.getInt(0)
-                val meaning = cursor.getString(2)?.trim().orEmpty()
-                if (meaning.isEmpty()) continue
-                if (meanings.size >= limit && number !in meanings) continue
-                meanings.putIfAbsent(number, meaning)
-                positions.getOrPut(number) { LinkedHashSet() }.add(cursor.getInt(1))
-            }
-        }
-        return meanings.mapValues { (number, meaning) -> WordMatch(meaning, positions[number].orEmpty()) }
     }
 
     /**
@@ -1286,9 +1560,6 @@ class ContentDatabase private constructor(
         return out
     }
 
-    /** One ayah's matched meaning and the word positions that carried it. */
-    private class WordMatch(val meaning: String, val positions: Set<Int>)
-
     /**
      * The translations of every ayah one search matched, one read per pack.
      *
@@ -1312,17 +1583,18 @@ class ContentDatabase private constructor(
         schemaId: String,
         terms: List<String>,
         phrases: List<List<String>>,
-        limit: Int,
+        signal: CancellationSignal,
     ): List<Int> {
         if (!attachedPack(schemaId)) return emptyList()
         if (hasTable(schemaId, "translation_fts")) {
-            indexedMatch(terms, phrases)?.let { match ->
+            indexedMatch(terms, phrases, legacy = !schemaTwo(schemaId))?.let { match ->
                 val pack = schema(schemaId)
                 return query(
                     "SELECT ayah_number FROM $pack.translation WHERE rowid IN " +
                         "(SELECT docid FROM $pack.translation_fts WHERE translation_fts MATCH ?) " +
-                        "ORDER BY ayah_number LIMIT ?",
-                    arrayOf(match, limit.toString()),
+                        "ORDER BY ayah_number",
+                    arrayOf(match),
+                    signal,
                 ).use { cursor ->
                     buildList(cursor.count) {
                         while (cursor.moveToNext()) add(cursor.getInt(0))
@@ -1333,8 +1605,9 @@ class ContentDatabase private constructor(
         val condition = terms.joinToString(" AND ") { "text_search LIKE ? ESCAPE '\\'" }
         return query(
             "SELECT ayah_number FROM ${schema(schemaId)}.translation WHERE $condition " +
-                "ORDER BY ayah_number LIMIT ?",
-            (terms.map { Search.pattern(it) } + limit.toString()).toTypedArray(),
+                "ORDER BY ayah_number",
+            terms.map { Search.pattern(it) }.toTypedArray(),
+            signal,
         ).use { cursor ->
             buildList(cursor.count) {
                 while (cursor.moveToNext()) add(cursor.getInt(0))
@@ -1342,7 +1615,10 @@ class ContentDatabase private constructor(
         }
     }
 
-    private fun loadRows(numbers: Collection<Int>): Map<Int, Row> {
+    private fun loadRows(
+        numbers: Collection<Int>,
+        signal: CancellationSignal? = null,
+    ): Map<Int, Row> {
         if (numbers.isEmpty()) return emptyMap()
         val out = LinkedHashMap<Int, Row>(numbers.size)
         for (chunk in numbers.toList().chunked(400)) {
@@ -1351,6 +1627,7 @@ class ContentDatabase private constructor(
                 "SELECT number, surah, ayah, verse_key, text, tajweed FROM ayah " +
                     "WHERE number IN ($placeholders) ORDER BY number",
                 chunk.map { it.toString() }.toTypedArray(),
+                signal,
             ).use { cursor ->
                 while (cursor.moveToNext()) {
                     val ayah = ayahOf(cursor)
@@ -1359,16 +1636,6 @@ class ContentDatabase private constructor(
             }
         }
         return out
-    }
-
-    private data class PassageRow(
-        val sourceId: Int,
-        val surah: Int,
-        val fromAyah: Int,
-        val toAyah: Int,
-        val text: String,
-    ) {
-        val key: String get() = "$surah:$fromAyah"
     }
 
     /**
@@ -1540,24 +1807,23 @@ class ContentDatabase private constructor(
         juzStarts().associate { it.juz to it.ayah }
     }
 
-    private fun tafsirMatches(pack: String, query: SearchQuery, limit: Int): List<PassageRow> {
-        val mine = if (hasTable(pack, "tafsir_passage_fts")) {
-            ftsTafsirMatches(pack, query.terms, query.phrases, limit)
-        } else {
-            synchronized(tafsirIndex) { tafsirIndex.matches(pack, query.terms, limit) }
+    /**
+     * The passages of one pack that matched, as keys.
+     *
+     * A passage's text is read when its row is drawn, not here: a page of
+     * forty rows reads forty excerpts, and a search that matched five hundred
+     * passages no longer reads five hundred the reader never reaches (owner
+     * decision, 24.4).
+     */
+    private fun tafsirMatches(
+        pack: String,
+        query: SearchQuery,
+        signal: CancellationSignal,
+    ): List<TafsirEntry> {
+        if (hasTable(pack, "tafsir_passage_fts")) {
+            return ftsTafsirMatches(pack, query.terms, query.phrases, signal)
         }
-        if (mine.isEmpty()) return emptyList()
-        val texts = passageTexts(pack, mine.map { it.sourceId })
-        return mine.mapNotNull { entry ->
-            val text = texts[entry.sourceId] ?: return@mapNotNull null
-            PassageRow(
-                sourceId = entry.sourceId,
-                surah = entry.surah,
-                fromAyah = entry.fromAyah,
-                toAyah = entry.toAyah,
-                text = text,
-            )
-        }
+        return synchronized(tafsirIndex) { tafsirIndex.matches(pack, query.terms, Int.MAX_VALUE) }
     }
 
     /**
@@ -1571,15 +1837,16 @@ class ContentDatabase private constructor(
         pack: String,
         terms: List<String>,
         phrases: List<List<String>>,
-        limit: Int,
+        signal: CancellationSignal,
     ): List<TafsirEntry> {
-        val match = indexedMatch(terms, phrases) ?: return emptyList()
+        val match = indexedMatch(terms, phrases, legacy = !schemaTwo(pack)) ?: return emptyList()
         val schema = schema(pack)
         return query(
             "SELECT p.source_id, p.surah, p.from_ayah, p.to_ayah FROM $schema.tafsir_passage p " +
                 "WHERE p.rowid IN (SELECT docid FROM $schema.tafsir_passage_fts " +
-                "WHERE tafsir_passage_fts MATCH ?) ORDER BY p.surah, p.from_ayah LIMIT ?",
-            arrayOf(match, limit.toString()),
+                "WHERE tafsir_passage_fts MATCH ?) ORDER BY p.surah, p.from_ayah",
+            arrayOf(match),
+            signal,
         ).use { cursor ->
             buildList(cursor.count) {
                 while (cursor.moveToNext()) {
@@ -1628,6 +1895,16 @@ class ContentDatabase private constructor(
      * memory, and a reader who changes packs often should not accumulate them.
      */
     private val lexicons = java.util.concurrent.ConcurrentHashMap<String, Suggest.Lexicon>()
+
+    /**
+     * The shape of the attached packs' indexes, read once.
+     *
+     * A pack built by search schema 2 carries a `search_schema` table and its
+     * own precomputed vocabulary. A pack built before it carries neither, and
+     * the app reads its words the way it always did. The cache is keyed by the
+     * pack id, because a pack can arrive while the library is open.
+     */
+    private val vocabularies = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
     /**
      * The one word a query that found nothing may have meant, or null.
@@ -1711,36 +1988,17 @@ class ContentDatabase private constructor(
         val key = lexiconKey(translations, wordsPack, sources)
         lexicons[key]?.let { return it }
         val counts = HashMap<String, Int>()
-        if (sources.text) {
-            query("SELECT text_search FROM ayah", null).use { cursor ->
-                while (cursor.moveToNext()) addTokens(cursor.getString(0), counts, latin = false)
-            }
-        }
+        if (sources.text) addPackedVocabulary(null, counts, "ayah", latin = false)
         if (sources.translations) {
             for (pack in translations) {
                 coroutineContext.ensureActive()
                 if (!attachedPack(pack)) continue
-                query("SELECT text_search FROM ${schema(pack)}.translation", null).use { cursor ->
-                    while (cursor.moveToNext()) {
-                        addTokens(cursor.getString(0), counts, latin = true)
-                    }
-                }
+                addPackedVocabulary(pack, counts, "translation", latin = true)
             }
         }
         if (sources.words && attachedPack(wordsPack)) {
             coroutineContext.ensureActive()
-            // The glosses repeat: seventy-seven thousand rows carry about
-            // twenty-two thousand different ones, and a vocabulary does not
-            // learn anything from the second copy of a word (owner decision,
-            // 22.3).
-            query(
-                "SELECT DISTINCT meaning_search FROM ${schema(wordsPack)}.word_meaning",
-                null,
-            ).use { cursor ->
-                while (cursor.moveToNext()) {
-                    addTokens(cursor.getString(0), counts, latin = true)
-                }
-            }
+            addPackedVocabulary(wordsPack, counts, "word_meaning", latin = true)
         }
         // The surahs' own names are the reader's navigation vocabulary: a reader
         // who misspells one is naming a surah, and the names are already in the
@@ -1771,6 +2029,50 @@ class ContentDatabase private constructor(
         append(if (sources.text) 't' else '-')
         append(if (sources.translations) 'r' else '-')
         append(if (sources.words) 'w' else '-')
+    }
+
+    /**
+     * One pack's words, counted from the vocabulary the content build wrote.
+     *
+     * The build already walked every indexed text to make the index, and a
+     * second walk on the phone is the one read the search sheet paid for on
+     * every launch: a few hundred thousand tokens to build a lexicon for a
+     * reader who may never mistype (owner decision, 24.4). The table is the
+     * same count the walk produced, written once, so the suggestion a reader
+     * is offered is the same word at the same frequency.
+     *
+     * A pack built before schema 2 carries no table, and its words are walked
+     * exactly as they always were, so an old install keeps its suggestions.
+     */
+    private fun addPackedVocabulary(
+        id: String?,
+        counts: HashMap<String, Int>,
+        table: String,
+        latin: Boolean,
+    ) {
+        if (schemaTwo(id)) {
+            val vocabulary = if (id == null) "term_frequency" else "${schema(id)}.term_frequency"
+            query("SELECT term, documents FROM $vocabulary", null).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val term = cursor.getString(0) ?: continue
+                    val documents = cursor.getInt(1)
+                    if (term.isEmpty() || documents <= 0) continue
+                    val seen = counts[term]
+                    counts[term] = if (seen == null) documents else seen + documents
+                }
+            }
+            return
+        }
+        val source = if (id == null) "ayah" else "${schema(id)}.$table"
+        val column = when (table) {
+            "ayah" -> "text_search"
+            "translation" -> "text_search"
+            else -> "meaning_search"
+        }
+        val distinct = if (table == "word_meaning") "DISTINCT " else ""
+        query("SELECT $distinct$column FROM $source", null).use { cursor ->
+            while (cursor.moveToNext()) addTokens(cursor.getString(0), counts, latin)
+        }
     }
 
     /**

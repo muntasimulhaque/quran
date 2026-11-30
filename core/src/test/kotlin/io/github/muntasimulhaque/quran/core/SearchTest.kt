@@ -3,6 +3,7 @@ package io.github.muntasimulhaque.quran.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,11 +11,64 @@ import org.junit.Test
 class SearchTest {
 
     @Test
-    fun `blank and one letter queries are refused`() {
+    fun `blank queries are refused`() {
         assertNull(Search.parse(""))
         assertNull(Search.parse("   "))
+        assertNull(Search.parse("!!!"))
+    }
+
+    /**
+     * Arabic has real one-letter words and Latin does not (owner decision,
+     * 24.4). ق opens Surah Qaf and ن opens Al-Qalam; asking either as a prefix
+     * would answer with most of the Book, so the field keeps the letter and the
+     * expression asks for it exactly.
+     */
+    @Test
+    fun `a one letter arabic query is a word and a one letter latin query is not`() {
         assertNull(Search.parse("a"))
-        assertNull(Search.parse("م"))
+        assertNull(Search.parse("q"))
+
+        val qaf = Search.parse("ق")
+        assertNotNull(qaf)
+        assertEquals(listOf("ق"), qaf!!.terms)
+        assertEquals("ق", Search.matchExpression(qaf.terms, legacy = true))
+        assertEquals("ق", Search.matchExpression(qaf.terms, legacy = false))
+
+        // A one-letter Latin term beside a longer one stays refused, and the
+        // longer term still searches.
+        assertEquals(listOf("mercy"), Search.parse("a mercy")!!.terms)
+    }
+
+    /**
+     * The two tokenizer shapes the app speaks (owner decision, 24.4). A legacy
+     * pack breaks on ASCII punctuation; a schema 2 pack breaks on Unicode
+     * punctuation, and a Bangla danda is the case that made the difference
+     * visible.
+     */
+    @Test
+    fun `a schema two index breaks on unicode punctuation and a legacy one does not`() {
+        val bangla = "রহমান। করুণাময়, কর্তা"
+        assertEquals(listOf("রহমান।", "করুণাময়", "কর্তা"), Search.indexTokens(bangla, legacy = true))
+        assertEquals(
+            listOf("রহমান", "করুণাময়", "কর্তা"),
+            Search.indexTokens(bangla, legacy = false),
+        )
+        // A combining mark stays inside its word in both shapes: it is not
+        // punctuation, and splitting on it made a Bengali word unreachable
+        // (owner report, 8.5).
+        assertTrue(Search.indexTokens("সৃষ্টিকুল", legacy = false).single().startsWith("সৃষ্টি"))
+    }
+
+    @Test
+    fun `a punctuated term is the same phrase in both tokenizer shapes`() {
+        assertEquals(
+            "\"god s\"",
+            Search.matchExpression(listOf("god's"), legacy = false),
+        )
+        assertEquals(
+            "\"god s\"",
+            Search.matchExpression(listOf("god's"), legacy = true),
+        )
     }
 
     @Test

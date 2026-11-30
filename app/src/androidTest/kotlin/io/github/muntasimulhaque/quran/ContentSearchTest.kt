@@ -9,6 +9,7 @@ import io.github.muntasimulhaque.quran.data.PackStore
 import io.github.muntasimulhaque.quran.data.PackType
 import io.github.muntasimulhaque.quran.data.ReferenceNote
 import io.github.muntasimulhaque.quran.data.SearchHit
+import io.github.muntasimulhaque.quran.data.SearchPage
 import io.github.muntasimulhaque.quran.data.SearchRequest
 import io.github.muntasimulhaque.quran.data.SearchSources
 import io.github.muntasimulhaque.quran.data.SavedAyah
@@ -457,27 +458,125 @@ class ContentSearchTest {
         assertEquals(numbers.sorted(), numbers)
     }
 
+    /**
+     * One page, measured from the first statement to the last.
+     *
+     * The number the reader feels is the time to the first page, not the time
+     * to a list of two hundred rows built before any of it was drawn. The
+     * ceilings are generous on purpose: this runs on a shared emulator, and a
+     * threshold that a loaded machine can miss is a flake rather than a gate.
+     * The point of the line is to catch a search that has really regressed,
+     * and the printed numbers are the evidence a person reads (owner decision,
+     * 24.4).
+     */
     @Test
-    fun searchIsFastWhenWarm() = runBlocking {
-        content.search(request("mercy", tafsir = false))
-        // Build the tafsir index and let the page cache settle before the
-        // measurement, then measure three warm runs and keep the best. The
-        // emulator is shared with the whole suite, and one loaded run is a
-        // fact about the machine, not about the search; a search that really
-        // regressed is slow three times running (owner report, 6.6).
-        // The same content measured 1.86 s on an idle host and 4.2 s on a
-        // loaded one, so the line is five seconds: it still catches a search
-        // that has really regressed without failing on a shared machine
-        // (owner decision, 10.4).
-        content.search(request("mercy", tafsir = true))
-        val times = (1..3).map {
-            val t0 = android.os.SystemClock.uptimeMillis()
-            content.search(request("mercy", tafsir = true))
-            android.os.SystemClock.uptimeMillis() - t0
+    fun firstPageIsFastWhenWarm() = runBlocking {
+        suspend fun measure(label: String, query: String, tafsir: Boolean): Long {
+            // Warm the page cache and the tafsir index, then take the median of
+            // five runs: one loaded run is a fact about the machine.
+            repeat(2) { content.search(request(query, tafsir = tafsir, limit = SearchPage.SIZE)) }
+            val times = (1..5).map {
+                val started = android.os.SystemClock.uptimeMillis()
+                content.search(request(query, tafsir = tafsir, limit = SearchPage.SIZE))
+                android.os.SystemClock.uptimeMillis() - started
+            }.sorted()
+            println("SEARCH_PAGE $label median=${times[2]}ms all=${times.joinToString(",")}")
+            return times[2]
         }
-        val best = times.min()
-        println("SEARCH_TIMING warm=" + times.joinToString(",") + " best=" + best)
-        assertTrue("a warm search must stay under five seconds on an emulator", best < 5000)
+        measure("mercy", "mercy", tafsir = true)
+        val reference = measure("reference", "2:255", tafsir = true)
+        val common = measure("common", "mercy", tafsir = true)
+        val broad = measure("broad", "the", tafsir = false)
+        assertTrue("a typed reference must be a direct hit, took $reference ms", reference < 500)
+        assertTrue("a warm page must stay under two seconds on an emulator, took $common ms", common < 2000)
+        assertTrue("a broad query's first page must stay under three seconds, took $broad ms", broad < 3000)
+    }
+
+    /**
+     * A page is a page of ayahs, not of raw gloss rows.
+     *
+     * The word list's first eight hundred rows for "the" reached only 178
+     * ayahs, so a page of two hundred was underfilled before the reader
+     * scrolled (owner report). A page of the query now asks the ayahs.
+     */
+    @Test
+    fun aBroadGlossQueryFillsItsPage() = runBlocking {
+        val results = content.search(
+            request("the", translations = false, tafsir = false, limit = SearchPage.SIZE),
+        )
+        assertEquals(
+            "a page of forty must hold forty rows when the Book has more",
+            SearchPage.SIZE,
+            results.hits.size,
+        )
+        assertTrue("and it must say another page follows", results.hasMore)
+    }
+
+    /** Every match can be reached, not only the first two hundred. */
+    @Test
+    fun aSearchCanBePagedPastTwoHundredRows() = runBlocking {
+        val session = content.session(request("the", tafsir = false, limit = SearchPage.SIZE))
+        val seen = LinkedHashSet<String>()
+        var pages = 0
+        var rows = 0
+        while (pages < 8) {
+            val page = session.page()
+            if (page.hits.isEmpty()) break
+            for (hit in page.hits) {
+                assertTrue("a row must not repeat across pages: ${hit}", seen.add(hit.toString()))
+            }
+            rows += page.hits.size
+            pages++
+            if (!page.hasMore) break
+        }
+        assertTrue("six pages must be reachable, got $rows rows in $pages pages", rows > 200)
+    }
+
+    /**
+     * A one letter Arabic word is a word.
+     *
+     * ق opens Surah Qaf. The field used to refuse it as too short, and a prefix
+     * of one letter would answer with most of the Book (owner decision, 24.4).
+     */
+    @Test
+    fun aOneLetterArabicQueryFindsItsVerse() = runBlocking {
+        val results = content.search(
+            request("ق", translations = false, tafsir = false, limit = SearchPage.SIZE),
+        )
+        assertTrue("ق must be a search the field accepts", results.counts.total > 0)
+        assertTrue(
+            "and it must find Surah Qaf's opening verses: ${results.hits}",
+            results.hits.filterIsInstance<SearchHit.AyahHit>()
+                .any { it.ayah.surah == 50 },
+        )
+    }
+
+    /** A Bangla word is reachable in both index languages, danda or not. */
+    @Test
+    fun aBanglaWordIsReachable() = runBlocking {
+        // The word this probe takes from the pack's own text, folded the way a
+        // query is folded. The phrase across a danda is a schema 2 promise and
+        // is gated in tools; this holds for a pack of either schema.
+        val results = content.search(
+            request("রহমান", translations = true, tafsir = false, limit = SearchPage.SIZE),
+        )
+        assertTrue(
+            "a Bangla word must find its verse",
+            results.hits.filterIsInstance<SearchHit.AyahHit>().isNotEmpty(),
+        )
+    }
+
+    /** Every tafsir row says why it is here, and says it in visible words. */
+    @Test
+    fun aTafsirResultCarriesVisibleEvidence() = runBlocking {
+        val results = content.search(request("hypocrites", translations = false, limit = SearchPage.SIZE))
+        val hits = results.hits.filterIsInstance<SearchHit.TafsirHitResult>()
+        assertTrue("the tafsir must match", hits.isNotEmpty())
+        for (hit in hits) {
+            assertTrue("a tafsir row must carry a highlight", hit.ranges.isNotEmpty())
+            assertTrue("a tafsir row must not draw markup: ${hit.text.take(60)}", !hit.text.contains("<p>"))
+            assertTrue("the excerpt must be the passage's text", hit.text.isNotBlank())
+        }
     }
 
     @Test

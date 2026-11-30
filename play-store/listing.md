@@ -14,7 +14,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 24.3 (versionCode 245)
+Version: 24.4 (versionCode 246)
 
 ## Listing
 
@@ -268,8 +268,8 @@ The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
 
-## Release notes (24.3, 467 characters)
-24.3 gives the store a new cover. The feature graphic is the app's own deep blue field, its mark and name, one gold rule, and the first verse revealed, Recite in the name of your Lord who created, with its English and its reference, drawn from the app's own content so it can never drift from the reading. The app is unchanged: the same text, translations, tafsirs, recitations, and content database, with every setting where it was. No ads, no trackers, no accounts.
+## Release notes (24.4, 310 characters)
+Search answers sooner: results appear as you type, pages open as you scroll, and every match is reachable. A reference like 2:255 opens at once, with an honest count above the list. Bangla punctuation now separates words, so a phrase is found across a danda; tafsir search reads the commentary, not its markup.
 
 ## Release notes (23.9, 430 characters)
 Saving an ayah now says so, with an Undo that takes back the bookmark and keeps any note you wrote. A verse you type is always answered: 2:255, juz 30, or kahf 10, whatever the filters say, and the References chip is gone because a place you type is not a thing to filter. The reading also teaches the word-by-word gesture once. Text, translations, tafsirs, recitations, and word lists unchanged. No ads, no trackers, no accounts.

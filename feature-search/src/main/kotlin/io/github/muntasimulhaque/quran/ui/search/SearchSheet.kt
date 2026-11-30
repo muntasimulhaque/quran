@@ -13,6 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,7 @@ import io.github.muntasimulhaque.quran.data.ContentDatabase
 import io.github.muntasimulhaque.quran.data.SavedAyah
 import io.github.muntasimulhaque.quran.data.SearchHit
 import io.github.muntasimulhaque.quran.data.SearchHistoryStore
+import io.github.muntasimulhaque.quran.data.SearchPage
 import io.github.muntasimulhaque.quran.data.SearchRequest
 import io.github.muntasimulhaque.quran.data.SearchResults
 import io.github.muntasimulhaque.quran.data.SearchSources
@@ -50,26 +52,34 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-/** More than a screenful of scroll is not a search; the rest is a narrower query. */
-internal const val LIMIT = 200
-
 /**
  * How long a query has to sit still before it is run.
  *
- * A reader's hand outruns their typing: "mercy" arrives as five queries, and
- * each one is a pass over the whole of the reader's library. Five passes at
- * once on a phone are five scans contending for the same four cores, so the
- * results that land are the results of a busy machine rather than a fast one,
- * and the search the owner reported as slow was mostly this (owner report).
- * One search per settled query is both the promise this sheet has
- * always made in its own words and the fastest thing to hand a reader.
+ * A reader's hand outruns their typing: "mercy" arrives as five queries. One
+ * search per settled query is the promise this sheet has always made, and a
+ * superseded search is cancelled in SQLite now rather than allowed to finish,
+ * so the pause no longer has to be long enough to hide a stale query's work
+ * (owner decision, 24.4). Forty milliseconds is under the gap between two keys
+ * of a fast typist and over the frame a reader reads as instant.
  *
- * The wait is short enough to read as instant and long enough to be past the
- * gap between two keys of a fast typist, and the first keystroke pays it too:
- * a reader who types one letter and waits is answered by a real search, not
- * by a search that is still settling.
+ * The first keystroke pays it too, except for the two queries that need no
+ * search at all: a typed reference is answered by the grammar, and a query the
+ * sheet has already answered is answered from memory. Neither waits.
  */
-private const val SETTLE_MILLIS = 120L
+private const val SETTLE_MILLIS = 40L
+
+/**
+ * A page is forty rows (owner decision, 24.4). The sheet asks for the next
+ * page while the reader is still a few rows above the end, so the rows arrive
+ * before the scroll reaches them.
+ */
+private const val PAGE = SearchPage.SIZE
+
+/** How close to the end of the list the next page is asked for. */
+private const val PREFETCH_ROWS = 6
+
+/** How many answered first pages the sheet keeps for a backspace. */
+private const val PAGE_CACHE = 8
 
 /** One query and the sources it read, so a result can never be shown under a different question. */
 private data class SearchKey(val query: SearchQuery, val sources: SearchSources)
@@ -151,6 +161,21 @@ fun SearchSheet(
     }
     var searching by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    // The session holds the whole ordered answer and hands back one page at a
+    // time. It belongs to the query on screen: a new query is a new session,
+    // and the one before it is cancelled with its coroutine (owner decision,
+    // 24.4).
+    var session by remember { mutableStateOf<ContentDatabase.SearchSession?>(null) }
+    var hasMore by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf(false) }
+    // The first page of the last few queries, so a backspace or a query the
+    // reader returns to is answered without a search at all. Keyed by the
+    // library's identity and the enabled packs, so a pack arriving, leaving,
+    // or a note being written cannot show an answer from the library before
+    // it (owner decision, 24.4).
+    val pageCache = remember(content, translationPacks, tafsirPacks, wordsPack, notes) {
+        LinkedHashMap<SearchKey, SearchResults>()
+    }
     // A retry is the same query asked again, not a new query: the counter is
     // part of the search's key, so the effect runs once more without the
     // reader touching the field (owner decision, 15.0).
@@ -199,12 +224,11 @@ fun SearchSheet(
      * cancels the one before it instead of queueing behind it, so the reader
      * always sees the results of what they last asked for.
      *
-     * Settled means settled: the query waits [SETTLE_MILLIS] before it runs,
-     * because a search per key is a search per word five times over, and a
-     * search that gives up early when it is superseded (see `search`) cannot
-     * give up work that has already been handed to the database.
+     * Settled means settled: the query waits [SETTLE_MILLIS] before it runs.
+     * A typed place and a query the sheet already answered do not wait at all,
+     * because neither needs a search (owner decision, 24.4).
      */
-    LaunchedEffect(text, content, sources, attempt) {
+    LaunchedEffect(text, content, sources, attempt, notes) {
         val query = Search.parse(text)
         // A typed reference is answered by the grammar itself, so it never
         // needs a source and never asks for one: the chips name where a word
@@ -213,42 +237,98 @@ fun SearchSheet(
         if (query == null || (!sources.any && !typedReference)) {
             results = SearchResults()
             resultKey = null
+            session = null
+            hasMore = false
+            loadingMore = false
             searching = false
             failed = false
             return@LaunchedEffect
         }
         val key = SearchKey(query, sources)
         failed = false
+        val request = SearchRequest(
+            query = query,
+            translationPacks = translationPacks,
+            tafsirPacks = tafsirPacks,
+            packNames = packNames,
+            packLanguages = packLanguages,
+            wordsPack = wordsPack,
+            sources = sources,
+            notes = notes,
+            limit = PAGE,
+        )
+        // A query the sheet has already answered is answered from memory, with
+        // no pause and no statement: the reader who backspaced one letter is
+        // looking at the page they just left (owner decision, 24.4). The
+        // session is still built, because the next page may be asked for.
+        val remembered = pageCache[key]
+        val fresh = content.session(request)
+        session = fresh
+        if (remembered != null) {
+            results = remembered
+            hasMore = remembered.hasMore
+            loadingMore = false
+            resultKey = key
+            searching = false
+            return@LaunchedEffect
+        }
         // Searching starts now, not after the settle: the old results are
         // hidden while the pause runs, so the page never shows an answer to
         // the previous query under the new one.
         searching = true
-        delay(SETTLE_MILLIS)
-        // The search is blocking work over the reader's whole library, so it
-        // runs on a worker; the delay above is where a superseded query is
-        // dropped, and the database checks for the same thing between its own
-        // passes so a query already inside SQLite gives up at the next source.
-        val found = withContext(Dispatchers.IO) {
-            runCatching {
-                content.search(
-                    SearchRequest(
-                        query = query,
-                        translationPacks = translationPacks,
-                        tafsirPacks = tafsirPacks,
-                        packNames = packNames,
-                        packLanguages = packLanguages,
-                        wordsPack = wordsPack,
-                        sources = sources,
-                        notes = notes,
-                        limit = LIMIT,
-                    ),
-                )
-            }
-        }
+        hasMore = false
+        if (!typedReference) delay(SETTLE_MILLIS)
+        // The search is blocking work over the reader's whole library, so its
+        // page is built on a worker. The coroutine's cancellation reaches the
+        // SQLite statement itself, so a superseded query stops where it is
+        // rather than finishing beside the new one.
+        val found = runCatching { fresh.page() }
         failed = found.isFailure
-        results = found.getOrElse { SearchResults() }
+        val page = found.getOrElse { SearchResults() }
+        results = page
+        hasMore = page.hasMore
+        loadingMore = false
         resultKey = key
         searching = false
+        if (found.isSuccess) {
+            if (pageCache.size >= PAGE_CACHE) pageCache.remove(pageCache.keys.first())
+            pageCache[key] = page
+        }
+    }
+
+    /*
+     * The next page, asked for while the reader is still above the end.
+     *
+     * A page is forty rows, so the sheet asks for the next one [PREFETCH_ROWS]
+     * before the list ends and the rows are already laid out when the scroll
+     * reaches them. The effect re-runs when the page it appended changed the
+     * list's size, which is what makes a second page possible without a second
+     * state machine.
+     */
+    val nearEnd by remember(resultsList) {
+        derivedStateOf {
+            val layout = resultsList.layoutInfo
+            val last = layout.visibleItemsInfo.lastOrNull()?.index ?: -1
+            last >= 0 && last >= layout.totalItemsCount - 1 - PREFETCH_ROWS
+        }
+    }
+    LaunchedEffect(currentKey, nearEnd, results.hits.size, hasMore, resultKey) {
+        val active = session ?: return@LaunchedEffect
+        if (!nearEnd || !hasMore || loadingMore || resultKey != currentKey) return@LaunchedEffect
+        loadingMore = true
+        val more = runCatching { active.page() }
+        if (more.isSuccess) {
+            val page = more.getOrThrow()
+            results = results.copy(
+                hits = results.hits + page.hits,
+                counts = page.counts,
+                hasMore = page.hasMore,
+            )
+            hasMore = page.hasMore
+        } else {
+            failed = true
+        }
+        loadingMore = false
     }
 
     /*

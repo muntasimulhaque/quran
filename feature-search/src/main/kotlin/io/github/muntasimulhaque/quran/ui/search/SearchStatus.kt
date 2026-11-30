@@ -75,11 +75,10 @@ internal fun StatusLine(
         !current -> stringResource(R.string.search_status_searching)
         searching && results.hits.isEmpty() -> stringResource(R.string.search_status_searching)
         total == 0 -> stringResource(R.string.search_status_no_matches)
-        // A capped list has no honest count: the number the pass collected is
-        // not the number that exists, and a reader who acts on it is acting
-        // on a floor. The line says what the reader is looking at instead of
-        // how much there is (owner decision, 10.0).
-        results.capped -> stringResource(R.string.search_status_capped, LIMIT)
+        // The count is the whole answer's, not the page's: the plan counts
+        // every row once before any text is read, so the number a reader sees
+        // is the number the list will hold when they reach the end (owner
+        // decision, 24.4).
         else -> pluralStringResource(R.plurals.search_matches, total, total)
     } ?: return
     // The settled, empty answer, and the only state that adds the hint.

@@ -189,9 +189,35 @@ data class SearchCounts(
     val total: Int get() = arabic + translation + tafsir + words + surahs + notes + reference
 }
 
+/**
+ * One search's answer, and how much of it the reader is holding.
+ *
+ * [hits] is one page of the ordered result list, never the whole list. It was
+ * capped at two hundred rows and the cap was the end of the search: a reader
+ * whose query matched more was told to narrow it. A page is not a cap now, so
+ * the sheet asks for the next one as the list comes near its end and every
+ * match can be reached (owner decision, 24.4).
+ *
+ * [counts] is the number of **rows** each source contributes to the ordered
+ * list, not the number of raw matches: one ayah that matched both the Arabic
+ * and a translation is one row, and a source count that included it twice
+ * would promise a number the list never shows. [total] is the number of rows
+ * the whole answer holds.
+ *
+ * [hasMore] says another page exists, and it is read from the ordered list
+ * itself, never guessed from a source's limit, because a source that returned
+ * exactly its own limit says nothing about whether the next row exists.
+ */
 data class SearchResults(
     val hits: List<SearchHit> = emptyList(),
     val counts: SearchCounts = SearchCounts(),
+    /** The whole answer holds more rows than [hits] shows. */
+    val hasMore: Boolean = false,
+    /**
+     * The legacy cap: a build before 24.4 stopped at two hundred rows and said
+     * so. Kept so an older caller's shape still compiles, never set by the
+     * paged search, which says [hasMore] instead.
+     */
     val capped: Boolean = false,
     /**
      * The one word the reader may have meant, when a query found nothing.
@@ -330,8 +356,28 @@ data class SearchRequest(
      * becomes a hit.
      */
     val notes: List<SavedAyah> = emptyList(),
-    val limit: Int = 200,
+    /**
+     * How many ordered rows one answer returns. The sheet asks for a page at
+     * a time and appends it, so this is a page size and not a cap (owner
+     * decision, 24.4).
+     */
+    val limit: Int = SearchPage.SIZE,
 )
+
+/**
+ * The size of one page of search results, and the first page's own number.
+ *
+ * Forty rows is about a screen and a half of a phone and is a page a reader
+ * reaches the end of in one gesture: the next page is asked for while the
+ * list is still moving, and the wait lands on a row the reader has not
+ * reached yet (owner decision, 24.4). The size is here, beside the request
+ * that carries it, so the sheet and the database cannot disagree about what a
+ * page is.
+ */
+object SearchPage {
+    /** The rows one page returns. */
+    const val SIZE = 40
+}
 
 enum class PackType {
     Translation,

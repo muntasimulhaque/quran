@@ -31,6 +31,9 @@ import java.util.TreeMap
  */
 class SearchCheck(private val root: File) {
 
+    /** The search schema this build writes and the app knows how to read. */
+    private val SEARCH_SCHEMA = 2
+
     private val problems = mutableListOf<String>()
 
     /** Excerpts and introductions checked for readable text. */
@@ -83,6 +86,7 @@ class SearchCheck(private val root: File) {
         }
 
         openSqlite(database).use { connection -> auditStandardSpellings(connection) }
+        auditSchemaAndText()
         auditCoreIndex()
         auditNonAscii(nonAscii)
         auditArabicColumns()
@@ -209,6 +213,19 @@ class SearchCheck(private val root: File) {
                 }
             }
             println("search: $recallPassed of $recallChecked recall probes passed")
+            // The app reads the ayah index by its own docid, which is the
+            // running ayah number, so the two must be one number for every
+            // row. The direct read is what makes an Arabic query a single
+            // index walk instead of a join (owner decision, 24.4).
+            val drifted = count(
+                connection,
+                "SELECT COUNT(*) FROM ayah WHERE rowid <> number",
+            )
+            if (drifted != 0) {
+                problems += "the core pack has $drifted ayah row(s) whose rowid is not its number"
+            } else {
+                println("search: every ayah's rowid is its running number")
+            }
         }
     }
 
@@ -377,6 +394,7 @@ class SearchCheck(private val root: File) {
                     println("search: ${file.name} carries no index; fts round trip skipped")
                     return@use
                 }
+                val legacy = !hasTable(connection, "search_schema")
                 var checked = 0
                 connection.each(
                     "SELECT ayah_number, text FROM translation WHERE ayah_number % 97 = 1 ORDER BY ayah_number",
@@ -384,7 +402,7 @@ class SearchCheck(private val root: File) {
                     val number = rs.getInt(1)
                     val term = longestWord(RichText.plain(rs.getString(2) ?: ""), minimum = 3) ?: return@each
                     val query = Search.parse(term) ?: return@each
-                    val expression = Search.matchExpression(query.terms) ?: return@each
+                    val expression = Search.matchExpression(query.terms, legacy = legacy) ?: return@each
                     checked++
                     if (!exists(
                             connection,
@@ -397,8 +415,53 @@ class SearchCheck(private val root: File) {
                     }
                 }
                 println("search: $checked ${file.name} fts round trips passed")
+                if (!legacy) auditPunctuationPhrase(connection, file.name)
             }
         }
+    }
+
+    /**
+     * A phrase whose words are separated by a Unicode punctuation mark.
+     *
+     * This is the one thing a schema 2 index buys a Bangla reader: the danda
+     * at a sentence's end is a boundary, so the two words on either side of it
+     * are adjacent tokens and a quoted phrase reaches them. A legacy pack keeps
+     * the danda inside the first word, which is why it is never asked this
+     * question (owner decision, 24.4).
+     */
+    private fun auditPunctuationPhrase(connection: Connection, name: String) {
+        var probes = 0
+        var passed = 0
+        connection.createStatement().use { statement ->
+            statement.executeQuery(
+                "SELECT ayah_number, text FROM translation WHERE text_search LIKE '%।%' LIMIT 40",
+            ).use { rs ->
+                while (rs.next() && probes < 5) {
+                    val number = rs.getInt(1)
+                    val text = RichText.plain(rs.getString(2) ?: "")
+                    val window = text.split('।').firstOrNull()?.trim().orEmpty()
+                    val words = window.split(Regex("\\s+")).filter { it.length >= 3 }.takeLast(2)
+                    if (words.size < 2) continue
+                    val query = Search.parse(words.joinToString(" ")) ?: continue
+                    val expression = Search.matchExpression(
+                        emptyList(),
+                        listOf(query.terms),
+                        legacy = false,
+                    ) ?: continue
+                    probes++
+                    val found = exists(
+                        connection,
+                        "SELECT 1 FROM translation WHERE ayah_number = ? AND rowid IN " +
+                            "(SELECT docid FROM translation_fts WHERE translation_fts MATCH ?)",
+                        listOf(number.toString(), expression),
+                    )
+                    if (found) passed++ else {
+                        problems += "$name lost a phrase across a danda at ayah $number: $expression"
+                    }
+                }
+            }
+        }
+        if (probes > 0) println("search: $passed of $probes punctuation phrases passed in $name")
     }
 
     private fun hasTable(connection: Connection, name: String): Boolean =
@@ -407,6 +470,141 @@ class SearchCheck(private val root: File) {
         ).use { statement ->
             statement.setString(1, name)
             statement.executeQuery().use { rs -> rs.next() }
+        }
+
+    /**
+     * The pack's search schema, and the promise it makes about its text.
+     *
+     * A pack built by schema 2 carries three things a pack before it does not:
+     * a stamp the app reads, a unicode61 index whose tokens break on Unicode
+     * punctuation, and the vocabulary the suggester reads instead of walking
+     * the library. A pack that carries the stamp is held to all three, and a
+     * pack that does not is named as legacy: the app answers it in the legacy
+     * shape, and the gate must not pretend otherwise (owner decision, 24.4).
+     *
+     * The index must also hold exactly the words a reader can see. The
+     * tafsir's stored text is a small HTML subset, and a search column built
+     * from it matched markup the panel never drew: a result with no visible
+     * reason is worse than no result at all.
+     */
+    private fun auditSchemaAndText() {
+        val packs = File(root, "content/packs")
+        if (!packs.isDirectory) return
+        val files = packs.listFiles { file -> file.isFile && file.name.endsWith(".db") }
+            ?.sortedBy { it.name } ?: return
+        var legacy = 0
+        for (file in files) {
+            openSqlite(file).use { connection ->
+                val stamp = if (hasTable(connection, "search_schema")) {
+                    connection.createStatement().use { statement ->
+                        statement.executeQuery("SELECT version FROM search_schema LIMIT 1").use { rs ->
+                            if (rs.next()) rs.getInt(1) else null
+                        }
+                    }
+                } else {
+                    null
+                }
+                if (stamp == null) {
+                    legacy++
+                    continue
+                }
+                if (stamp != SEARCH_SCHEMA) {
+                    problems += "${file.name} carries search schema $stamp; this build writes $SEARCH_SCHEMA"
+                    return@use
+                }
+                // Only the packs a suggestion is chosen from carry a vocabulary:
+                // the Quran's own words, the translations, and the word list.
+                // A tafsir is not read for a suggestion, because a misspelled
+                // word is not hiding in a commentary (owner decision, 22.3).
+                val feedsSuggestions = hasTable(connection, "ayah") ||
+                    hasTable(connection, "translation") ||
+                    hasTable(connection, "word_meaning")
+                if (feedsSuggestions) {
+                    if (!hasTable(connection, "term_frequency")) {
+                        problems += "${file.name} is a suggestion source and carries no vocabulary"
+                    } else {
+                        val terms = count(connection, "SELECT COUNT(*) FROM term_frequency")
+                        if (terms == 0) problems += "${file.name} carries an empty vocabulary"
+                    }
+                }
+                for ((table, column) in listOf(
+                    "ayah_fts" to "text_search",
+                    "ayah_skeleton_fts" to "text_skeleton",
+                    "translation_fts" to "text_search",
+                    "tafsir_passage_fts" to "text_search",
+                    "word_meaning_fts" to "meaning_search",
+                )) {
+                    if (!hasTable(connection, table)) continue
+                    val ddl = connection.prepareStatement(
+                        "SELECT sql FROM sqlite_master WHERE name = ?",
+                    ).use { statement ->
+                        statement.setString(1, table)
+                        statement.executeQuery().use { rs -> if (rs.next()) rs.getString(1) else null }
+                    } ?: continue
+                    if (!ddl.contains("unicode61")) {
+                        problems += "${file.name} $table is not a unicode61 index: $ddl"
+                    }
+                    if (!ddl.contains(column)) {
+                        problems += "${file.name} $table does not index $column"
+                    }
+                }
+                // The index column is the readable text, folded the way a query
+                // is folded. A mismatch is a row the reader can be shown with
+                // nothing on it that explains why.
+                val readable = when {
+                    hasTable(connection, "tafsir_passage") -> "tafsir_passage" to "text"
+                    hasTable(connection, "translation") -> "translation" to "text"
+                    hasTable(connection, "word_meaning") -> "word_meaning" to "meaning"
+                    hasTable(connection, "ayah") -> "ayah" to "text"
+                    else -> null
+                }
+                if (readable != null) {
+                    val (table, textColumn) = readable
+                    val indexColumn = if (table == "word_meaning") "meaning_search" else "text_search"
+                    var bad = 0
+                    connection.createStatement().use { statement ->
+                        statement.executeQuery("SELECT $textColumn, $indexColumn FROM $table").use { rs ->
+                            // A tafsir and a translation are stored as a markup subset, so
+                            // their indexed column is the words a reader sees. The Quran's
+                            // own text and a gloss are already plain: reading them through
+                            // the markup stripper would test a transformation nobody applies.
+                            val markup = table == "tafsir_passage" || table == "translation"
+                            while (rs.next()) {
+                                val raw = rs.getString(1) ?: ""
+                                val visible = Search.normalizeForIndex(if (markup) RichText.plain(raw) else raw)
+                                if (visible != (rs.getString(2) ?: "")) bad++
+                            }
+                        }
+                    }
+                    if (bad != 0) {
+                        problems += "${file.name}: $bad $table row(s) index text a reader cannot see"
+                    }
+                    if (table == "ayah") {
+                        var recall = 0
+                        connection.createStatement().use { statement ->
+                            statement.executeQuery("SELECT text, text_skeleton FROM ayah").use { rs ->
+                                while (rs.next()) {
+                                    val expected = Search.skeletonForIndex(rs.getString(1) ?: "")
+                                    if (expected != (rs.getString(2) ?: "")) recall++
+                                }
+                            }
+                        }
+                        if (recall != 0) {
+                            problems += "${file.name}: $recall ayah row(s) carry a recall shape that is not the text's"
+                        }
+                    }
+                }
+            }
+        }
+        if (legacy != 0) {
+            println("search: $legacy pack(s) are legacy; the app answers them in the legacy shape")
+        }
+        println("search: ${files.size - legacy} pack(s) carry search schema $SEARCH_SCHEMA")
+    }
+
+    private fun count(connection: Connection, sql: String): Int =
+        connection.createStatement().use { statement ->
+            statement.executeQuery(sql).use { rs -> if (rs.next()) rs.getInt(1) else 0 }
         }
 
     /**

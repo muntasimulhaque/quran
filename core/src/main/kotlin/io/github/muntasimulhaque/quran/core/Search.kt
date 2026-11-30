@@ -37,8 +37,23 @@ object Search {
      */
     private val arabicQuote = Regex("""\p{IsArabic}(?:\p{M}*\p{IsArabic}){1,}""")
 
-    /** One letter matches nearly everything; two is the shortest useful term. */
+    /**
+     * The shortest Latin term the field keeps. One letter matches nearly
+     * everything in a translation; two is the shortest useful Latin term.
+     * Arabic is the exception: see [ARABIC_MIN_TERM_LENGTH].
+     */
     const val MIN_TERM_LENGTH = 2
+
+    /**
+     * The shortest Arabic term the field keeps (owner decision, 24.4).
+     *
+     * The Book's own words can be one letter. ق opens Surah Qaf and ن opens
+     * Surah Al-Qalam, and a reader who types either is naming a verse, not a
+     * page. A one-letter Arabic term is asked as an exact token and never as
+     * a prefix: a prefix of one letter would answer with most of the Book,
+     * which is worse than the precise verse the reader meant.
+     */
+    private const val ARABIC_MIN_TERM_LENGTH = 1
 
     /** Long queries are narrowed to their first terms rather than refused. */
     const val MAX_TERMS = 6
@@ -447,7 +462,7 @@ object Search {
      * types it unquoted, which is how they found it in the first place.
      */
     fun parse(input: String): SearchQuery? {
-        val trimmed = input.trim().take(MAX_INPUT_LENGTH)
+        val trimmed = input.trim().takeCodePoints(MAX_INPUT_LENGTH)
         if (trimmed.isEmpty()) return null
         val arabic = trimmed.codePoints().anyMatch { RichText.isArabic(it) }
         val plain = trimmed.filterNot { it.isQuoteMark() }
@@ -466,9 +481,24 @@ object Search {
         } else {
             normalizeEnglish(input)
         }
+        val shortest = if (arabic) ARABIC_MIN_TERM_LENGTH else MIN_TERM_LENGTH
         return normalized.split(whitespace)
-            .map { edges.replace(it, "").take(MAX_TERM_LENGTH) }
-            .filter { it.length >= MIN_TERM_LENGTH }
+            .map { edges.replace(it, "").takeCodePoints(MAX_TERM_LENGTH) }
+            .filter { it.isNotEmpty() && it.codePointCount(0, it.length) >= shortest }
+    }
+
+    /**
+     * The first [limit] code points of a text, never half of one.
+     *
+     * A pasted paragraph and a long word are bounded here, and a plain
+     * `take` counts UTF-16 units: it can cut a surrogate pair in half and
+     * leave a lone half where a letter was, which is a character the reader
+     * never typed and no index can match (owner decision, 24.4).
+     */
+    private fun String.takeCodePoints(limit: Int): String {
+        if (length <= limit) return this
+        val end = offsetByCodePoints(0, minOf(limit, codePointCount(0, length)))
+        return substring(0, end)
     }
 
     /** The text between each pair of quote marks, in the reader's order. */
@@ -551,24 +581,38 @@ object Search {
         return out.toList()
     }
 
+    /**
+     * [legacy] is the shape of an index built by a pack before search schema
+     * 2. Such an index tokenizes on ASCII punctuation alone; a schema 2 index
+     * tokenizes on Unicode punctuation. The app must speak the language of
+     * the index it is asking, and a pack on the device may be older than the
+     * app, so both shapes live here beside each other (owner decision, 24.4).
+     */
     fun matchExpression(
         terms: List<String>,
         phrases: List<List<String>> = emptyList(),
+        legacy: Boolean = true,
     ): String? {
+        val separators = if (legacy) LEGACY_SEPARATORS else SEPARATORS
         val inPhrase = phrases.flatten().toHashSet()
         val parts = ArrayList<String>(terms.size + phrases.size)
         for (phrase in phrases) {
             val fragments = phrase
-                .flatMap { word -> word.split(SEPARATORS) }
+                .flatMap { word -> word.split(separators) }
                 .filter { it.isNotEmpty() }
             if (fragments.size >= 2) parts += "\"" + fragments.joinToString(" ") + "\""
         }
         for (term in terms) {
             if (term in inPhrase) continue
             val alternatives = expandedTerms(listOf(term)).mapNotNull { variant ->
-                val fragments = variant.split(SEPARATORS).filter { it.isNotEmpty() }
+                val fragments = variant.split(separators).filter { it.isNotEmpty() }
                 when {
                     fragments.isEmpty() -> null
+                    // A one-letter Arabic term is a word, not the beginning of
+                    // one: ق is the letter that opens Surah Qaf, and a prefix
+                    // would answer with every word that begins with it
+                    // (owner decision, 24.4).
+                    fragments.size == 1 && term.length == 1 -> fragments[0]
                     fragments.size == 1 -> fragments[0] + "*"
                     else -> "\"" + fragments.joinToString(" ") + "\""
                 }
@@ -623,17 +667,34 @@ object Search {
      * and the suggester never offers to correct one, because its pieces are
      * what the reader meant (owner decision, 22.3).
      */
-    fun isSingleToken(term: String): Boolean = !SEPARATORS.containsMatchIn(term)
+    fun isSingleToken(term: String, legacy: Boolean = true): Boolean =
+        !(if (legacy) LEGACY_SEPARATORS else SEPARATORS).containsMatchIn(term)
 
     /**
-     * What the index's tokenizer treats as a break: an ASCII character that is
-     * not a letter or a digit. SQLite's simple tokenizer keeps every non-ASCII
-     * code point, a combining mark included, inside its token, and the app must
-     * meet it there. Splitting on marks turned a Bengali term into the phrase
-     * of its letter fragments, which could never match the single token the
-     * index holds (owner report, 8.5).
+     * What a legacy index's tokenizer treats as a break: an ASCII character
+     * that is not a letter or a digit. SQLite's simple tokenizer keeps every
+     * non-ASCII code point, a combining mark included, inside its token, and
+     * an index a pack carried before schema 2 answers exactly that way.
+     * Splitting on marks turned a Bengali term into the phrase of its letter
+     * fragments, which could never match the single token the index holds
+     * (owner report, 8.5).
      */
-    private val SEPARATORS = Regex("[\\x00-\\x7F&&[^A-Za-z0-9]]+")
+    private val LEGACY_SEPARATORS = Regex("[\\x00-\\x7F&&[^A-Za-z0-9]]+")
+
+    /**
+     * What a schema 2 index's tokenizer treats as a break: Unicode
+     * punctuation, symbols, and space.
+     *
+     * The packs are built with SQLite's `unicode61` tokenizer from schema 2
+     * on, and it separates on Unicode categories rather than on the ASCII
+     * range alone, so a Bangla danda (U+0964), an Arabic comma, and a curly
+     * quote are boundaries and never part of a word. That matters most in
+     * Bangla, whose sentences end in a danda the simple tokenizer kept glued
+     * to the last word (owner decision, 24.4). A combining mark stays inside
+     * its word: unicode61 keeps an Mn character in the token, and so does
+     * this rule.
+     */
+    private val SEPARATORS = Regex("""[\p{P}\p{S}\s]+""")
 
     /**
      * The tokens the index's own tokenizer holds in one text: every ASCII
@@ -650,21 +711,48 @@ object Search {
      * matcher per token would cost the reader a second on the one frame that
      * asks for it.
      */
-    fun indexTokens(text: String): List<String> {
+    fun indexTokens(text: String, legacy: Boolean = true): List<String> {
         if (text.isEmpty()) return emptyList()
         val tokens = ArrayList<String>()
         val length = text.length
         var index = 0
         while (index < length) {
-            while (index < length && isIndexSeparator(text[index])) index++
+            while (index < length && isIndexSeparator(text[index], legacy)) index++
             val start = index
-            while (index < length && !isIndexSeparator(text[index])) index++
+            while (index < length && !isIndexSeparator(text[index], legacy)) index++
             if (index > start) tokens += text.substring(start, index)
         }
         return tokens
     }
 
-    /** One character the index's tokenizer breaks on: an ASCII non-alphanumeric. */
-    private fun isIndexSeparator(character: Char): Boolean =
-        character.code < 0x80 && !character.isLetterOrDigit()
+    /**
+     * One character the index's tokenizer breaks on. A legacy index breaks on
+     * an ASCII non-alphanumeric; a schema 2 index breaks on Unicode
+     * punctuation, symbols, and space. A surrogate half is never a break: a
+     * letter past the BMP is two chars, and a walk that read half a pair as a
+     * boundary would invent a token the tokenizer does not hold.
+     */
+    private fun isIndexSeparator(character: Char, legacy: Boolean): Boolean {
+        if (Character.isSurrogate(character)) return false
+        if (legacy) return character.code < 0x80 && !character.isLetterOrDigit()
+        if (Character.isWhitespace(character)) return true
+        return when (Character.getType(character)) {
+            Character.CONNECTOR_PUNCTUATION.toInt(),
+            Character.DASH_PUNCTUATION.toInt(),
+            Character.START_PUNCTUATION.toInt(),
+            Character.END_PUNCTUATION.toInt(),
+            Character.INITIAL_QUOTE_PUNCTUATION.toInt(),
+            Character.FINAL_QUOTE_PUNCTUATION.toInt(),
+            Character.OTHER_PUNCTUATION.toInt(),
+            Character.MATH_SYMBOL.toInt(),
+            Character.CURRENCY_SYMBOL.toInt(),
+            Character.MODIFIER_SYMBOL.toInt(),
+            Character.OTHER_SYMBOL.toInt(),
+            Character.SPACE_SEPARATOR.toInt(),
+            Character.LINE_SEPARATOR.toInt(),
+            Character.PARAGRAPH_SEPARATOR.toInt(),
+            -> true
+            else -> false
+        }
+    }
 }

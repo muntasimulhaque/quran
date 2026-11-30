@@ -31,6 +31,9 @@ import java.sql.Connection
  */
 class Packs(private val root: File) {
 
+    /** The search schema this build writes; the app reads it, never guesses. */
+    private val SEARCH_SCHEMA = 2
+
     private val content = File(root, "content")
     private val database = File(content, "quran.db")
     private val directory = File(content, "packs")
@@ -370,6 +373,9 @@ class Packs(private val root: File) {
                         // print writes another way. The app asks it only when
                         // the exact index names no ayah (owner decision, 19.7).
                         createFts(statement, "ayah_skeleton_fts", "text_skeleton", "ayah")
+                        stampSearchSchema(target)
+                        createVocabulary(target)
+                        writeVocabulary(target, "ayah", "text_search")
                     }
                     "translation" -> {
                         when (pack.id) {
@@ -381,7 +387,16 @@ class Packs(private val root: File) {
                             )
                         }
                         statement.execute("CREATE INDEX translation_ayah ON translation(ayah_number)")
+                        // The index is the words the reader can see. A pack's
+                        // stored search column may have been written from the
+                        // publisher's markers or an older normalizer, and a row
+                        // that matched something invisible is a result with no
+                        // reason on the glass (owner decision, 24.4).
+                        recomputeSearchColumn(target, "translation", "text")
                         createFts(statement, "translation_fts", "text_search", "translation")
+                        stampSearchSchema(target)
+                        createVocabulary(target)
+                        writeVocabulary(target, "translation", "text_search")
                     }
                     "tafsir" -> {
                         statement.execute(
@@ -401,7 +416,14 @@ class Packs(private val root: File) {
                         // after the search itself became an index read (owner
                         // report, 6.5).
                         statement.execute("CREATE INDEX tafsir_passage_source ON tafsir_passage(source_id)")
+                        // A tafsir is stored as a small HTML subset for its own
+                        // panels, and the index holds the prose that subset
+                        // draws. Indexing the markup let a query match `<p>`
+                        // or an attribute name and reach a passage whose visible
+                        // text did not carry it (owner decision, 24.4).
+                        recomputeSearchColumn(target, "tafsir_passage", "text")
                         createFts(statement, "tafsir_passage_fts", "text_search", "tafsir_passage")
+                        stampSearchSchema(target)
                     }
                     "words" -> {
                         statement.execute(
@@ -410,6 +432,9 @@ class Packs(private val root: File) {
                         )
                         statement.execute("CREATE INDEX word_meaning_ayah ON word_meaning(ayah_number, position)")
                         createFts(statement, "word_meaning_fts", "meaning_search", "word_meaning")
+                        stampSearchSchema(target)
+                        createVocabulary(target)
+                        writeVocabulary(target, "word_meaning", "meaning_search", distinctRows = true)
                         // The word's grammar and lemma travel with the list
                         // that opens the sheet, so the reader who turns word
                         // meanings on gets the study lines in the same
@@ -482,18 +507,117 @@ class Packs(private val root: File) {
      * own audited column, so the content build stays the only place text is
      * assembled.
      */
-    private fun createFts(
+    internal fun createFts(
         statement: java.sql.Statement,
         table: String,
         column: String,
         content: String,
     ) {
         statement.execute(
-            "CREATE VIRTUAL TABLE $table USING fts4($column, content='$content')",
+            "CREATE VIRTUAL TABLE $table USING fts4($column, tokenize=unicode61 " +
+                "\"remove_diacritics=0\", content='$content')",
         )
         statement.execute(
             "INSERT INTO $table(docid, $column) SELECT rowid, $column FROM $content",
         )
+    }
+
+    /**
+     * The stamp that says which tokenizer an index was built with.
+     *
+     * The app speaks two index languages: a pack before schema 2 tokenizes on
+     * ASCII punctuation alone, and a pack from schema 2 tokenizes on Unicode
+     * punctuation. A pack on the device may be older than the app, so the app
+     * answers whichever language the pack carries. This table is how it knows
+     * without guessing (owner decision, 24.4).
+     */
+    internal fun stampSearchSchema(target: Connection) {
+        target.createStatement().use { statement ->
+            statement.execute("CREATE TABLE search_schema (version INTEGER NOT NULL)")
+            statement.execute("INSERT INTO search_schema(version) VALUES($SEARCH_SCHEMA)")
+        }
+    }
+
+    /**
+     * The vocabulary a suggestion is chosen from, counted once at build time.
+     *
+     * The phone used to walk every indexed text to count its words the first
+     * time a query found nothing: a few hundred thousand tokens for a reader
+     * who may never mistype. The build has already read every one of those
+     * texts to make the index, so it counts them here and the phone reads the
+     * answer (owner decision, 24.4).
+     *
+     * The count is a document frequency, the number of rows that carry the
+     * word, which is what the suggester ranks by. A token is counted once per
+     * row however often it repeats, so a verse that says a word twice does not
+     * outrank two verses that each say it once.
+     */
+    internal fun writeVocabulary(
+        target: Connection,
+        table: String,
+        column: String,
+        distinctRows: Boolean = false,
+    ) {
+        val counts = java.util.TreeMap<String, Int>()
+        target.createStatement().use { statement ->
+            val distinct = if (distinctRows) "DISTINCT " else ""
+            statement.executeQuery("SELECT ${distinct}$column FROM $table").use { rs ->
+                while (rs.next()) {
+                    val text = rs.getString(1) ?: continue
+                    for (token in Search.indexTokens(text, legacy = false).toSet()) {
+                        if (token.length < 2) continue
+                        counts[token] = (counts[token] ?: 0) + 1
+                    }
+                }
+            }
+        }
+        target.prepareStatement("INSERT INTO term_frequency(term, documents) VALUES(?, ?)").use { insert ->
+            for ((term, documents) in counts) {
+                insert.setString(1, term)
+                insert.setInt(2, documents)
+                insert.addBatch()
+            }
+            insert.executeBatch()
+        }
+    }
+
+    /** The vocabulary table's shape, beside the stamp that promises it. */
+    internal fun createVocabulary(target: Connection) {
+        target.createStatement().use { statement ->
+            statement.execute(
+                "CREATE TABLE term_frequency (term TEXT PRIMARY KEY, documents INTEGER NOT NULL)",
+            )
+        }
+    }
+
+    /**
+     * Rewrites a pack's `text_search` column from the words a reader can see.
+     *
+     * The source database's search column is built by the content pipeline for
+     * its own gates, and a pack is the reader's shape of the same text: the
+     * two can differ because the pack drops footnote markers, renumbers notes,
+     * or stores markup that a panel parses. Recomputing here makes the index
+     * and the drawn text one story, and the fold is the same
+     * [Search.normalizeForIndex] a query goes through, so the two sides meet
+     * (owner decision, 24.4).
+     */
+    private fun recomputeSearchColumn(target: Connection, table: String, textColumn: String) {
+        val rows = ArrayList<Pair<Int, String>>()
+        target.createStatement().use { statement ->
+            statement.executeQuery("SELECT rowid, $textColumn FROM $table").use { rs ->
+                while (rs.next()) {
+                    rows += rs.getInt(1) to Search.normalizeForIndex(RichText.plain(rs.getString(2) ?: ""))
+                }
+            }
+        }
+        target.prepareStatement("UPDATE $table SET text_search = ? WHERE rowid = ?").use { update ->
+            for ((id, search) in rows) {
+                update.setString(1, search)
+                update.setInt(2, id)
+                update.addBatch()
+            }
+            update.executeBatch()
+        }
     }
 
     private fun catalogEntry(

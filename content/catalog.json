@@ -24,13 +24,13 @@
             "creditBn": "QPC হাফস, শব্দে শব্দে, তাজবীদসহ; QUL-এর QPC লেখার সাথে যাচাইকৃত",
             "license": "QPC Hafs text and tajweed annotation, distributed via QUL; free for Islamic use · KFGQPC fonts: use, copy and distribute unmodified · Quran metadata via QUL; QUL lists no license. · Names compiled and reviewed for this app from the published Bangla index; no verse text is copied",
             "licenseBn": "QPC হাফস লেখা ও তাজবীদ নির্দেশনা, QUL-এর মাধ্যমে বিতরণ; ইসলামী ব্যবহারের জন্য অবাধ · KFGQPC ফন্ট: অপরিবর্তিত অবস্থায় ব্যবহার, কপি ও বিতরণ · QUL-এর কুরআন মেটাডেটা; QUL কোনো লাইসেন্স উল্লেখ করেনি। · প্রকাশিত বাংলা সূচি থেকে এই অ্যাপের জন্য নাম সংকলিত ও পুনর্বিবেচিত; কোনো আয়াতের লেখা নকল করা হয়নি",
-            "version": "9",
+            "version": "10",
             "shipped": true,
             "ayahs": 6236,
-            "bytes": 11546624,
-            "sha256": "5c8c0b277c7a450ce280b314a75e45578a8e2443546e9457c2f5f775bb757823",
-            "tag": "pack-core-5c8c0b27",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-core-5c8c0b27/core.db"
+            "bytes": 12144640,
+            "sha256": "fa0e1174b47f28917551cfd9508a79acbb0d56e7b7c809c9403a927fbde38bd2",
+            "tag": "pack-core-fa0e1174",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-core-fa0e1174/core.db"
         },
         {
             "id": "translation-saheeh-en",
@@ -42,13 +42,13 @@
             "creditBn": "Noor International Center, QuranEnc-এর মাধ্যমে; ৩:৩২ প্রকাশিত পাঠ অনুযায়ী সংশোধিত",
             "license": "QuranEnc republishing terms: no modification, credit publisher and source, show version, keep footnotes",
             "licenseBn": "QuranEnc পুনঃপ্রকাশের শর্তাবলি: কোনো পরিবর্তন নয়, প্রকাশক ও সূত্রের কৃতিত্ব, সংস্করণ উল্লেখ, টীকা সংরক্ষণ",
-            "version": "1.1.2+2",
+            "version": "1.1.2+3",
             "shipped": true,
             "ayahs": 6236,
-            "bytes": 2887680,
-            "sha256": "6ab8251650c4bfc9514ef2549c1a7dfc36d0dae99334961c72a799359bf7dde2",
-            "tag": "pack-translation-saheeh-en-6ab82516",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-translation-saheeh-en-6ab82516/translation-saheeh-en.db"
+            "bytes": 3076096,
+            "sha256": "2a42352b9060214181a656c8702234e2c5b65cdb692293d34f1af27971dc0d55",
+            "tag": "pack-translation-saheeh-en-2a42352b",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-translation-saheeh-en-2a42352b/translation-saheeh-en.db"
         },
         {
             "id": "tafsir-ibn-kathir-en",
@@ -60,13 +60,13 @@
             "creditBn": "তাফসীর ইবনে কাসীর, কুরআনিক ইউনিভার্সাল লাইব্রেরি থেকে",
             "license": "QUL lists no license for this tafsir; the translation's rights are unverified.",
             "licenseBn": "QUL এই তাফসীরের কোনো লাইসেন্স উল্লেখ করেনি; অনুবাদের স্বত্ব যাচাই করা হয়নি।",
-            "version": "QUL",
+            "version": "QUL 2",
             "shipped": false,
             "ayahs": 6236,
-            "bytes": 29470720,
-            "sha256": "78d8986f0ace546fdd4339ab2e8cdf05ae616c1e9eadc465ef59fc0fa86dc608",
-            "tag": "pack-tafsir-ibn-kathir-en-78d8986f",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-tafsir-ibn-kathir-en-78d8986f/tafsir-ibn-kathir-en.db"
+            "bytes": 29233152,
+            "sha256": "b2666f5e5b47f4810bc7885e1866b894023f634a52b587c36a4b520fd22c0de5",
+            "tag": "pack-tafsir-ibn-kathir-en-b2666f5e",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-tafsir-ibn-kathir-en-b2666f5e/tafsir-ibn-kathir-en.db"
         },
         {
             "id": "translation-al-bayan-bn",
@@ -74,17 +74,17 @@
             "name": "Al-Bayan Simple Translation",
             "nameBn": "আল-বায়ান সরল অর্থানুবাদ",
             "language": "bn",
-            "credit": "Al-Bayan Foundation Bangladesh, via the Quranic Universal Library and IslamHouse.com, https://islamhouse.com/bn/books/263558/",
-            "creditBn": "আল-বায়ান ফাউন্ডেশন বাংলাদেশ, কুরআনিক ইউনিভার্সাল লাইব্রেরি ও ইসলামহাউস.কম, https://islamhouse.com/bn/books/263558/",
+            "credit": "Al-Bayan Foundation Bangladesh, via the Quranic Universal Library and IslamHouse.com",
+            "creditBn": "আল-বায়ান ফাউন্ডেশন বাংলাদেশ, কুরআনিক ইউনিভার্সাল লাইব্রেরি ও ইসলামহাউস থেকে",
             "license": "Al-Bayan Foundation Bangladesh: free to copy and distribute, electronic or paper, unchanged and never for sale. IslamHouse.com permission, 29 November 2026: the text and footnotes stay as published, the source is named with its material page, and the app stays free.",
             "licenseBn": "আল-বায়ান ফাউন্ডেশন বাংলাদেশ: পরিবর্তন ছাড়া বিনামূল্যে ইলেকট্রনিক বা কাগজে বিতরণ করা যাবে, বিক্রয় নিষিদ্ধ। ইসলামহাউস.কম-এর অনুমতি, ২৯ নভেম্বর ২০২৬: লেখা ও টীকা প্রকাশিত রূপেই থাকবে, উৎস হিসেবে ইসলামহাউস.কম-এর উপাদান পাতার লিংক উল্লেখ থাকবে, এবং অ্যাপটি বিনামূল্যে থাকবে।",
-            "version": "1.0.1",
+            "version": "1.0.2",
             "shipped": true,
             "ayahs": 6236,
-            "bytes": 5652480,
-            "sha256": "25cfff6cc8e1edcaf3a4173f83f2f2bb98a95a76fe80c938deb3abc7ae9e064a",
-            "tag": "pack-translation-al-bayan-bn-25cfff6c",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-translation-al-bayan-bn-25cfff6c/translation-al-bayan-bn.db"
+            "bytes": 6262784,
+            "sha256": "a59b25829ac64d382d4ae634f28c0e4bbaf7594cd32d27910a2f6ee68d36f978",
+            "tag": "pack-translation-al-bayan-bn-a59b2582",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-translation-al-bayan-bn-a59b2582/translation-al-bayan-bn.db"
         },
         {
             "id": "tafsir-ibn-kathir-bn",
@@ -96,13 +96,13 @@
             "creditBn": "তাফসীর ইবনে কাসীর (বাংলা), কুরআনিক ইউনিভার্সাল লাইব্রেরি থেকে",
             "license": "QUL lists no license for this tafsir; the translation's rights are unverified.",
             "licenseBn": "QUL এই তাফসীরের কোনো লাইসেন্স উল্লেখ করেনি; অনুবাদের স্বত্ব যাচাই করা হয়নি।",
-            "version": "QUL",
+            "version": "QUL 2",
             "shipped": false,
             "ayahs": 6236,
-            "bytes": 55984128,
-            "sha256": "1a866d0c67ddd1cc6fa1474c502aecaa030cb9645b0b508e1fa6748e147bfdf4",
-            "tag": "pack-tafsir-ibn-kathir-bn-1a866d0c",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-tafsir-ibn-kathir-bn-1a866d0c/tafsir-ibn-kathir-bn.db"
+            "bytes": 55070720,
+            "sha256": "260b043cf06968f3c50df29b39e391bdc8172cac08a2ca3e439f210254e64bd7",
+            "tag": "pack-tafsir-ibn-kathir-bn-260b043c",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-tafsir-ibn-kathir-bn-260b043c/tafsir-ibn-kathir-bn.db"
         },
         {
             "id": "reciter-minshawi",
@@ -150,13 +150,13 @@
             "creditBn": "Quran.com শব্দে শব্দে, কুরআনিক ইউনিভার্সাল লাইব্রেরি থেকে; ব্যাকরণ কুরআনিক আরবিক কর্পাস (ড. কায়েস ডিউকস) থেকে",
             "license": "QUL lists no license for this word list; the source's rights are unverified. · QUL lists no license for this introduction; its source's rights are unverified. · Quranic Arabic Corpus v0.4 by Dr. Kais Dukes, GNU GPL: attribution to corpus.quran.com is required; the structured export via Quranpedia.net, free to use in apps",
             "licenseBn": "QUL এই শব্দ-তালিকার কোনো লাইসেন্স উল্লেখ করেনি; উৎসের স্বত্ব যাচাই করা হয়নি। · QUL এই ভূমিকার কোনো লাইসেন্স উল্লেখ করেনি; এর উৎসের স্বত্ব যাচাই করা হয়নি। · কুরআনিক আরবিক কর্পাস ০.৪, ড. কায়েস ডিউকস, GNU GPL: corpus.quran.com-এর উল্লেখ আবশ্যক; কাঠামোবদ্ধ রপ্তানি কুরআনপিডিয়া.নেট থেকে, অ্যাপে ব্যবহার অবাধ",
-            "version": "QUL 3",
+            "version": "QUL 4",
             "shipped": false,
             "ayahs": 6236,
-            "bytes": 10567680,
-            "sha256": "a2955b884bb0bd7bffbc70696d9a70f6ce35b8290314c8f16656958029a77a50",
-            "tag": "pack-words-en-a2955b88",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-words-en-a2955b88/words-en.db"
+            "bytes": 10743808,
+            "sha256": "f50f133baf417b12efb3f164a79979f1923ceb7ea7b8c1b836495b7ed3dde90c",
+            "tag": "pack-words-en-f50f133b",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-words-en-f50f133b/words-en.db"
         },
         {
             "id": "words-bn",
@@ -168,13 +168,13 @@
             "creditBn": "বাংলা শব্দে শব্দে, কুরআনিক ইউনিভার্সাল লাইব্রেরি থেকে; ব্যাকরণ কুরআনিক আরবিক কর্পাস (ড. কায়েস ডিউকস) থেকে",
             "license": "QUL lists no license for this word list; the source's rights are unverified. · Quranic Arabic Corpus v0.4 by Dr. Kais Dukes, GNU GPL: attribution to corpus.quran.com is required; the structured export via Quranpedia.net, free to use in apps",
             "licenseBn": "QUL এই শব্দ-তালিকার কোনো লাইসেন্স উল্লেখ করেনি; উৎসের স্বত্ব যাচাই করা হয়নি। · কুরআনিক আরবিক কর্পাস ০.৪, ড. কায়েস ডিউকস, GNU GPL: corpus.quran.com-এর উল্লেখ আবশ্যক; কাঠামোবদ্ধ রপ্তানি কুরআনপিডিয়া.নেট থেকে, অ্যাপে ব্যবহার অবাধ",
-            "version": "QUL 3",
+            "version": "QUL 4",
             "shipped": false,
             "ayahs": 6236,
-            "bytes": 12611584,
-            "sha256": "6e620b106e41016c50079e86ca33dc66f616a4ae684061de3f55192af3ed0793",
-            "tag": "pack-words-bn-6e620b10",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-words-bn-6e620b10/words-bn.db"
+            "bytes": 13414400,
+            "sha256": "46f0169e20bc179138087a274ea64a9d82a9a0f7ef69aa62133d9730b3e546fe",
+            "tag": "pack-words-bn-46f0169e",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-words-bn-46f0169e/words-bn.db"
         },
         {
             "id": "word-root",

@@ -210,96 +210,65 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**24.3 (versionCode 245).** The store has a new face, and it is drawn rather
-than photographed (owner decision, 24.3). The feature graphic was a crop of
-the ten inch capture, and a crop of a capture is two liabilities: its box was
-measured against the 22.6 frame, so the 23.0 recapture left the code cutting a
-different verse and slicing the English at the canvas edge, and the verse it
-held, Ayat al-Kursi, is fifty words, which at the width Play gives the graphic
-is a gray field and not a sentence. It also put ink about 110 pixels outside
-each side of the band Google keeps for its promotional placements. The whole
-JVM suite, `checkdb`, `search`, `storecards --check`, `graphic --check`, lint,
-and `assembleDebug` were green on this machine.
+**24.4 (versionCode 246).** Search shows its first page before it has read
+the rest (owner decision, 24.4). A search used to build two hundred complete
+rows before drawing one: the ayahs, their words, their translations, and a
+tafsir excerpt for every passage, and only then the list. It now answers
+with keys, orders them once, and reads the text of the forty rows the reader
+is holding; the next page is asked for while the list is still moving. The
+cap is gone, so every match is reachable, and the count is the whole answer's:
+"602 matches", not "Showing the first 200 matches". A superseded query now
+stops inside SQLite instead of finishing beside the new one, the pause before
+a query runs is 40 ms instead of 120, and a typed reference or a query the
+sheet has already answered is drawn without a search at all.
 
-The graphic is a cover now. `./gradlew :tools:run --args="graphic"` reads
-96:1 from the content database, the app's one Arabic face shapes it with the
-JVM's own text layout, and the drawing is made at four times the store's size
-and folded down by a block average instead of a filter: the app's lapis field,
-its mark recolored from the store icon,
-its name in Literata, one flat gold rule, the verse with the print's own
-medallion closing it, the Saheeh translation, and the reference. Every part is
-read and never typed, so a correction to the text reaches the store's face on
-the same build it reaches the page. Nothing is cropped from a capture, so the
-image cannot drift from the app again.
+Measured on `quran_phone` against the rebuilt packs, median of five: a typed
+reference 4 ms, `mercy` with every source 66 ms, the broad word `the` 107 ms
+to the first page. The same `mercy` search on 24.3's own code, measured from
+its commit in a worktree, took 1,985 ms. A page is forty rows, and paging is
+stable: a row never appears twice, and an ayah three sources matched is one
+row counted once.
 
-The letters and their marks are the database's own, and the joins are the
-face's: this print meets two letters in a waist thinner than a store pixel,
-so at this size a speck of the field shows at an intersection, exactly as it
-does in the app's own reading at its own reading size. The drawing fills the
-run as one shape and closes it with a hairline of its own ink, which is as
-far as a picture can go: the marks themselves are the sacred text.
+The seven searchable packs were rebuilt and republished (owner decision,
+24.4). Their indexes now use SQLite's unicode61 tokenizer, so a Bangla danda
+is a word boundary and a phrase whose words straddle one is found; a tafsir
+is indexed from the prose a reader can see rather than from its HTML; and the
+vocabulary a suggestion is chosen from is written at build time instead of
+counted on the phone. Each pack carries a search schema stamp, and the app
+answers an older pack in its own language, so nothing was rebuilt on a device
+and no reader had to download anything to keep their library. `content/quran.db`
+is untouched at `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`.
+The core pack is version 10, Saheeh is 1.1.2+3, Al-Bayan is 1.0.2, both
+tafsirs are QUL 2, and both word lists are QUL 4; their Release tags are new,
+and an installed tafsir or word list refreshes on unmetered Wi-Fi.
 
-Two tests hold it. `FeatureGraphicTest` draws the graphic, reads every pixel
-back, and fails unless the ink stands inside the band Google states as 15
-percent at the top and 20 percent at the sides and the foot, unless the field
-and the words are the theme's own tones cited from `Color.kt`, unless the
-verse and its translation are the database's own rows, and unless the footnote
-markers the reading turns into taps are gone from the one line the graphic
-sets. `FeatureGraphicCommandTest` proves the command writes the file at the
-listing's path and that `graphic --check` names a missing or edited one.
-`graphic --check` is the release gate for the file, run on the machine that
-ships it: it compares the drawing the code makes today against the committed
-PNG, and it is deliberately not a job of the workflow, because Java2D's
-rasterizer belongs to the platform and a runner's render of this page is a
-different drawing by a fraction of a tone. The workflow renders the graphic
-and publishes it as evidence, and the drawing's structure is tested on whatever
-machine runs the suite.
+Word meanings ask for distinct ayahs now, which fixed a page that underfilled:
+the first eight hundred gloss rows for `the` reached only 178 ayahs. Arabic
+one-letter words are searches, so `ق` finds Surah Qaf, and such a term is
+asked exactly rather than as a prefix. Query bounds are counted in code
+points, so a pasted character can never be cut in half.
 
-The medallion is drawn rather than typed. The device's shaper applies the
-KFGQPC face's contextual substitution, so the reading appends the number and
-the face wraps it in the rosette; Java2D applies no such substitution, and a
-bare run of the digits draws bare. So the graphic draws the sign and seats the
-number inside it, on the verse's own baseline, where the reading's own sits:
-the test reads both ink boxes to prove that the rosette does not move with the
-number, that a three-digit number still stands in its opening, and that the
-rosette's centre rides 0.23 of an em above the baseline rather than the three
-quarters of an em a line-box centring put it at.
+The gates are the whole JVM suite, 687 tests across 112 classes, `checkdb`,
+`search`, `storecards --check`, `graphic --check`, lint, and `assembleDebug`,
+green on this machine. `search` reports seven packs on search schema 2 and
+5 of 5 punctuation phrases passed in the Bangla pack. The accessibility leg
+ran on `quran_phone` because `feature-search` changed: 10 tests across the
+four classes, no failures and no skips. `ContentSearchTest` ran 38 tests on
+the phone against the rebuilt packs and passed, now through the new index
+path; the search UI classes ran 19 and passed. The store's search frame was
+captured again after the rebuild and its card recomposed; the other frames
+stand.
 
-The Quran text, both translations, both tafsirs, the recitations, the word
-lists, and the packs are unchanged. `content/quran.db` hashes
-`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`
-and `checkdb` verified it.
-
-The JVM suite is 677 tests across 110 classes, thirteen of them new. No surface
-inside the app changed, so the three committed store sets stand and no capture
-leg ran; the graphic stopped depending on a capture, which is the same change
-that removes that dependency from the release. The diff touches `tools/`,
-`play-store/`, and the records, and no path the accessibility trigger names,
-so the accessibility classes were not owed. The instrumented work was skipped:
-nothing in the app runs differently, and the graphic is measured on the JVM.
-
-The signed bundle comes from `build` run 46338894692, green on `main` for the
-commit `adf7b5de`: the whole JVM suite, `checkdb`, `search`,
-`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
-`quran-24.3-vc245.aab` has SHA-256
-`a8eebf40c4fc7d1ec51a297eb8f9eba30c6ee2c0615912e6603efa2f1997a669`.
-`jarsigner` reads `jar verified`, the manifest carries `24.3`, the commit
-declares `245`, and the upload certificate is the same key 21.4 through 24.2
-shipped under, SHA-256
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
-
-The runner's own render of the feature graphic was published by the same run
-and read back here: the same drawing, differing from the committed file only
-at the glyph edges, by 1.34 of a quarter scale, which is why that comparison
-belongs to the machine that ships the file.
-
-The 24.3 bundle was submitted for Play review, and the hand-off copy in
-`play-store/aab/` was deleted once Play had it.
+**What changed in 24.4.** Search is a page instead of a pass: forty rows read
+on demand, every match reachable, a count that is the answer's, a 40 ms
+pause, cancellation that reaches SQLite, and indexes rebuilt for Unicode
+punctuation, readable tafsir prose, and a vocabulary made at build time.
 
 **What changed in 24.3.** The store's feature graphic is the cover drawn from
 the content database: the app's lapis field, its mark and name, one gold rule,
 and 96:1 with its translation and its reference, every mark inside the band
-Google keeps, with the old crop of the ten inch capture gone from the generator.
+Google keeps, with the old crop of the ten inch capture gone from the
+generator.
 
 **What changed in 22.7.** The page follows the reciter by measured time
 (owner decision, 22.7). The word timings of both recitations were cut against a
