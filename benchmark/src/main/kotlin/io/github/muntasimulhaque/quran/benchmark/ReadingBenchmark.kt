@@ -43,11 +43,11 @@ import org.junit.runner.RunWith
  * number that still answers whether the app did less. The two are read
  * together and neither is a threshold.
  *
- * A fresh install opens the one screen before the reading (the language, then
- * the reminder card), so the first launch onboards the app and every measured
- * launch after it opens the reading the reader left. The scroll test then
- * opens Al-Baqarah 2:255 through the app's own deep link, so it has a long
- * surah to move through rather than the seven ayat of Al-Fatiha.
+ * The reading is the only screen a first run opens on, so the first launch
+ * onboards the app and every measured launch after it opens the reading the
+ * reader left. The scroll test then opens Al-Baqarah 2:255 through the
+ * app's own ayah extra, so it has a long surah to move through rather than
+ * the seven ayat of Al-Fatiha.
  *
  * Run it from a machine with a device or an emulator attached:
  *
@@ -156,6 +156,11 @@ class ReadingBenchmark {
             Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_LAUNCHER)
                 setPackage(PACKAGE)
+                // The component is named beside the package: a launcher
+                // category with only a package and extras does not resolve
+                // through the benchmark's own start on this platform, and
+                // the scroll legs then failed before they measured a frame.
+                setClassName(PACKAGE, "$PACKAGE.MainActivity")
                 putExtra("io.github.muntasimulhaque.quran.extra.AYAH", 262)
             },
         )

@@ -15,11 +15,11 @@ import org.junit.runner.RunWith
  * A profile is a list of the code paths the reader walks on every launch, so
  * the runtime can compile them ahead of time instead of on first use.
  *
- * The app already ships a hand-written seed profile
- * (app/src/main/baseline-prof.txt, nineteen rules naming the launch path by
- * hand). What this module is for is replacing that seed with a measured one: a
- * generated profile covers the code the reader actually walked, and the
- * startup benchmark is the only way to know what either one is worth.
+ * The app ships the measured profile (app/src/main/baseline-prof.txt): it was
+ * generated here by walking the launch and the reading, and it replaced the
+ * hand-written seed at 21.6. This module is how it is refreshed. A generated
+ * profile covers the code the reader actually walked, and the startup
+ * benchmark is the only way to know what it is worth.
  *
  * The journey is the launch and the reading, because that is what every launch
  * does: open the reader where it was left, and scroll the reading. The result is

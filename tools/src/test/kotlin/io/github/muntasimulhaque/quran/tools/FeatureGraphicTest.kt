@@ -342,7 +342,12 @@ class FeatureGraphicCommandTest {
             "content/quran.db",
         )) {
             val source = File(repositoryRoot(), relative)
-            if (!source.isFile) return
+            if (!source.isFile) {
+                throw IllegalStateException(
+                    "the graphic test fixture is missing: $relative; " +
+                        "run ./gradlew :tools:run --args=fetch",
+                )
+            }
             val target = File(scratch, relative)
             target.parentFile?.mkdirs()
             source.copyTo(target, overwrite = true)

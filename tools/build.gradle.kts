@@ -35,6 +35,14 @@ tasks.withType<Test>().configureEach {
     jvmArgs("-Djava.awt.headless=true")
 }
 
+// The graphic tests read the fetched Hafs font and the built database from
+// the repository root. Without this edge a clean tree runs the suite against
+// files the fetch is still writing, which reads as a red gate while the app
+// is fine.
+tasks.named<Test>("test") {
+    dependsOn("fetchAssets")
+}
+
 tasks.register<JavaExec>("fetchAssets") {
     group = "content"
     description = "Downloads and verifies large raw content assets such as the page fonts."
