@@ -243,7 +243,7 @@ as a dead letter.
 ./gradlew :tools:run --args="checkdb"                  # the content gate build.yml runs
 ./gradlew :tools:run --args="search"                   # the content gate build.yml runs
 ./gradlew :tools:run --args="storecards --check"       # the store cards match their frames
-./gradlew :tools:run --args="graphic --check"          # the feature graphic matches its code
+./gradlew :tools:run --args="graphic --check"          # the feature graphic matches its code, here and nowhere else
 ./gradlew :data:connectedDebugAndroidTest   # an instrumented audit, never a release gate
 ./gradlew :app:connectedDebugAndroidTest    # an instrumented audit, never a release gate
 bash scripts/accessibility.sh               # the accessibility leg, counted; see Release
@@ -260,9 +260,12 @@ release starts.
 A release is three steps and no more.
 
 1. **Gates.** The `gates` job of `build.yml` is the release gate: the whole JVM
-   suite, `checkdb`, `search`, `storecards --check`, `graphic --check`, lint,
-   and `assembleDebug`, run locally with the commands in Verify. Nothing else
-   gates a release.
+   suite, `checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`,
+   run locally with the commands in Verify. Nothing else gates a release.
+   `graphic --check` compares the feature graphic pixel for pixel, and Java2D's
+   rasterizer is the platform's, so it runs on the machine that ships the file
+   and not on a runner; the workflow renders the graphic and publishes it as
+   evidence instead.
 2. **Version and record.** `versionCode` by 1, `versionName` up one tenth
    within the major line. Write the release notes and the README status, and
    move the release before this one into `RELEASES.md`; the hand-off record

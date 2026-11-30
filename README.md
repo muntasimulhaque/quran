@@ -247,8 +247,13 @@ verse and its translation are the database's own rows, and unless the footnote
 markers the reading turns into taps are gone from the one line the graphic
 sets. `FeatureGraphicCommandTest` proves the command writes the file at the
 listing's path and that `graphic --check` names a missing or edited one.
-`graphic --check` joins the gates, so a reprocessed verse, a moved measure, or a
-color that left the palette is a red build and not a store page.
+`graphic --check` is the release gate for the file, run on the machine that
+ships it: it compares the drawing the code makes today against the committed
+PNG, and it is deliberately not a job of the workflow, because Java2D's
+rasterizer belongs to the platform and a runner's render of this page is a
+different drawing by a fraction of a tone. The workflow renders the graphic
+and publishes it as evidence, and the drawing's structure is tested on whatever
+machine runs the suite.
 
 The medallion is drawn rather than typed. The device's shaper applies the
 KFGQPC face's contextual substitution, so the reading appends the number and

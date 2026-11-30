@@ -264,15 +264,16 @@ class FeatureGraphicTest {
 
 /**
  * The command at its edges: a file that is missing, a file that has fallen
- * behind, and the committed file the release ships.
+ * behind, and a file that is drawn from a clean tree.
+ *
+ * The committed file is deliberately not compared here. `graphic --check`
+ * reads the drawing back pixel for pixel, and Java2D's rasterizer is the
+ * platform's, so the owner's Windows render and a runner's FreeType render are
+ * two drawings of one page. The comparison is a gate of the machine that ships
+ * the file, where the file was made, and [FeatureGraphicTest] proves the
+ * drawing itself on whatever machine runs it.
  */
 class FeatureGraphicCommandTest {
-
-    @Test
-    fun `the committed graphic is the one the code draws`() {
-        val (exit, output) = runOn(repositoryRoot(), checkOnly = true)
-        assertEquals("the committed feature graphic is not current: $output", 0, exit)
-    }
 
     @Test
     fun `a missing graphic is named`() {
