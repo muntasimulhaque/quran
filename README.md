@@ -293,6 +293,9 @@ and read back here: the same drawing, differing from the committed file only
 at the glyph edges, by 1.34 of a quarter scale, which is why that comparison
 belongs to the machine that ships the file.
 
+The 24.3 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it.
+
 **What changed in 24.3.** The store's feature graphic is the cover drawn from
 the content database: the app's lapis field, its mark and name, one gold rule,
 and 96:1 with its translation and its reference, every mark inside the band
