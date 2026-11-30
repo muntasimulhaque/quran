@@ -142,16 +142,18 @@ class FatihaPlayTest {
         }
         // The other voice, named by the catalog and not by a literal: a
         // voice's name is content, and this leg must not carry its own copy.
-        val voice = PackCatalog.load(context)
+        val pack = PackCatalog.load(context)
             .get(ContentDatabase.reciterPack("minshawi"))
-            ?.name
-            .orEmpty()
+        val voice = pack?.name.orEmpty()
+        // The chooser draws the whole name, which is what this leg taps; the
+        // short name the pill keeps is not on this row (owner decision, 24.6).
+        val voiceLabel = pack?.nameFull?.takeIf { it.isNotBlank() } ?: voice
         assertTrue("the catalog must name the second voice", voice.isNotEmpty())
         compose.onNodeWithTag("playback-words").performClick()
         compose.waitUntil(timeoutMillis = 30_000) {
-            compose.onAllNodesWithText(voice).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(voiceLabel).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onAllNodesWithText(voice).onFirst().performClick()
+        compose.onAllNodesWithText(voiceLabel).onFirst().performClick()
         // Give a delayed offer a moment to stand before the assertion reads it.
         Thread.sleep(1_000)
         assertTrue(

@@ -27,15 +27,48 @@ data class SearchQuery(
 object Search {
 
     /**
-     * A run of two or more Arabic letters, their marks allowed between them.
+     * The runs of two or more Arabic letters, their marks allowed between
+     * them, in a Latin line.
      *
-     * The property matches letters and not the harakat, so a vocalized word
-     * is a letter, a mark, a letter, and a plain {4,} never matches one: the
-     * excerpt kept its quotation. Two letters are enough to call a run a
-     * quotation in a Latin excerpt, and the window is cut at the run's first
-     * letter so no half-word is left behind (owner report, this build).
+     * This reads code points through [RichText.isArabic] instead of a regex
+     * script property. Android 7.0's regex engine refuses the Arabic script
+     * property with a pattern error, and because the pattern was built while
+     * this object initialized, search itself threw on Android 7 the moment
+     * the sheet opened (owner report, 24.6). The rule is the one the property
+     * expressed: a run of two or more Arabic letters, the harakat between
+     * them allowed, cut at the run's first letter so no half word is left
+     * behind.
      */
-    private val arabicQuote = Regex("""\p{IsArabic}(?:\p{M}*\p{IsArabic}){1,}""")
+    private fun arabicRuns(text: String, from: Int): List<IntRange> {
+        val runs = ArrayList<IntRange>()
+        var index = from.coerceAtLeast(0)
+        while (index < text.length) {
+            val start = index
+            var letters = 0
+            var lastLetter = start
+            while (index < text.length) {
+                val code = text[index].code
+                when {
+                    RichText.isArabic(code) -> {
+                        letters++
+                        lastLetter = index
+                        index++
+                    }
+                    // A mark between two letters is part of the same run, and
+                    // a mark alone never starts one.
+                    letters > 0 && Character.getType(code) == Character.NON_SPACING_MARK.toInt() -> {
+                        index++
+                    }
+                    else -> break
+                }
+            }
+            if (letters >= 2) runs += start..lastLetter
+            // A run that ended on a letter stops at the first non-letter; a
+            // position that never moved starts the next scan past this letter.
+            if (index == start) index++
+        }
+        return runs
+    }
 
     /**
      * The shortest Latin term the field keeps. One letter matches nearly
@@ -413,14 +446,13 @@ object Search {
         // is not a passage, and an Arabic query keeps its Arabic (owner
         // decision, this build).
         if (!arabic) {
-            val quotes = arabicQuote.findAll(readable, start)
-                .takeWhile { it.range.first < end }
-                .toList()
-            quotes.lastOrNull { it.range.last < first }?.let { quote ->
-                start = maxOf(start, quote.range.last + 1)
+            val quotes = arabicRuns(readable, start)
+                .takeWhile { it.first < end }
+            quotes.lastOrNull { it.last < first }?.let { quote ->
+                start = maxOf(start, quote.last + 1)
             }
-            quotes.firstOrNull { it.range.first > last }?.let { quote ->
-                end = minOf(end, quote.range.first)
+            quotes.firstOrNull { it.first > last }?.let { quote ->
+                end = minOf(end, quote.first)
             }
             while (start < first && readable[start].isWhitespace()) start++
             while (end > last && readable[end - 1].isWhitespace()) end--

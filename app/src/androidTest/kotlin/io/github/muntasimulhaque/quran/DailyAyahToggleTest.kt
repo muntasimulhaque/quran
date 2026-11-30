@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.text.format.DateFormat
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -209,9 +211,17 @@ class DailyAyahToggleTest {
      *
      * The minute tape, the typed field, and the keyboard mark left with the
      * exact alarm (owner decision, 23.8). This opens the picker, photographs
-     * it, moves the hour tape to nine, and reads the stored hour back. The
-     * phone's own 12 or 24 hour reading decides the digits, so the test moves
-     * the tape by value rather than by a number it reads on screen.
+     * it, moves the hour tape to nine, and reads the stored hour back.
+     *
+     * The tape's progress is its index in the phone's own hour list: 0 to 23
+     * on a 24 hour phone, and 1 to 12 on a 12 hour one, so nine o'clock is
+     * index 9 or index 8. The morning is kept when the tape moves, so nine is
+     * nine in the morning. The tape carries a value to the middle by an
+     * animated scroll and reports the hour when it settles, so the test waits
+     * for the tape's own description to move before it presses Set: pressing
+     * first wrote the hour the dialog opened on, which is what a slow
+     * instrumented run met as an 8 where the test expected a 9
+     * (owner report, 24.6).
      */
     @Test
     fun theHourTapeSetsTheHour() {
@@ -237,13 +247,28 @@ class DailyAyahToggleTest {
 
         val hourName = compose.activity.getString(SettingsR.string.settings_daily_picker_hour)
         // The tape speaks the phone's own clock: 1 to 12 with a period on a
-        // twelve hour phone, 0 to 23 on a twenty-four hour one. The progress
-        // is the index in that list, so nine o'clock is 8 or 9 by the clock.
+        // twelve hour phone, 0 to 23 on a twenty-four hour one, and its
+        // progress is the index in that list, so nine o'clock is 8 or 9.
         val nine = if (DateFormat.is24HourFormat(context)) 9f else 8f
-        compose.onAllNodesWithContentDescription(hourName).onLast()
-            .performSemanticsAction(SemanticsActions.SetProgress) { it(nine) }
+        val tape = compose.onAllNodesWithContentDescription(hourName).onLast()
+        val before = tape.fetchSemanticsNode()
+            .config.getOrNull(SemanticsProperties.StateDescription)
+        tape.performSemanticsAction(SemanticsActions.SetProgress) { it(nine) }
+        // The tape reports the hour when its scroll settles; Set pressed
+        // before that writes the hour the dialog opened on.
+        compose.waitUntil(timeoutMillis = 20_000) {
+            val now = tape.fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+            now != null && now != before
+        }
         compose.onNodeWithText(compose.activity.getString(SettingsR.string.settings_set))
             .performClick()
+        // Set writes the reader's choice through the store, and the store's
+        // write is asynchronous: reading it the next line after the tap read
+        // the hour the dialog opened on (owner report, 24.6). The wait is the
+        // assertion's own, and the assert below is what names the hour.
+        compose.waitUntil(timeoutMillis = 20_000) {
+            runBlocking { readSettings().dailyAyahMinute } == 9 * 60
+        }
         assertEquals(
             "the hour tape must be the hour Set writes",
             9 * 60,
