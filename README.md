@@ -278,6 +278,21 @@ that removes that dependency from the release. The diff touches `tools/`,
 so the accessibility classes were not owed. The instrumented work was skipped:
 nothing in the app runs differently, and the graphic is measured on the JVM.
 
+The signed bundle comes from `build` run 46338894692, green on `main` for the
+commit `adf7b5de`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.3-vc245.aab` has SHA-256
+`a8eebf40c4fc7d1ec51a297eb8f9eba30c6ee2c0615912e6603efa2f1997a669`.
+`jarsigner` reads `jar verified`, the manifest carries `24.3`, the commit
+declares `245`, and the upload certificate is the same key 21.4 through 24.2
+shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+
+The runner's own render of the feature graphic was published by the same run
+and read back here: the same drawing, differing from the committed file only
+at the glyph edges, by 1.34 of a quarter scale, which is why that comparison
+belongs to the machine that ships the file.
+
 **What changed in 24.3.** The store's feature graphic is the cover drawn from
 the content database: the app's lapis field, its mark and name, one gold rule,
 and 96:1 with its translation and its reference, every mark inside the band
