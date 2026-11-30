@@ -564,6 +564,24 @@ class ContentDatabase private constructor(
     }
 
     /**
+     * The juz of one ayah: the reading's own label, and one rowid lookup.
+     *
+     * The reading drew its juz from the thirty boundaries, which are a
+     * GROUP BY over the whole ayah table: the table carries the Arabic, its
+     * search column, and its tajweed code, so the scan read about nine
+     * megabytes before the first frame could be drawn. The bar names one juz
+     * at a time, its own place's, and the boundaries are what Browse asks for
+     * when its Juz tab opens (owner decision, 24.6).
+     */
+    fun juzOf(ayahNumber: Int): Int =
+        query(
+            "SELECT juz FROM ayah WHERE number = ?",
+            arrayOf(ayahNumber.toString()),
+        ).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0).coerceAtLeast(1) else 1
+        }
+
+    /**
      * The first ayah of each juz, with the reference it lands on, for the juz
      * list. SQLite's bare columns beside MIN() come from the matching row, so
      * the whole list is one query.

@@ -326,6 +326,30 @@ fun AppSettings.readingMetrics(): ReadingMetrics = ReadingMetrics(
 )
 
 /**
+ * What an open of the stored file has to do, from the shape it read.
+ *
+ * The rule is what makes a settled launch write nothing: a file that has
+ * decided its page default and carries neither retired key is read and left
+ * alone (owner decision, 24.6). It is a function of the stored shape and not
+ * of the store, so the rule can be read and measured without a file.
+ */
+internal fun openCarry(
+    pageDecided: Boolean,
+    theme: String?,
+    language: String?,
+    legacyTafsirSwitch: Boolean?,
+    hasRetiredWordSize: Boolean,
+): SettingsStore.OpenCarry {
+    val decidePage = !pageDecided
+    return SettingsStore.OpenCarry(
+        carryTafsirSwitch = legacyTafsirSwitch == false,
+        carryWordSize = hasRetiredWordSize,
+        decidePage = decidePage,
+        pinSystem = decidePage && theme == null && language != null,
+    )
+}
+
+/**
  * Reads and writes the reader's choices. It stores an ayah, not a page.
  */
 class SettingsStore(private val context: Context) {
@@ -346,24 +370,26 @@ class SettingsStore(private val context: Context) {
     fun snapshot(): AppSettings = themePreference.snapshot()
 
     /**
-     * The reader's choices, read once the retired tafsir switch has been
-     * carried. The migration runs before the first emission, not in a launch
-     * of its own, so no reader of this flow can meet the state the switch
-     * left behind (owner decision, 12.5).
+     * The reader's choices, as the store holds them.
+     *
+     * The flow is a plain map now. The retired keys are carried once by
+     * [openSettings], the one read a launch pays for, rather than by an
+     * effect on this flow: the carry used to run on every first collection
+     * and each of its two branches was an unconditional edit, so a settled
+     * launch wrote the reader's file twice before the Book was open
+     * (owner decision, 24.6).
      */
-    val settings: Flow<AppSettings> = context.settingsStore.data
-        .onStart {
-            carryRetiredTafsirSwitch()
-            carryRetiredWordSize()
-        }
-        .map { preferences ->
+    val settings: Flow<AppSettings> = context.settingsStore.data.map { readSettings(it) }
+
+    /** One stored file's choices, read the one way every reader of them reads it. */
+    private fun readSettings(preferences: Preferences): AppSettings {
         val choices = preferences.asMap()
         val ayah = preferences[AYAH] ?: 1
         // The sizes arrived after the one size did, so a reader who had
         // chosen one keeps that choice for every kind of text, and a step
         // stored as an index by the build that shipped it keeps its scale.
         val legacy = sizeOf(choices, TEXT_SIZE)
-        AppSettings(
+        return AppSettings(
             ayah = ayah.coerceIn(1, 6236),
             theme = storedTheme(preferences),
             uiLanguage = preferences[UI_LANGUAGE],
@@ -409,27 +435,80 @@ class SettingsStore(private val context: Context) {
     }
 
     /**
-     * The page a reader from before the Light default keeps, decided once.
-     * An install that has opened before this build and never chose a page
-     * is written System, before the Light default can move it, because a
-     * reader who updated must never find their page moved for a reason
-     * they cannot see (the creed of 6.0's migration, held through 22.2).
-     * The decision is written down beside the write, once, so the pin can
-     * never fire on the second open of a fresh install, whose seeded
-     * language would otherwise look like the history the pin reads.
+     * The reader's choices for the library's open: the one read a launch
+     * pays for, with the retired keys carried and the page default pinned in
+     * the same pass.
      *
-     * The one frame the pin costs: a never-chooser on a dark phone opens
-     * this update's first launch on the mirror's Light for the moment the
-     * DataStore read takes, then turns over to System once the pin lands.
-     * One launch, one moment, and only ever on the update itself.
+     * The open used to read the store once for the page default and once
+     * more for the choices, and the choices' flow carried two retired keys
+     * with an unconditional edit each, so a settled launch read the reader's
+     * file twice and wrote it twice before the Book was open. A launch that
+     * has nothing to carry and has already chosen a page now reads once and
+     * writes nothing (owner decision, 24.6).
+     *
+     * What the one write still does, on the launch that needs it: the
+     * retired tafsir master switch becomes the empty tafsir set
+     * (owner decision, 12.5), the retired word-aid size is removed
+     * (owner decision, 16.2), and the page default is decided once. The page
+     * a reader from before the Light default keeps is System, written before
+     * the Light default can move it, because a reader who updated must never
+     * find their page moved for a reason they cannot see (the creed of 6.0's
+     * migration, held through 22.2). The decision is written down beside the
+     * write, once, so the pin can never fire on the second open of a fresh
+     * install, whose seeded language would otherwise look like the history
+     * the pin reads. The one frame the pin costs: a never-chooser on a dark
+     * phone opens this update's first launch on the mirror's Light for the
+     * moment the DataStore read takes, then turns over to System once the pin
+     * lands. One launch, one moment, and only ever on the update itself.
      */
-    suspend fun pinSystemForReadersWhoNeverChoseAPage() {
+    suspend fun openSettings(): AppSettings {
         val stored = context.settingsStore.data.first()
-        if (stored[PAGE_DEFAULT_DECIDED] == true) return
-        if (stored[THEME] == null && stored[UI_LANGUAGE] != null) {
-            setTheme(AppTheme.System)
+        val carry = openCarry(
+            pageDecided = stored[PAGE_DEFAULT_DECIDED] == true,
+            theme = stored[THEME],
+            language = stored[UI_LANGUAGE],
+            legacyTafsirSwitch = stored[LEGACY_SHOW_TAFSIR],
+            hasRetiredWordSize = stored.contains(LEGACY_WORDS_SIZE),
+        )
+        if (!carry.writes) return readSettings(stored)
+        val carried = context.settingsStore.edit { preferences ->
+            if (preferences[LEGACY_SHOW_TAFSIR] == false) {
+                preferences[TAFSIR_PACKS] = emptySet()
+                preferences[LEGACY_SHOW_TAFSIR] = true
+            }
+            preferences.remove(LEGACY_WORDS_SIZE)
+            if (preferences[PAGE_DEFAULT_DECIDED] != true) {
+                if (carry.pinSystem) preferences[THEME] = "system"
+                preferences[PAGE_DEFAULT_DECIDED] = true
+            }
         }
-        context.settingsStore.edit { it[PAGE_DEFAULT_DECIDED] = true }
+        if (carry.pinSystem) themePreference.setTheme(AppTheme.System)
+        return readSettings(carried)
+    }
+
+    /**
+     * What an open of the stored file has to do, from the shape it read.
+     *
+     * The rule is what makes a settled launch write nothing: a file that has
+     * decided its page default and carries neither retired key is read and
+     * left alone (owner decision, 24.6). [writes] is the whole question the
+     * open asks before it touches the file.
+     */
+    internal data class OpenCarry(
+        /** The retired tafsir master switch is present and off. */
+        val carryTafsirSwitch: Boolean,
+        /** The retired word-aid size is still stored. */
+        val carryWordSize: Boolean,
+        /** The page default has never been decided for this install. */
+        val decidePage: Boolean,
+        /**
+         * The page default is decided here as System: an install from before
+         * the Light default that never chose a page keeps the System it read
+         * under (owner decision, 22.2).
+         */
+        val pinSystem: Boolean,
+    ) {
+        val writes: Boolean get() = carryTafsirSwitch || carryWordSize || decidePage
     }
 
     suspend fun setUiLanguage(tag: String) {
@@ -579,39 +658,6 @@ class SettingsStore(private val context: Context) {
     }
 
     /**
-     * Carries the retired tafsir switch into the pack choice, once.
-     *
-     * A reader who turned the switch off said they want no tafsir on the
-     * reading; with the switch gone, that answer is the empty pack set, and
-     * the pack they chose (and may still read in search) is left installed
-     * and simply unchosen. The key is written true in the same edit, so no
-     * later read meets the old answer again: this build cannot write it
-     * false, so a false value only ever means an install from before (owner
-     * decision, 12.5).
-     */
-    private suspend fun carryRetiredTafsirSwitch() {
-        context.settingsStore.edit { preferences ->
-            if (preferences[LEGACY_SHOW_TAFSIR] == false) {
-                preferences[TAFSIR_PACKS] = emptySet()
-                preferences[LEGACY_SHOW_TAFSIR] = true
-            }
-        }
-    }
-
-    /**
-     * The word aid's own size is gone with its role (owner decision, 16.2):
-     * the word meaning sheet draws the Quran's word at the Arabic
-     * size and its gloss at the translation size. The stored key is removed
-     * once rather than left in the reader's file forever, the same way the
-     * tafsir switch above is carried and closed.
-     */
-    private suspend fun carryRetiredWordSize() {
-        context.settingsStore.edit { preferences ->
-            preferences.remove(LEGACY_WORDS_SIZE)
-        }
-    }
-
-    /**
      * The packs a language choice asked for, kept across a launch: the reader
      * chose a language, so its reading arrives without another question, and a
      * download interrupted by the process or the connection continues on the
@@ -737,7 +783,7 @@ class SettingsStore(private val context: Context) {
      * The tafsirs the reader has on. It reads the retired master switch
      * first: a reader who had turned tafsir off lands on no tafsir chosen,
      * and the switch itself is written away in the same breath (see
-     * [carryRetiredTafsirSwitch]).
+     * [openSettings]).
      */
     private fun tafsirPacks(preferences: Preferences): Set<String> =
         if (preferences[LEGACY_SHOW_TAFSIR] == false) {

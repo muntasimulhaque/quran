@@ -1,16 +1,16 @@
 package io.github.muntasimulhaque.quran.ui
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import android.app.Application
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.muntasimulhaque.quran.core.Arabic
 import io.github.muntasimulhaque.quran.core.EndOfAudio
-import io.github.muntasimulhaque.quran.core.JuzIndex
 import io.github.muntasimulhaque.quran.core.RichText
 import io.github.muntasimulhaque.quran.core.ShareText
 import io.github.muntasimulhaque.quran.core.localizedDigits
@@ -157,21 +157,21 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     val failureStorage: Boolean get() = library.failureStorage
 
     /**
-     * The juz of every ayah number, built from the content's own boundaries
-     * when the library opens. State rather than a plain field because the
-     * label has to redraw the moment the index lands, though it is built
-     * once per library.
+     * The juz of the reader's place, for the bar.
+     *
+     * It used to be an array of every ayah's juz, built when the library
+     * opened from the thirty boundaries. That query is a GROUP BY over the
+     * whole ayah table, whose rows carry the Arabic, its search column, and
+     * its tajweed code: nine megabytes read before the first frame could be
+     * drawn, and the reader only ever sees one juz, the one their place is
+     * in. The label is now one rowid lookup, asked once when the library
+     * opens and once whenever the place moves (owner decision, 24.6). A
+     * scroll moves the place and the label in one breath, because the label
+     * follows [settings], the one value the place is written to.
      */
-    private var juzAt by mutableStateOf(IntArray(0))
+    private var juzOf by mutableStateOf(1)
 
-    /**
-     * The juz of the reader's place, for reference. It is derived from the
-     * place rather than kept beside it: a scroll moves the place and the
-     * label in one breath, and a second value cannot fall behind (owner
-     * report: the label stayed on Juz 1 while the reader scrolled into
-     * Juz 2).
-     */
-    val juz: Int get() = juzAt.getOrElse(settings.ayah.coerceIn(1, TOTAL_AYAHS)) { 1 }
+    val juz: Int get() = juzOf
 
     val content: ContentDatabase? get() = library.database
     val saved: StateFlow<List<SavedAyah>> = savedStore.saved
@@ -356,6 +356,19 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 if (library.database == null) settings = next
             }
         }
+        // The bar's juz follows the place: one rowid lookup per move, and
+        // never the thirty boundaries at launch (owner decision, 24.6). The
+        // answer is kept only if the place and the library it was read from
+        // are still the ones the reader is on.
+        viewModelScope.launch {
+            snapshotFlow { settings.ayah }
+                .distinctUntilChanged()
+                .collect { ayah ->
+                    val database = library.database ?: return@collect
+                    val juz = withContext(Dispatchers.IO) { database.juzOf(ayah) }
+                    if (library.database === database && settings.ayah == ayah) juzOf = juz
+                }
+        }
         // The reader follows the recitation when they asked to.
         viewModelScope.launch {
             playback.state
@@ -399,8 +412,8 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         playback.setSpeed(opening.settings.playbackSpeed)
         playback.setEndOfAudio(opening.settings.endOfAudio)
         indexSurahs(opening.surahs)
-        juzAt = JuzIndex.of(opening.juzStarts, TOTAL_AYAHS)
         val openingAyah = opening.settings.ayah
+        juzOf = withContext(Dispatchers.IO) { opening.database.juzOf(openingAyah) }
         activePlaceId = lastReadStore.record(openingAyah, surahOf(openingAyah)?.number ?: 1)
         wordAudio.setEnabled(opening.settings.wordByWord)
         wordAudio.onSurah(surahOf(openingAyah)?.number ?: 1)

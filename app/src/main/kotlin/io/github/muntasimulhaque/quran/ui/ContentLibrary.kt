@@ -94,7 +94,6 @@ class ContentLibrary(
         val database: ContentDatabase,
         val settings: AppSettings,
         val surahs: List<Surah>,
-        val juzStarts: List<Int>,
     )
 
     /** A pack the reader asked for, while it downloads. */
@@ -229,8 +228,7 @@ class ContentLibrary(
             // one launch. A fresh install has no language yet, and the phone
             // already answered: it is written here, together with the
             // language's own translation, before the library is opened.
-            settingsStore.pinSystemForReadersWhoNeverChoseAPage()
-            var storedNow = settingsStore.settings.first()
+            var storedNow = settingsStore.openSettings()
             val offeredNow = PackCatalog.load(application)
             storedNow = bootstrapLanguage(storedNow, offeredNow)
             installShipped(offeredNow)
@@ -282,21 +280,19 @@ class ContentLibrary(
         // reading, search, the reminder, and the share card all draw the
         // same name (owner decision, 8.2).
         fresh.useLanguage(stored.readingLanguage)
-        // The reader's index of the Book, read on a worker: 114 surahs
-        // and the thirty juz boundaries, and the launch frame is not
-        // where a query belongs.
-        val index = withContext(Dispatchers.IO) {
-            fresh.surahs() to fresh.juzStarts().map { it.ayah }
-        }
-        surahs = index.first
+        // The reader's index of the Book, read on a worker: 114 surahs, and
+        // the launch frame is not where a query belongs. The thirty juz
+        // boundaries are not read here: the bar names one juz, its own
+        // place's, and asks one row for it (owner decision, 24.6).
+        val index = withContext(Dispatchers.IO) { fresh.surahs() }
+        surahs = index
         packs = fresh.packs()
         recitations = fresh.recitations()
         onOpened(
             Opening(
                 database = fresh,
                 settings = stored,
-                surahs = index.first,
-                juzStarts = index.second,
+                surahs = index,
             ),
         )
         ready = true
@@ -411,7 +407,9 @@ class ContentLibrary(
             // The marker makes a healthy shipped pack a directory check, not
             // a hash of the whole file on every launch. A missing or damaged
             // copy is placed from the app's own assets.
-            if (verifier.trustedForOpen(pack)) continue
+            if (verifier.trustedForOpen(pack)) {
+                continue
+            }
             runCatching { store.install(pack) }.onFailure { failure ->
                 android.util.Log.e(TAG, "the shipped pack ${pack.id} could not be placed", failure)
             }

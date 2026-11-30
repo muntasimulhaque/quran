@@ -812,6 +812,12 @@ fun ReaderScreen(
                         ),
                     ),
                     actions = ReadingListActions(
+                        // The system's start-up clock stops on the first frame
+                        // that carries an ayah, not on the reading screen's
+                        // paper (owner decision, 24.6).
+                        onFirstAyahDrawn = {
+                            (context as? android.app.Activity)?.reportFullyDrawn()
+                        },
                         loadRows = {
                             viewModel.readingRows(
                                 surah = surah.number,

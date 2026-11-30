@@ -4,10 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -135,6 +136,15 @@ data class ReadingListActions(
     val onWordHeld: () -> Unit = {},
     /** The ayah a jump landed on, so the reading can announce the place. */
     val onJumped: (Ayah) -> Unit = {},
+    /**
+     * The first frame that carries an ayah, once per reading of a surah.
+     *
+     * The app stops the system's start-up clock here and not when the reading
+     * screen composes: the screen is the paper and the bar, and the text it
+     * exists to show arrives a moment later, so a clock stopped at the screen
+     * said the app was ready before it was (owner decision, 24.6).
+     */
+    val onFirstAyahDrawn: () -> Unit = {},
     val onOpeningReached: () -> Unit,
 )
 
@@ -187,7 +197,9 @@ fun ReadingList(
         // from the audio it names, and a surah downloaded under one voice is
         // not on the device under another (owner decision, 17.7).
         effective.recitation,
-    ) { value = state.surah.number to actions.loadRows() }
+    ) {
+        value = state.surah.number to actions.loadRows()
+    }
     // The copy read ahead in the surah before this one. It is this surah's
     // own, checked against the surah's number, so a stale list can never be
     // measured under the new surah's name; and it is there in the very frame
@@ -218,6 +230,8 @@ fun ReadingList(
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
         return
     }
+    // The text is in hand: this is the first frame that carries an ayah.
+    LaunchedEffect(Unit) { actions.onFirstAyahDrawn() }
     ReadingRows(
         content = content,
         surah = state.surah,

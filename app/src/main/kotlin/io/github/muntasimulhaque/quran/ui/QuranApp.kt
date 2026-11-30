@@ -134,10 +134,11 @@ fun QuranApp(
             )
             !ready || content == null -> FirstPaint()
             else -> {
-                // The first page is on screen; the system can stop counting.
-                LaunchedEffect(Unit) {
-                    (view.context as? Activity)?.reportFullyDrawn()
-                }
+                // The start-up clock stops with the first ayah, not here:
+                // this screen is the paper and the bar over it, and the text
+                // it exists to show arrives a moment later (owner decision,
+                // 24.6). The reading tells the window when that frame is on
+                // the glass.
                 ReaderScreen(
                     viewModel,
                     content,
