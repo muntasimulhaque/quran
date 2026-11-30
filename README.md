@@ -253,6 +253,19 @@ against the published packs, three of them new, and the search UI classes ran
 19. The phone's search frame was captured again and is byte-identical to the
 committed one, because the drawn number did not move; the store set stands.
 
+The signed bundle comes from `build` run 46379138547, green on `main` for the
+commit `523a21ec`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.5-vc247.aab` has SHA-256
+`1dde35c66d7a440d45bb61981114fb7b01de2106429becd0972e2f8f496c2d3d`.
+`jarsigner` reads `jar verified`, the manifest carries `24.5` and declares
+`247`, the bundle records the commit `523a21ec`, and the upload certificate
+is the same key 21.4 through 24.4 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+It carries the same packs 24.4 did: `core.db` is 12,144,640 bytes,
+`2a42352b` for Saheeh and `a59b2582` for Al-Bayan, because nothing about the
+content moved in this correction.
+
 **What changed in 24.5.** A search row and its evidence are one answer: the
 meaning is read with the grammar that found it, every source keeps its own
 evidence, the drawn count is the plan's rows, and a tafsir or translation is
