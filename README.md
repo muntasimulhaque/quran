@@ -266,6 +266,9 @@ It carries the same packs 24.4 did: `core.db` is 12,144,640 bytes,
 `2a42352b` for Saheeh and `a59b2582` for Al-Bayan, because nothing about the
 content moved in this correction.
 
+The 24.5 bundle was submitted for Play review, and the hand-off copies in
+`play-store/aab/` were deleted once Play had them.
+
 **What changed in 24.5.** A search row and its evidence are one answer: the
 meaning is read with the grammar that found it, every source keeps its own
 evidence, the drawn count is the plan's rows, and a tafsir or translation is
