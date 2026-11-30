@@ -437,9 +437,9 @@ object FeatureGraphicPaint {
         val markHeight = Metrics.MARK_HEIGHT * s
         val markWidth = mark.width * markHeight / mark.height
         val lockHeight = maxOf(markHeight, nameLayout.bounds.height)
-        val verseLine = verseLayout.ascent.toDouble() + verseLayout.descent.toDouble()
-        val medallionLine = medallion.height
-        val verseHeight = maxOf(verseLine, medallionLine)
+        // The medallion rides the verse's baseline, so the verse's own line box
+        // is what the stack measures; a test proves the rosette stays inside it.
+        val verseHeight = verseLayout.ascent.toDouble() + verseLayout.descent.toDouble()
 
         val stack = lockHeight +
             Metrics.RULE_GAP * s + Metrics.RULE_HEIGHT * s +
@@ -492,7 +492,7 @@ object FeatureGraphicPaint {
             verseBaseline,
             WORD,
         )
-        medallion.draw(graphics, verseLeft, verseBaseline - verseLayout.ascent + medallion.height / 2)
+        medallion.draw(graphics, verseLeft, verseBaseline)
 
         y += verseHeight + Metrics.TRANSLATION_GAP * s
         fill(graphics, translation, (width - translation.advance) / 2, y + translation.ascent, QUIET)
@@ -533,23 +533,26 @@ object FeatureGraphicPaint {
         val height: Double,
     ) {
         /**
-         * The medallion with its ink starting at [left] and centred on
-         * [centreY]. Ink, not font boxes: the rosette's outline is what a
-         * reader sees, and the font's ascent is 1.17 times the em.
+         * The medallion set on the verse's own baseline, which is how the
+         * reading sets it: the number is appended to the same line, so the
+         * face places the rosette where it drew it, its ink centre 0.23 of an
+         * em above the baseline. Centring the rosette's ink on the line's own
+         * box instead lifted it three quarters of an em and a reader saw it
+         * riding above the verse (owner report, 24.3).
          */
-        fun draw(graphics: Graphics2D, left: Double, centreY: Double) {
+        fun draw(graphics: Graphics2D, left: Double, baseline: Double) {
             fill(
                 graphics,
                 sign,
                 left - rosetteInk.x,
-                centreY - rosetteInk.centerY,
+                baseline,
                 GOLD,
             )
             fill(
                 graphics,
                 mark,
                 left + rosetteInk.width / 2 - numberInk.centerX,
-                centreY - numberInk.centerY,
+                baseline + rosetteInk.centerY - numberInk.centerY,
                 GOLD,
             )
         }

@@ -254,16 +254,18 @@ The medallion is drawn rather than typed. The device's shaper applies the
 KFGQPC face's contextual substitution, so the reading appends the number and
 the face wraps it in the rosette; Java2D applies no such substitution, and a
 bare run of the digits draws bare. So the graphic draws the sign and seats the
-number inside it, and the test reads both ink boxes to prove that the rosette
-does not move with the number and that a three-digit number still stands in
-its opening.
+number inside it, on the verse's own baseline, where the reading's own sits:
+the test reads both ink boxes to prove that the rosette does not move with the
+number, that a three-digit number still stands in its opening, and that the
+rosette's centre rides 0.23 of an em above the baseline rather than the three
+quarters of an em a line-box centring put it at.
 
 The Quran text, both translations, both tafsirs, the recitations, the word
 lists, and the packs are unchanged. `content/quran.db` hashes
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`
 and `checkdb` verified it.
 
-The JVM suite is 676 tests across 110 classes, twelve of them new. No surface
+The JVM suite is 677 tests across 110 classes, thirteen of them new. No surface
 inside the app changed, so the three committed store sets stand and no capture
 leg ran; the graphic stopped depending on a capture, which is the same change
 that removes that dependency from the release. The diff touches `tools/`,

@@ -164,6 +164,27 @@ class FeatureGraphicTest {
     }
 
     @Test
+    fun `the medallion rides the verse's baseline, not the line's box`() {
+        // The reading appends the number to the verse's own line, so the face
+        // places the rosette where it drew it: its ink centre 0.23 of an em
+        // above the baseline. Centring that ink on the line's font box instead
+        // lifted it three quarters of an em, which a reader saw as a medallion
+        // riding above the ayah (owner report, 24.3).
+        val hafs = Font.createFont(
+            Font.TRUETYPE_FONT,
+            File(root, FeatureGraphicPaint.HAFS),
+        )
+        val size = 100f
+        val (rosette, _) = FeatureGraphicPaint.medallionInk(hafs, size, "١")
+        val aboveBaseline = -rosette.centerY / size
+        assertTrue(
+            "the rosette's centre stands $aboveBaseline em above the baseline, " +
+                "and the reading's own stands 0.23",
+            aboveBaseline in 0.15..0.35,
+        )
+    }
+
+    @Test
     fun `the graphic reads the database and never a captured frame`() {
         val source = File(
             root,
