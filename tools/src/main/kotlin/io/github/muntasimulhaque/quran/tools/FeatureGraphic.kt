@@ -85,7 +85,15 @@ class FeatureGraphic(private val root: File) {
             return 1
         }
         if (!CardDiff.sameEnough(graphic, current)) {
-            println("graphic: $PATH is not current; run ./gradlew :tools:run --args=graphic")
+            println(
+                "graphic: $PATH is not current: it differs by " +
+                    "%.2f at a quarter and %.2f at an eighth, against a %.2f ceiling; " +
+                    "run ./gradlew :tools:run --args=graphic".format(
+                        CardDiff.difference(graphic, current, 4),
+                        CardDiff.difference(graphic, current, 8),
+                        CardDiff.TOLERANCE,
+                    ),
+            )
             return 1
         }
         println("graphic: $PATH is current")

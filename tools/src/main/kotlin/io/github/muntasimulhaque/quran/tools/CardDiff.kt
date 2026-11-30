@@ -31,7 +31,21 @@ object CardDiff {
 
     fun sameEnough(a: BufferedImage, b: BufferedImage): Boolean {
         if (a.width != b.width || a.height != b.height) return false
-        return meanDifference(shrink(a, 4), shrink(b, 4)) <= TOLERANCE
+        return difference(a, b) <= TOLERANCE
+    }
+
+    /**
+     * The quarter-scale mean difference of two pictures, on the same scale as
+     * [TOLERANCE]. It is what a check prints when it refuses a file, so a
+     * later reader has the number and not only the verdict.
+     */
+    fun difference(a: BufferedImage, b: BufferedImage): Double =
+        difference(a, b, 4)
+
+    /** The same mean at another shrink, for a check that reports its evidence. */
+    fun difference(a: BufferedImage, b: BufferedImage, by: Int): Double {
+        if (a.width != b.width || a.height != b.height) return Double.MAX_VALUE
+        return meanDifference(shrink(a, by), shrink(b, by))
     }
 
     private fun shrink(image: BufferedImage, by: Int): BufferedImage {
