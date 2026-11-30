@@ -831,11 +831,14 @@ class ContentDatabase private constructor(
             val from = consumed
             val size = request.limit.coerceAtLeast(1)
             val to = minOf(from + size, ordered.keys.size)
-            if (from >= to) return SearchResults(counts = ordered.counts)
+            if (from >= to) {
+                return SearchResults(counts = ordered.counts, totalResults = ordered.totalResults)
+            }
             consumed = to
             return SearchResults(
                 hits = hydrate(ordered.keys.subList(from, to), built, query, signal),
                 counts = ordered.counts,
+                totalResults = ordered.totalResults,
                 hasMore = to < ordered.keys.size,
             )
         }
@@ -927,27 +930,30 @@ class ContentDatabase private constructor(
             }
             coroutineContext.ensureActive()
 
-            // One key per ayah a source reached, ranked by its strongest one.
+            // One key per ayah a source reached, with every source's evidence
+            // kept on it. The ranking is derived from the flags, so a row can
+            // never sort by one source and carry another's evidence
+            // (owner decision, 24.4).
             val byAyah = LinkedHashMap<Int, AyahKey>(512)
-            fun put(number: Int, kind: Int, meaning: Boolean = false, note: Boolean = false) {
+            fun add(number: Int, arabic: Boolean = false, translation: Boolean = false,
+                    meaning: Boolean = false, note: Boolean = false) {
                 val current = byAyah[number]
                 byAyah[number] = if (current == null) {
-                    AyahKey(number, kind, meaning, note)
+                    AyahKey(number, arabic, translation, meaning, note)
                 } else {
-                    current.copy(
-                        kind = minOf(current.kind, kind),
+                    AyahKey(
+                        number = number,
+                        arabic = current.arabic || arabic,
+                        translation = current.translation || translation,
                         meaning = current.meaning || meaning,
                         note = current.note || note,
                     )
                 }
             }
-            for (number in arabicMatch.numbers) put(number, 0)
-            for (number in translationPacks.keys) put(number, 1)
-            for (number in meanings) put(number, 2, meaning = true)
-            for (number in notes.keys) {
-                if (number in byAyah) put(number, byAyah.getValue(number).kind, note = true)
-                else put(number, 2, note = true)
-            }
+            for (number in arabicMatch.numbers) add(number, arabic = true)
+            for (number in translationPacks.keys) add(number, translation = true)
+            for (number in meanings) add(number, meaning = true)
+            for (number in notes.keys) add(number, note = true)
             coroutineContext.ensureActive()
 
             // Tafsir: each passage that matched, in the Book's own order. A
@@ -1050,7 +1056,7 @@ class ContentDatabase private constructor(
             val meanings = if (meaningPage.isEmpty()) {
                 emptyMap()
             } else {
-                pageMeanings(meaningPage, query, request.wordsPack)
+                pageMeanings(meaningPage, query, request.wordsPack, signal)
             }
             val meaningWords = matchedWords(meanings.mapValues { it.value.positions })
             coroutineContext.ensureActive()
@@ -1170,7 +1176,12 @@ class ContentDatabase private constructor(
         if (query.arabic || !attachedPack(wordsPack)) return emptyList()
         val pack = schema(wordsPack)
         if (hasTable(wordsPack, "word_meaning_fts")) {
-            val match = Search.matchExpression(query.terms, query.phrases) ?: return emptyList()
+            // The same expression, built by the same rule as every other
+            // source: a legacy pack is asked in its legacy grammar and a
+            // schema 2 pack in unicode61, never the other way round
+            // (owner decision, 24.4).
+            val match = indexedMatch(query.terms, query.phrases, legacy = !schemaTwo(wordsPack))
+                ?: return emptyList()
             return query(
                 "SELECT DISTINCT m.ayah_number FROM $pack.word_meaning m " +
                     "WHERE m.rowid IN (SELECT docid FROM $pack.word_meaning_fts " +
@@ -1200,31 +1211,56 @@ class ContentDatabase private constructor(
      * The meaning each of these ayahs' matched words carried, and which word
      * positions carried it.
      *
-     * The page's ayahs are known, so this is one read for the page: the gloss
-     * that made the ayah a result, and the positions the row draws in the
-     * ayah's own order.
+     * The evidence is asked with the **same** expression that found the ayah
+     * (owner decision, 24.4). A page that re-tested the gloss with a substring
+     * could disagree with the index: the ayah was a result, and its meaning
+     * came back empty, so the row drew nothing that explained why it was
+     * there. One expression, built once per query and carried here, makes the
+     * finding and the evidence one answer.
      */
     private fun pageMeanings(
         ayahNumbers: List<Int>,
         query: SearchQuery,
         wordsPack: String,
+        signal: CancellationSignal,
     ): Map<Int, WordPage> {
         if (ayahNumbers.isEmpty() || query.arabic || !attachedPack(wordsPack)) return emptyMap()
         val chosen = schema(wordsPack)
-        val matched = matchedMeaningPositions(ayahNumbers, query.terms, chosen)
-        if (matched.isEmpty()) return emptyMap()
-        val out = HashMap<Int, WordPage>(matched.size * 2)
-        for (chunk in matched.keys.chunked(400)) {
+        val indexed = hasTable(wordsPack, "word_meaning_fts")
+        // The expression the ayahs were found with, read once for the page.
+        // It is null only when the pack has no index to ask.
+        val match = if (indexed) {
+            indexedMatch(query.terms, query.phrases, legacy = !schemaTwo(wordsPack))
+        } else {
+            null
+        }
+        if (indexed && match == null) return emptyMap()
+        val out = HashMap<Int, WordPage>(ayahNumbers.size * 2)
+        val columns = "m.ayah_number, m.position, m.meaning"
+        val order = "ORDER BY m.ayah_number, m.position"
+        for (chunk in ayahNumbers.chunked(400)) {
             val placeholders = chunk.joinToString(",") { "?" }
-            query(
-                "SELECT ayah_number, position, meaning FROM $chosen.word_meaning " +
-                    "WHERE ayah_number IN ($placeholders)",
-                chunk.map { it.toString() }.toTypedArray(),
-            ).use { cursor ->
+            val sql = if (indexed) {
+                "SELECT $columns FROM $chosen.word_meaning m " +
+                    "WHERE m.ayah_number IN ($placeholders) AND m.rowid IN " +
+                    "(SELECT docid FROM $chosen.word_meaning_fts WHERE word_meaning_fts MATCH ?) " +
+                    order
+            } else {
+                // A pack built before the index has no full text table; its
+                // rows are matched the way that pack has always been read.
+                val condition = query.terms.joinToString(" AND ") { "meaning_search LIKE ? ESCAPE '\\'" }
+                "SELECT $columns FROM $chosen.word_meaning m " +
+                    "WHERE m.ayah_number IN ($placeholders) AND ($condition) " + order
+            }
+            val args = if (match != null) {
+                chunk.map { it.toString() } + match
+            } else {
+                chunk.map { it.toString() } + query.terms.map { Search.pattern(it) }
+            }
+            query(sql, args.toTypedArray(), signal).use { cursor ->
                 while (cursor.moveToNext()) {
                     val ayah = cursor.getInt(0)
                     val position = cursor.getInt(1)
-                    if (position !in matched[ayah].orEmpty()) continue
                     val meaning = cursor.getString(2)?.trim().orEmpty()
                     if (meaning.isEmpty()) continue
                     val current = out[ayah]
@@ -1233,37 +1269,6 @@ class ContentDatabase private constructor(
                     } else {
                         WordPage(current.meaning, current.positions + position)
                     }
-                }
-            }
-        }
-        return out
-    }
-
-    /**
-     * Which word positions of these ayahs carry the query, read once.
-     *
-     * The page's ayahs are already a short list, so this is one read with an
-     * `IN` clause rather than the whole pack, and it is the same folded column
-     * the index used, so a position that comes back is a position the search
-     * really matched.
-     */
-    private fun matchedMeaningPositions(
-        ayahNumbers: List<Int>,
-        terms: List<String>,
-        pack: String,
-    ): Map<Int, MutableSet<Int>> {
-        if (ayahNumbers.isEmpty() || terms.isEmpty()) return emptyMap()
-        val out = HashMap<Int, MutableSet<Int>>(ayahNumbers.size * 2)
-        val condition = terms.joinToString(" OR ") { "meaning_search LIKE ? ESCAPE '\\'" }
-        for (chunk in ayahNumbers.chunked(400)) {
-            val placeholders = chunk.joinToString(",") { "?" }
-            query(
-                "SELECT ayah_number, position FROM $pack.word_meaning " +
-                    "WHERE ayah_number IN ($placeholders) AND ($condition)",
-                (chunk.map { it.toString() } + terms.map { Search.pattern(it) }).toTypedArray(),
-            ).use { cursor ->
-                while (cursor.moveToNext()) {
-                    out.getOrPut(cursor.getInt(0)) { LinkedHashSet() }.add(cursor.getInt(1))
                 }
             }
         }

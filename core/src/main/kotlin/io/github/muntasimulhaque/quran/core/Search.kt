@@ -107,6 +107,20 @@ object Search {
      */
     fun normalizeForIndex(input: String): String = normalizeEnglish(Arabic.normalizeForSearch(input))
 
+    /**
+     * The shape a prose source is indexed under: the text a reader can see,
+     * folded the way a query is folded (owner decision, 24.4).
+     *
+     * A tafsir is stored as a small HTML subset for its own panels, a
+     * translation carries bracketed footnote markers, and neither is part of
+     * what the reader reads. Indexing the stored bytes let a query match a
+     * tag name or a marker number and reach a row whose visible text did not
+     * carry it, which is a result with no reason on the glass. One function
+     * is used by the content build, the pack build, and every gate, so the
+     * indexed shape and the read shape cannot drift apart.
+     */
+    fun readableForIndex(input: String): String = normalizeForIndex(RichText.plain(input))
+
     /** A surah number, with an ayah when the reader gave one. */
     data class Reference(val surah: Int, val ayah: Int?)
 

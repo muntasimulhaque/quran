@@ -387,12 +387,16 @@ class Packs(private val root: File) {
                             )
                         }
                         statement.execute("CREATE INDEX translation_ayah ON translation(ayah_number)")
-                        // The index is the words the reader can see. A pack's
-                        // stored search column may have been written from the
-                        // publisher's markers or an older normalizer, and a row
-                        // that matched something invisible is a result with no
-                        // reason on the glass (owner decision, 24.4).
-                        recomputeSearchColumn(target, "translation", "text")
+                        // The index is the words the reader can see. Saheeh
+                        // already derived its column at the row's own insert,
+                        // from the text this pack draws; Bayan and a generic
+                        // copy carry the publisher's column, which is not this
+                        // pack's text (the notes were renumbered, the sentence
+                        // rewritten), so it is derived here, once, from the
+                        // finalized text (owner decision, 24.4).
+                        if (pack.id != "translation-saheeh-en") {
+                            recomputeSearchColumn(target, "translation", "text")
+                        }
                         createFts(statement, "translation_fts", "text_search", "translation")
                         stampSearchSchema(target)
                         createVocabulary(target)
@@ -598,15 +602,20 @@ class Packs(private val root: File) {
      * two can differ because the pack drops footnote markers, renumbers notes,
      * or stores markup that a panel parses. Recomputing here makes the index
      * and the drawn text one story, and the fold is the same
-     * [Search.normalizeForIndex] a query goes through, so the two sides meet
+     * [Search.readableForIndex] a query goes through, so the two sides meet
      * (owner decision, 24.4).
+     *
+     * This is the single derivation for the packs that cannot derive at insert
+     * (Bayan's text is renumbered row by row, a generic copy's text is not
+     * touched at all). Saheeh derives its own column at insert instead, so no
+     * pack converts the same text twice.
      */
     private fun recomputeSearchColumn(target: Connection, table: String, textColumn: String) {
         val rows = ArrayList<Pair<Int, String>>()
         target.createStatement().use { statement ->
             statement.executeQuery("SELECT rowid, $textColumn FROM $table").use { rs ->
                 while (rs.next()) {
-                    rows += rs.getInt(1) to Search.normalizeForIndex(RichText.plain(rs.getString(2) ?: ""))
+                    rows += rs.getInt(1) to Search.readableForIndex(rs.getString(2) ?: "")
                 }
             }
         }

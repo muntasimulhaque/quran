@@ -169,7 +169,21 @@ data class TranslationHit(
     val footnotes: List<Footnote>,
 )
 
-/** How many matches each source produced, for the one line summary. */
+/**
+ * How much evidence each source found.
+ *
+ * These are **evidence counts**, not result counts. One ayah can carry the
+ * Arabic, a translation, a word meaning, and a matched note at once: it is one
+ * row in the list and four facts behind it, and a source count answers a
+ * different question than "how many rows will I see". The number the sheet
+ * draws is [SearchResults.totalResults], which counts the ordered plan's
+ * unique rows (owner decision, 24.4).
+ *
+ * Each count is the number of distinct ayahs that source reached, except
+ * [tafsir], which counts passages, and [surahs] and [reference], which are
+ * leading rows. A source can therefore exceed the number of rows on screen,
+ * and that is the honest shape of the facts.
+ */
 data class SearchCounts(
     val arabic: Int = 0,
     val translation: Int = 0,
@@ -186,7 +200,14 @@ data class SearchCounts(
      */
     val reference: Int = 0,
 ) {
-    val total: Int get() = arabic + translation + tafsir + words + surahs + notes + reference
+    /**
+     * Every evidence hit added up. Never draw this as a match count: an ayah
+     * that four sources reached is four here and one row in the list. Kept for
+     * callers that compare sources with each other; the sheet uses
+     * [SearchResults.totalResults].
+     */
+    val evidenceHits: Int get() = arabic + translation + tafsir + words + surahs + notes + reference
+
 }
 
 /**
@@ -210,6 +231,13 @@ data class SearchCounts(
  */
 data class SearchResults(
     val hits: List<SearchHit> = emptyList(),
+    /**
+     * The number of rows the whole ordered answer holds: leading rows, unique
+     * ayah rows, and unique tafsir passages. This is the only number the sheet
+     * draws as "N matches", and it is counted from the plan, never from the
+     * sources' evidence (owner decision, 24.4).
+     */
+    val totalResults: Int = 0,
     val counts: SearchCounts = SearchCounts(),
     /** The whole answer holds more rows than [hits] shows. */
     val hasMore: Boolean = false,

@@ -1142,7 +1142,10 @@ class Build(private val root: File) {
                 statement.setInt(2, number)
                 statement.setString(3, translation.text)
                 statement.setString(4, footnotesJson(translation.footnotes))
-                statement.setString(5, Search.normalizeForIndex(translation.text))
+                // The footnote markers are furniture of the page, not words
+                // a reader searches for; the index holds the sentence that
+                // remains (owner decision, 24.4).
+                statement.setString(5, Search.readableForIndex(translation.text))
                 statement.addBatch()
             }
             statement.executeBatch()
@@ -1202,7 +1205,11 @@ class Build(private val root: File) {
                         insertPassage.setInt(5, row.to.substringAfter(':').toInt())
                         val text = ContentHtml.sanitize(row.text)
                         insertPassage.setString(6, text)
-                        insertPassage.setString(7, Search.normalizeForIndex(text))
+                        // The index holds the prose the panel draws, never
+                        // the HTML subset the panel parses: a query for a tag
+                        // name or an attribute reached a passage whose visible
+                        // text did not carry it (owner decision, 24.4).
+                        insertPassage.setString(7, Search.readableForIndex(text))
                         insertPassage.addBatch()
                     }
                     insertPassage.executeBatch()

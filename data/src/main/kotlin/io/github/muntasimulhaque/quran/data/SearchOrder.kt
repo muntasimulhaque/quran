@@ -38,14 +38,20 @@ sealed interface SearchPlanKey {
     data class Reference(val ayah: Int, val juz: Int? = null) : SearchPlanKey
 
     /**
-     * One ayah, ranked by the strongest source that matched it, with the other
-     * sources that also found it. The flags are what a page needs to know
-     * before it reads anything: whether a meaning and a note are evidence of
-     * *this* row, rather than something a query would have to guess again.
+     * One ayah, ranked by the strongest source that matched it, with every
+     * source that also found it.
+     *
+     * The flags are two different facts. [kind] is the group the row sorts in,
+     * which is the strongest source. [arabic], [translation], [meaning], and
+     * [note] are the evidence the row must draw and the counts must report,
+     * and a row can carry all four at once. A page reads only the evidence it
+     * needs, from the flags, instead of guessing from the ranking.
      */
     data class Ayah(
         val number: Int,
         val kind: Int,
+        val arabic: Boolean = false,
+        val translation: Boolean = false,
         val meaning: Boolean = false,
         val note: Boolean = false,
     ) : SearchPlanKey
@@ -70,7 +76,14 @@ sealed interface SearchPlanKey {
 class SearchPlan(
     val keys: List<SearchPlanKey>,
     val counts: SearchCounts,
-)
+) {
+    /**
+     * The rows the whole answer holds: the ordered keys, once each. This is
+     * the number a reader is shown, and it is never the sum of the sources'
+     * evidence (owner decision, 24.4).
+     */
+    val totalResults: Int get() = keys.size
+}
 
 /**
  * One ayah a source matched, with the rank that source gives it and the
@@ -83,10 +96,18 @@ class SearchPlan(
  */
 data class AyahKey(
     val number: Int,
-    val kind: Int,
+    val arabic: Boolean = false,
+    val translation: Boolean = false,
     val meaning: Boolean = false,
     val note: Boolean = false,
-)
+) {
+    /** The group this row sorts in: the strongest source that matched it. */
+    val kind: Int get() = when {
+        arabic -> 0
+        translation -> 1
+        else -> 2
+    }
+}
 
 /** One tafsir passage a source matched, named by its own pack and verses. */
 data class TafsirKey(val pack: String, val surah: Int, val fromAyah: Int, val toAyah: Int)
@@ -108,25 +129,34 @@ fun searchPlan(
     val keys = ArrayList<SearchPlanKey>(leading.size + ayahs.size + tafsir.size)
     keys += leading
 
-    // One ayah, one row, ranked by its strongest source.
-    val byAyah = LinkedHashMap<Int, Int>(ayahs.size * 2)
+    // One ayah, one row, every source that found it merged into it.
+    val merged = LinkedHashMap<Int, AyahKey>(ayahs.size * 2)
     for (key in ayahs) {
-        val current = byAyah[key.number]
-        byAyah[key.number] = if (current == null) key.kind else minOf(current, key.kind)
+        val current = merged[key.number]
+        merged[key.number] = if (current == null) {
+            key
+        } else {
+            AyahKey(
+                number = key.number,
+                arabic = current.arabic || key.arabic,
+                translation = current.translation || key.translation,
+                meaning = current.meaning || key.meaning,
+                note = current.note || key.note,
+            )
+        }
     }
     // The Book's own order inside each kind, which is the order a reader has
     // always read: a group is a run of the Book, not the order a source
     // happened to hand its rows back in (owner decision, 24.4).
-    val flags = ayahs.associateBy { it.number }
-    val byKind = byAyah.entries
-        .sortedWith(compareBy({ it.value }, { it.key }))
-    for (entry in byKind) {
-        val key = flags[entry.key]
+    val byKind = merged.values.sortedWith(compareBy({ it.kind }, { it.number }))
+    for (key in byKind) {
         keys += SearchPlanKey.Ayah(
-            number = entry.key,
-            kind = entry.value,
-            meaning = key?.meaning == true,
-            note = key?.note == true,
+            number = key.number,
+            kind = key.kind,
+            arabic = key.arabic,
+            translation = key.translation,
+            meaning = key.meaning,
+            note = key.note,
         )
     }
 
@@ -146,22 +176,16 @@ fun searchPlan(
     }
     keys += passages.sortedWith(compareBy({ it.surah }, { it.fromAyah }, { it.pack }))
 
-    // A row whose only evidence is the reader's own note is counted as a note,
-    // and one that also matched a meaning is counted as a meaning: the counts
-    // are rows, and a row belongs to the group it sorts in (owner decision,
-    // 24.4).
-    val noteRows = ayahs
-        .filter { it.note && !it.meaning && it.kind == 2 }
-        .map { it.number }
-        .distinct()
-        .size
+    // Evidence, counted per source: an ayah that matched four sources is four
+    // facts behind one row, and each source reports only the ayahs it reached
+    // (owner decision, 24.4). The row count is the plan's own.
     val counts = SearchCounts(
-        arabic = byAyah.count { it.value == 0 },
-        translation = byAyah.count { it.value == 1 },
-        words = byAyah.count { it.value == 2 } - noteRows,
+        arabic = byKind.count { it.arabic },
+        translation = byKind.count { it.translation },
+        words = byKind.count { it.meaning },
+        notes = byKind.count { it.note },
         tafsir = passages.size,
         surahs = leading.count { it is SearchPlanKey.Surah },
-        notes = noteRows,
         reference = leading.count { it is SearchPlanKey.Reference },
     )
     return SearchPlan(keys, counts)
@@ -208,7 +232,15 @@ fun orderSearchHits(
     }
     val plan = searchPlan(
         leading = leadingKeys,
-        ayahs = ayahHits.map { AyahKey(it.ayah.number, searchKindOf(it)) },
+        ayahs = ayahHits.map { hit ->
+            AyahKey(
+                number = hit.ayah.number,
+                arabic = hit.arabicMatchedWords.isNotEmpty(),
+                translation = hit.translation != null,
+                meaning = hit.wordMeaning != null,
+                note = hit.note != null,
+            )
+        },
         tafsir = tafsirHits.map { TafsirKey(it.pack, it.surah, it.fromAyah, it.toAyah) },
         firstAyahOf = { _, ayah -> ayah },
     )
@@ -226,12 +258,3 @@ fun orderSearchHits(
     return hits to (plan.keys.size > limit)
 }
 
-/**
- * The Arabic text itself ranks first, the translation next, then the word
- * meanings. The number is the rank a plan orders by.
- */
-internal fun searchKindOf(hit: SearchHit.AyahHit): Int = when {
-    hit.arabicMatchedWords.isNotEmpty() -> 0
-    hit.translation != null -> 1
-    else -> 2
-}

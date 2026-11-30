@@ -63,7 +63,10 @@ internal fun StatusLine(
     /** Rewrites the field to the corrected query the reader chose. */
     onSuggest: (String) -> Unit,
 ) {
-    val total = results.counts.total
+    // The rows the whole answer holds, not the sources' evidence added up:
+    // one ayah four sources reached is one match, not four (owner decision,
+    // 24.4).
+    val total = results.totalResults
     val message = when {
         !hasSources -> stringResource(R.string.search_status_no_sources)
         failed -> stringResource(R.string.search_status_failed)

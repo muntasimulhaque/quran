@@ -257,10 +257,13 @@ fun SearchSheet(
             notes = notes,
             limit = PAGE,
         )
-        // A query the sheet has already answered is answered from memory, with
-        // no pause and no statement: the reader who backspaced one letter is
+        // A query the sheet has already answered is drawn from memory: no
+        // pause and no statement, so a reader who backspaced one letter is
         // looking at the page they just left (owner decision, 24.4). The
-        // session is still built, because the next page may be asked for.
+        // cached page is the first page only. Asking for the next page builds
+        // a plan once for this session and hydrates its rows; the session
+        // object itself costs nothing, and it is what makes that page
+        // possible without a second state machine.
         val remembered = pageCache[key]
         val fresh = content.session(request)
         session = fresh
@@ -322,6 +325,7 @@ fun SearchSheet(
             results = results.copy(
                 hits = results.hits + page.hits,
                 counts = page.counts,
+                totalResults = page.totalResults,
                 hasMore = page.hasMore,
             )
             hasMore = page.hasMore

@@ -9,39 +9,61 @@ import org.junit.Test
  * The plan a paged search builds, pinned without a database.
  *
  * A page is only honest if the thing behind it is: the order is decided once,
- * a row is one key, and the counts are counted from the same keys the pages are
- * cut from. That is arithmetic, so it is tested here rather than on a device
- * (owner decision, 24.4).
+ * a row is one key, and the two numbers are different numbers. [SearchPlan.counts]
+ * is evidence, one count per source; [SearchPlan.totalResults] is the rows a
+ * reader will see. An ayah four sources reached is four evidence facts and one
+ * row, and the two may never be confused (owner decision, 24.4).
  */
 class SearchPlanTest {
 
-    private fun ayahKey(number: Int, kind: Int, meaning: Boolean = false, note: Boolean = false) =
-        AyahKey(number, kind, meaning, note)
+    private fun ayahKey(
+        number: Int,
+        arabic: Boolean = false,
+        translation: Boolean = false,
+        meaning: Boolean = false,
+        note: Boolean = false,
+    ) = AyahKey(number, arabic, translation, meaning, note)
 
     private fun firstAyah(surah: Int, ayah: Int): Int? =
         if (surah == 1) ayah else null
 
     @Test
-    fun `a row matched by three sources is one row counted once`() {
+    fun `a row matched by four sources is one result and four evidence facts`() {
         val plan = searchPlan(
             leading = emptyList(),
             ayahs = listOf(
-                ayahKey(7, kind = 0),
-                ayahKey(7, kind = 1),
-                ayahKey(7, kind = 2, meaning = true),
+                ayahKey(7, arabic = true),
+                ayahKey(7, translation = true),
+                ayahKey(7, meaning = true),
+                ayahKey(7, note = true),
             ),
             tafsir = emptyList(),
             firstAyahOf = ::firstAyah,
         )
-        assertEquals("one ayah is one row", 1, plan.keys.size)
-        assertEquals("the strongest source owns the row", 1, plan.counts.arabic)
-        assertEquals(0, plan.counts.translation)
-        assertEquals(0, plan.counts.words)
-        assertEquals(1, plan.counts.total)
-        // The row keeps the evidence the other sources found.
+        assertEquals("one ayah is one row", 1, plan.totalResults)
+        assertEquals(1, plan.counts.arabic)
+        assertEquals(1, plan.counts.translation)
+        assertEquals(1, plan.counts.words)
+        assertEquals(1, plan.counts.notes)
+        assertEquals("the evidence sum is not the row count", 4, plan.counts.evidenceHits)
         val key = plan.keys.single() as SearchPlanKey.Ayah
-        assertTrue("the meaning is still evidence", key.meaning)
-        assertEquals(0, key.kind)
+        assertTrue("every source stays on the row", key.arabic && key.translation && key.meaning && key.note)
+        assertEquals("the strongest source names the group", 0, key.kind)
+    }
+
+    @Test
+    fun `a note only row is a note, not a word meaning`() {
+        val plan = searchPlan(
+            leading = emptyList(),
+            ayahs = listOf(ayahKey(12, note = true)),
+            tafsir = emptyList(),
+            firstAyahOf = ::firstAyah,
+        )
+        assertEquals(1, plan.totalResults)
+        assertEquals(1, plan.counts.notes)
+        assertEquals(0, plan.counts.words)
+        assertEquals(0, plan.counts.arabic)
+        assertEquals(2, (plan.keys.single() as SearchPlanKey.Ayah).kind)
     }
 
     @Test
@@ -49,11 +71,11 @@ class SearchPlanTest {
         val plan = searchPlan(
             leading = listOf(SearchPlanKey.Surah(2), SearchPlanKey.Reference(262)),
             ayahs = listOf(
-                ayahKey(9, kind = 2),
-                ayahKey(5, kind = 1),
-                ayahKey(3, kind = 0),
-                ayahKey(1, kind = 0),
-                ayahKey(2, kind = 2),
+                ayahKey(9, meaning = true),
+                ayahKey(5, translation = true),
+                ayahKey(3, arabic = true),
+                ayahKey(1, arabic = true),
+                ayahKey(2, meaning = true),
             ),
             tafsir = emptyList(),
             firstAyahOf = ::firstAyah,
@@ -74,6 +96,8 @@ class SearchPlanTest {
         assertEquals(2, plan.counts.words)
         assertEquals(1, plan.counts.surahs)
         assertEquals(1, plan.counts.reference)
+        assertEquals(7, plan.totalResults)
+        assertEquals("leading rows are results too", 7, plan.keys.size)
     }
 
     @Test
@@ -89,7 +113,7 @@ class SearchPlanTest {
             ),
             firstAyahOf = ::firstAyah,
         )
-        assertEquals(2, plan.keys.size)
+        assertEquals(2, plan.totalResults)
         assertEquals(2, plan.counts.tafsir)
     }
 
@@ -97,7 +121,7 @@ class SearchPlanTest {
     fun `cutting pages from one plan never repeats or skips a row`() {
         val plan = searchPlan(
             leading = emptyList(),
-            ayahs = (1..95).map { ayahKey(it, kind = 1) },
+            ayahs = (1..95).map { ayahKey(it, translation = true) },
             tafsir = emptyList(),
             firstAyahOf = ::firstAyah,
         )
@@ -105,7 +129,7 @@ class SearchPlanTest {
         assertEquals(3, pages.size)
         assertEquals(listOf(40, 40, 15), pages.map { it.size })
         assertEquals((1..95).toList(), pages.flatten().map { (it as SearchPlanKey.Ayah).number })
-        assertEquals(95, plan.counts.total)
+        assertEquals(95, plan.totalResults)
     }
 
     @Test
@@ -123,5 +147,35 @@ class SearchPlanTest {
         val rows = listOf(row(4, true), row(9, false), row(2, true))
         val (hits, _) = orderSearchHits(emptyList(), rows, emptyList(), limit = 10)
         assertEquals(listOf(2, 4, 9), hits.filterIsInstance<SearchHit.AyahHit>().map { it.ayah.number })
+    }
+
+    @Test
+    fun `a row carrying a translation and a meaning keeps both on its key`() {
+        val hit = SearchHit.AyahHit(
+            ayah = Ayah(5, 1, 5, "1:5", "text"),
+            arabicMatchedWords = emptySet(),
+            translation = TranslationHit("p", "Pack", "text", emptyList(), emptyList()),
+            wordMeaning = "mercy",
+        )
+        val plan = searchPlan(
+            leading = emptyList(),
+            ayahs = listOf(
+                AyahKey(
+                    number = hit.ayah.number,
+                    translation = hit.translation != null,
+                    meaning = hit.wordMeaning != null,
+                    note = false,
+                ),
+            ),
+            tafsir = emptyList(),
+            firstAyahOf = ::firstAyah,
+        )
+        val key = plan.keys.single() as SearchPlanKey.Ayah
+        assertTrue("the translation evidence is kept", key.translation)
+        assertTrue("the meaning evidence is kept", key.meaning)
+        assertFalse(key.arabic)
+        assertEquals(1, plan.totalResults)
+        assertEquals(1, plan.counts.translation)
+        assertEquals(1, plan.counts.words)
     }
 }

@@ -5,6 +5,69 @@ summarized on the [front page](README.md); the releases before it are written
 in full below. The reason a decision was made lives in the KDoc beside the code
 it decided, tagged `owner decision`, and in `git log`.
 
+## 24.4
+
+**24.4 (versionCode 246).** Search shows its first page before it has read
+the rest (owner decision, 24.4). A search used to build two hundred complete
+rows before drawing one: the ayahs, their words, their translations, and a
+tafsir excerpt for every passage, and only then the list. It now answers
+with keys, orders them once, and reads the text of the forty rows the reader
+is holding; the next page is asked for while the list is still moving. The
+cap is gone, so every match is reachable, and the count is the whole answer's:
+"602 matches", not "Showing the first 200 matches". A superseded query now
+stops inside SQLite instead of finishing beside the new one, the pause before
+a query runs is 40 ms instead of 120, and a typed reference or a query the
+sheet has already answered is drawn without a search at all.
+
+Measured on `quran_phone` against the rebuilt packs, median of five: a typed
+reference 4 ms, `mercy` with every source 66 ms, the broad word `the` 107 ms
+to the first page. The same `mercy` search on 24.3's own code, measured from
+its commit in a worktree, took 1,985 ms. A page is forty rows, and paging is
+stable: a row never appears twice, and an ayah three sources matched is one
+row counted once.
+
+The seven searchable packs were rebuilt and republished (owner decision,
+24.4). Their indexes now use SQLite's unicode61 tokenizer, so a Bangla danda
+is a word boundary and a phrase whose words straddle one is found; a tafsir
+is indexed from the prose a reader can see rather than from its HTML; and the
+vocabulary a suggestion is chosen from is written at build time instead of
+counted on the phone. Each pack carries a search schema stamp, and the app
+answers an older pack in its own language, so nothing was rebuilt on a device
+and no reader had to download anything to keep their library. `content/quran.db`
+is untouched at `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`.
+The core pack is version 10, Saheeh is 1.1.2+3, Al-Bayan is 1.0.2, both
+tafsirs are QUL 2, and both word lists are QUL 4; their Release tags are new,
+and an installed tafsir or word list refreshes on unmetered Wi-Fi.
+
+Word meanings ask for distinct ayahs now, which fixed a page that underfilled:
+the first eight hundred gloss rows for `the` reached only 178 ayahs. Arabic
+one-letter words are searches, so `ق` finds Surah Qaf, and such a term is
+asked exactly rather than as a prefix. Query bounds are counted in code
+points, so a pasted character can never be cut in half.
+
+The gates are the whole JVM suite, 687 tests across 112 classes, `checkdb`,
+`search`, `storecards --check`, `graphic --check`, lint, and `assembleDebug`,
+green on this machine. `search` reports seven packs on search schema 2 and
+5 of 5 punctuation phrases passed in the Bangla pack. The accessibility leg
+ran on `quran_phone` because `feature-search` changed: 10 tests across the
+four classes, no failures and no skips. `ContentSearchTest` ran 38 tests on
+the phone against the rebuilt packs and passed, now through the new index
+path; the search UI classes ran 19 and passed. The store's search frame was
+captured again after the rebuild and its card recomposed; the other frames
+stand.
+
+The signed bundle comes from `build` run 46367035647, green on `main` for the
+commit `80c35f55`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.4-vc246.aab` has SHA-256
+`dff78c3ea47e733207350ecc30c9dfc70745d75cd637cd04cfee93aed33538b0`.
+`jarsigner` reads `jar verified`, the manifest carries `24.4` and declares
+`246`, and the bundle records the commit `80c35f55`. It carries the new core
+and translation packs themselves: `core.db` is 12,144,640 bytes, `2a42352b`
+for Saheeh, and `a59b2582` for Al-Bayan. The upload certificate is the same
+key 21.4 through 24.3 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+
 ## 24.3
 
 **24.3 (versionCode 245).** The store has a new face, and it is drawn rather

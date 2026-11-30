@@ -412,7 +412,68 @@ class ContentSearchTest {
             "the matched meaning must be shown",
             results.hits.filterIsInstance<SearchHit.AyahHit>().any { !it.wordMeaning.isNullOrBlank() },
         )
+        assertTrue(
+            "the word evidence covers the rows the page drew",
+            results.counts.words >= results.hits.filterIsInstance<SearchHit.AyahHit>().size,
+        )
     }
+
+/**
+ * A row's evidence is read with the grammar that found it.
+ *
+ * The meaning was once re-tested with a substring after the index had
+ * already matched the ayah, so a row could be a result with no gloss on it.
+ * Finding and evidence now ask one question (owner decision, 24.4).
+ */
+@Test
+fun aWordMeaningResultKeepsItsGlossAndItsWords() = runBlocking {
+    val results = content.search(
+        request("mercy", translations = false, tafsir = false, limit = SearchPage.SIZE),
+    )
+    val rows = results.hits.filterIsInstance<SearchHit.AyahHit>()
+    assertTrue("a word meaning must match", rows.isNotEmpty())
+    for (row in rows) {
+        assertNotNull("a meaning row must carry its gloss: " + row.ayah.verseKey, row.wordMeaning)
+        assertTrue(
+            "a meaning row must carry the words that earned it: " + row.ayah.verseKey,
+            row.matchedWordText.isNotEmpty(),
+        )
+    }
+}
+
+/**
+ * A missing word list must not cost a reader their suggestions.
+ *
+ * The sheet always warms one vocabulary. When the reader has no word list
+ * for their language on the device, the translations and the surah names
+ * still answer, because those are the words they typed (owner decision,
+ * 24.4).
+ */
+@Test
+fun aMissingWordPackStillSuggestsAWord() = runBlocking {
+    val packs = content.packs().filter { it.installed }
+    content.warmSuggestion(
+        translations = packs.filter { it.type == PackType.Translation }.map { it.id },
+        wordsPack = "words-none-on-this-device",
+        sources = SearchSources.ALL,
+    )
+    val results = content.search(request("mrecy", tafsir = false, limit = 20))
+    val suggestion = results.suggestion
+    assertNotNull("a misspelling is still offered back without a word list", suggestion)
+    assertEquals("mercy", suggestion?.word)
+}
+
+@Test
+fun aMissingWordPackStillSuggestsASurahName() = runBlocking {
+    val packs = content.packs().filter { it.installed }
+    content.warmSuggestion(
+        translations = packs.filter { it.type == PackType.Translation }.map { it.id },
+        wordsPack = "words-none-on-this-device",
+        sources = SearchSources.ALL,
+    )
+    val results = content.search(request("bakara", tafsir = false, limit = 20))
+    assertEquals("Al-Baqarah", results.suggestion?.word)
+}
 
     @Test
     fun tafsirPacksAreSearchableWhenEnabled() = runBlocking {
@@ -543,7 +604,7 @@ class ContentSearchTest {
         val results = content.search(
             request("ق", translations = false, tafsir = false, limit = SearchPage.SIZE),
         )
-        assertTrue("ق must be a search the field accepts", results.counts.total > 0)
+        assertTrue("ق must be a search the field accepts", results.totalResults > 0)
         assertTrue(
             "and it must find Surah Qaf's opening verses: ${results.hits}",
             results.hits.filterIsInstance<SearchHit.AyahHit>()
@@ -588,12 +649,20 @@ class ContentSearchTest {
     @Test
     fun everythingReportsWhereItMatched() = runBlocking {
         val results = content.search(request("mercy"))
-        assertTrue("the counts must add up", results.counts.total > 0)
+        assertTrue("the answer must hold rows", results.totalResults > 0)
         val sources = results.counts
         assertTrue(
             "at least two sources should match a common word",
             listOf(sources.arabic, sources.translation, sources.words, sources.tafsir)
                 .count { it > 0 } >= 2,
+        )
+        assertTrue(
+            "the rows a reader holds cannot exceed the plan row count",
+            results.hits.size <= results.totalResults,
+        )
+        assertTrue(
+            "the evidence sum is a different number from the row count",
+            results.counts.evidenceHits > 0,
         )
     }
 
@@ -642,7 +711,7 @@ class ContentSearchTest {
             request("2:287", translations = false, tafsir = false)
                 .copy(sources = SearchSources(text = true, surahs = true)),
         )
-        assertEquals(0, results.counts.total)
+        assertEquals(0, results.totalResults)
         assertEquals(ReferenceNote.SurahAyahs(2, 286), results.referenceNote)
     }
 
@@ -652,7 +721,7 @@ class ContentSearchTest {
             request("999:1", translations = false, tafsir = false)
                 .copy(sources = SearchSources(text = true, surahs = true)),
         )
-        assertEquals(0, results.counts.total)
+        assertEquals(0, results.totalResults)
         assertEquals(ReferenceNote.BookSurahs(114), results.referenceNote)
     }
 
@@ -670,7 +739,7 @@ class ContentSearchTest {
         val warm = android.os.SystemClock.uptimeMillis()
         val results = content.search(request("mrecy", tafsir = false, limit = 20))
         println("SUGGEST_TIMING warm=" + (android.os.SystemClock.uptimeMillis() - warm))
-        assertEquals(0, results.counts.total)
+        assertEquals(0, results.totalResults)
         val suggestion = results.suggestion
         assertNotNull("a misspelled word must be offered back", suggestion)
         assertEquals("mercy", suggestion?.word)
@@ -689,7 +758,7 @@ class ContentSearchTest {
             sources = SearchSources.ALL,
         )
         val results = content.search(request("bakara", tafsir = false, limit = 20))
-        assertEquals(0, results.counts.total)
+        assertEquals(0, results.totalResults)
         val suggestion = results.suggestion
         assertNotNull("a misspelled surah name must be offered back", suggestion)
         assertEquals("Al-Baqarah", suggestion?.word)
