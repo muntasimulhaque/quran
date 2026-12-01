@@ -5,6 +5,119 @@ summarized on the [front page](README.md); the releases before it are written
 in full below. The reason a decision was made lives in the KDoc beside the code
 it decided, tagged `owner decision`, and in `git log`.
 
+## 24.6
+
+**24.6 (versionCode 248).** The app reaches the first ayah in about half the
+time it did, search opens on Android 7, and every place a voice is chosen
+names the whole voice and the style it is recited in (owner decision, 24.6).
+
+The launch path was measured before it was touched. The reader's settings
+file was read twice and written twice on every launch: two retired keys were
+carried by an effect whose branches were unconditional edits, and the page
+default was pinned by a second read. One read now carries both and writes
+only when there is something to carry. The bar's juz was a GROUP BY over the
+whole ayah table, nine megabytes read before the first frame could be drawn;
+the bar names one juz, so it asks one row, once when the library opens and
+once whenever the place moves. Measured on `quran_phone`, medians across
+twenty launches: the settings read 710 ms to 9 ms, and the library's open to
+the first ayah drawn 2362 ms to 1087 ms. `reportFullyDrawn` used to fire when
+the reading screen composed, which is the paper before any ayah; it now fires
+on the first frame that carries one, so every number here is the corrected
+clock.
+
+What those numbers do not say. The benchmark builds an unminified artifact,
+while the bundle Play ships is minified, so these timings describe a slower
+build than the reader receives. Time to initial display, process start to
+first frame, did not move: it is framework and Compose, not this app's own
+queries. The session's targets of 2000 ms to readable text and 1200 ms to
+first display were not met on the emulator. The remaining cost is the
+whole-surah row build, a settled decision that was left alone; whether to
+change it waits on the same measurement taken against the minified build.
+
+**Android 7 was broken and nobody could see it.** The search excerpt built its
+pattern with a Unicode script property, and Android 7.0's regex engine refuses
+that pattern. The pattern was built while `Search` initialized, so search
+threw on Android 7 the moment its sheet opened. It reads code points through
+`RichText.isArabic` now, and `NoScriptPropertyTest` fails the build if a
+script property returns to any pattern.
+
+**The chooser names the whole voice.** Both recordings are murattal, a fact
+the pack databases and the About credits already carried and the chooser
+never said. The catalog now carries each reciter's whole name and its style,
+built by `tools/`, and the listening panel, the download offer's own chooser,
+and the Reciters page read it: Mahmoud Khalil Al-Husary over Murattal, in
+English and in the Bangla the About page already used. The pill and the
+notification keep the short name, because that row is one line of words. The
+catalog gained exactly eight lines, and every pack hash, size, tag, and URL
+is unchanged, so nothing was republished and no reader downloads anything.
+
+**The first word begins with the voice.** On 36 ayahs, 30 Husary and 6
+Minshawi, the table's first region trails the file's own measured first
+voice by up to two seconds, so the reader heard the reciter and saw nothing
+marked. The wash now begins the first word at the measured voice, which is
+the audio's number and not an alignment guess. No audio, pack, or table
+changed.
+
+**The cold tree passes its own gate.** A clean checkout ran the graphic tests
+against files the asset fetch was still writing and failed eight of them, and
+the failure named the database because a missing fixture skipped the rest of
+the copy. The test task depends on the fetch now, and a missing fixture fails
+with its own name. The scroll benchmarks resolve the activity explicitly,
+which they could not do through a launcher category alone, and both legs
+measure again.
+
+The packs are unchanged and so is the content database:
+`content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`.
+
+The signed bundle comes from `build` run 46549357024, green on `main` for the
+commit `b478b0a4`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.6-vc248.aab` has SHA-256
+`1fced4342e3499c1b05d7ff723546c6df71c6cc40338be946869b3a6394dfb56`.
+`jarsigner` reads `jar verified`, the bundle's own manifest carries `24.6`,
+and the upload certificate is the same key 21.4 through 24.5 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+It carries the same packs 24.5 did: the catalog gained four fields on each
+reciter and not one byte of a pack file moved, so `core.db` is still
+12,144,640 bytes at `fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at
+`a59b2582`.
+
+The 24.6 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
+The gates are the whole JVM suite, 707 tests across 114 classes, `checkdb`,
+`search`, `storecards --check`, `graphic --check`, lint, and
+`assembleDebug`, green on this machine. The accessibility leg ran on
+`quran_phone` because the reading, the settings module, the ui-kit, and the
+reader's chrome changed: 10 tests across the four classes, counted by the
+script, no failures and no skips.
+
+Four local platform legs ran as an audit, clean-installed on each: Android 7.0
+9 of 9, Android 10 9 of 9, Android 12 10 of 10, and Android 13 12 of 12. The
+Android 7 leg is what found the search crash. Two of its failures were the
+harness and not the app: a direct instrumented run had no screenshot folder,
+and the hour tape's test pressed Set before the tape's own scroll reported
+the new hour, so it wrote the hour the dialog opened on. The test waits for
+the tape and for the store now, and passes on both the 12 hour and the 24 hour
+clock.
+
+The store set stands. None of the eight cards shows the reciter chooser, and
+the pill is unchanged. The phone and the ten inch frames were captured again
+and compared with the committed set frame by frame: no layout region moved,
+the densest cell of every compared frame is the status bar, and what differs
+is the status bar icons, the gesture bar, and sub-pixel text antialiasing.
+The two frames that photograph a sheet differ in the sheet settle offset and
+in the timed word under the reciter, and neither is this release. The
+committed frames are the approved set and are left as they are, and
+`storecards --check` is green against them.
+
+**What changed in 24.6.** The launch reads its choices once and asks the Book
+for one juz, search opens on Android 7, the chooser names the whole voice and
+its style, and the first word's wash begins with the voice.
+
 ## 24.5
 
 **24.5 (versionCode 247).** A search result and its evidence are one answer
