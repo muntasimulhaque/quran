@@ -140,9 +140,10 @@ form factor Play asks for. Every screen inside a card is the screenshot test's
 own capture of the whole display, unedited. The card around it is the store's:
 the headline in the app's Literata, the sub-line in its Inter, the paper ground,
 the gold rule, and the device outline drawn from the theme's own colors, in the
-app's own family. The cards are English (owner decision, 22.4). This
-set was captured on this session's legs, all three form factors, and composed
-from those frames.
+app's own family. The cards are English (owner decision, 22.4). The set stands
+from the 24.5 legs: 24.6 changed the reciter chooser, which no card shows, so
+the phone and ten inch frames were captured again and compared with the
+committed set, which was left as it is, and `storecards --check` is green.
 
 - App icon: `icon-512.png`
 - Feature graphic: `feature-graphic-1024x500.png`

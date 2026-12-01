@@ -273,6 +273,20 @@ The packs are unchanged and so is the content database:
 `content/quran.db` is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`.
 
+The signed bundle comes from `build` run 46549357024, green on `main` for the
+commit `b478b0a4`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.6-vc248.aab` has SHA-256
+`1fced4342e3499c1b05d7ff723546c6df71c6cc40338be946869b3a6394dfb56`.
+`jarsigner` reads `jar verified`, the bundle's own manifest carries `24.6`,
+and the upload certificate is the same key 21.4 through 24.5 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+It carries the same packs 24.5 did: the catalog gained four fields on each
+reciter and not one byte of a pack file moved, so `core.db` is still
+12,144,640 bytes at `fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at
+`a59b2582`.
+
 The gates are the whole JVM suite, 707 tests across 114 classes, `checkdb`,
 `search`, `storecards --check`, `graphic --check`, lint, and
 `assembleDebug`, green on this machine. The accessibility leg ran on
