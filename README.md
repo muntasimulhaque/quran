@@ -287,6 +287,10 @@ reciter and not one byte of a pack file moved, so `core.db` is still
 12,144,640 bytes at `fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at
 `a59b2582`.
 
+The 24.6 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 The gates are the whole JVM suite, 707 tests across 114 classes, `checkdb`,
 `search`, `storecards --check`, `graphic --check`, lint, and
 `assembleDebug`, green on this machine. The accessibility leg ran on
