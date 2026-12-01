@@ -341,8 +341,8 @@ android {
         // (owner decision, 11.7).
         minSdk = 24
         targetSdk = 37
-        versionCode = 249
-        versionName = "24.7"
+        versionCode = 250
+        versionName = "24.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -5,6 +5,92 @@ summarized on the [front page](README.md); the releases before it are written
 in full below. The reason a decision was made lives in the KDoc beside the code
 it decided, tagged `owner decision`, and in `git log`.
 
+## 24.7
+
+**24.7 (versionCode 249).** The Book's own map is a gate now, playback's two
+shared-state races are closed, and the build Play ships is measured for the
+first time (owner decision, 24.7).
+
+**The map is pinned.** `checkdb` proves the 114 surahs' verse counts, the
+thirty juz openings, the fifteen sajdah ayahs and their types, and the bounds
+of hizb, rub, manzil, and ruku, at every release. The gates it already ran
+prove the database is built as the pipeline builds it; this one proves the map
+it carries is the Book's own, so a metadata refresh that moved a boundary
+cannot ship silently. Every number was checked against the committed database
+and the standard references before it was written down, and every one of them
+was right, which is why they can be pinned.
+
+**The audit behind it.** This session read the content as content rather than
+as rows: the per-surah counts against the Hafs list, the running order, the
+juz, the sajdah ayahs, the word counts and positions, the tajweed code
+lengths, the bismillah rule, the Saheeh 3:32 erratum, the Bangla notes, and
+both tafsir packs. QUL's changelog was read whole against every dataset the
+manifest pins. Nothing was wrong, and the two words QUL fixed elsewhere were
+photographed to be sure of them (see the font below).
+
+**Two races in the player.** The pill's surah names were written from
+whichever worker built a playlist, and two builds can overlap, so the map is
+the concurrent one now. A window that closed while the player was still
+connecting left the finished controller with no one to release it: cancelling
+the future cancels the connection, and the listener refuses a player whose
+caller is gone. Neither can be reached by a JVM test, so the phone's own
+playback classes carry them.
+
+**The font stays, and the reason is written down.** QUL's changelog carries
+no update to the Unicode Hafs face the app ships. The two font fixes it lists
+are to the QPC V1 page-glyph font, which is one file per printed page and
+draws each whole word as one shape; it cannot carry the tajweed colors, the
+text sizes, the word-by-word aid, or the wash. The app does not read in mushaf
+mode, so that face is not a replacement for this reading and the reading's
+face stays (owner decision, 24.7). The two words those fixes name were
+photographed on `quran_phone` in this face: at 4:122 the ت of تَجْرِي carries
+its shadda and its fatha and the print's own sukun on the ج, and nothing
+stands under the ت; at 12:78 كَبِيرًا and فَخُذْ stand as two words with a
+word's space between them.
+
+**The minified build is measured.** The 24.6 record left one question: the
+benchmark built an unminified artifact while Play ships a minified one, so
+the timings described a slower build than the reader receives. Both are
+measured now, medians of twenty cold launches on `quran_phone`, each read from
+`am start -W` and the app's own `Fully drawn` line. Minified: 3500 ms to the
+first frame and 5764 ms to the first ayah. The same release build with R8
+off: 3282 ms and 5895 ms. Minification is not the variable. The 24.6 figure
+of 1087 ms was one phase inside the app, the library's open to the first
+ayah drawn, so it is not one clock with these whole launches and is not
+compared as one. These are one emulator's numbers, read against each other
+rather than against a phone. The remaining cost is still the whole-surah row
+build; whether it becomes a paged build is the owner's decision and was not
+taken here.
+
+**The legs.** The gates are the whole JVM suite, 707 tests across 114 classes,
+`checkdb` with its new map line, `search`, `storecards --check`,
+`graphic --check`, lint, and `assembleDebug`, green on this machine. The
+accessibility leg ran on `quran_phone` because the reader's screen was
+touched: 10 tests across the four classes, counted by the script, no failures
+and no skips. `PlaybackPillTest` and `PlaybackNotificationTest` ran on the
+phone because the player changed: 49 tests, no failures.
+
+The signed bundle comes from `build` run 46599224504, green on `main` for the
+commit `f509ac5a`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.7-vc249.aab` has SHA-256
+`9e92a4d361668e82e7cf55b5d5afb50321ac91b21ce6cf769a77818f9cdc82a6`.
+`jarsigner` verifies it and names the signer `CN=Count & Play Admin`: the
+upload certificate is the same key 21.4 through 24.6 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 249 and versionName 24.7, and the
+bundle's manifest carries the same name. Nothing about the content moved: it
+carries the same packs 24.6 did, so `core.db` is still 12,144,640 bytes at
+`fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at `a59b2582`, and
+`content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`.
+No visible surface changed, so the store set stands and `storecards --check`
+is green against it.
+
+The 24.7 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 ## 24.6
 
 **24.6 (versionCode 248).** The app reaches the first ayah in about half the
