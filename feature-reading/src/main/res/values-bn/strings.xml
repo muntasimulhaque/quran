@@ -73,7 +73,7 @@
     <string name="reading_grammar_pos_correction_particle">ইস্তিদরাক (সংশোধনসূচক অব্যয়)</string>
     <string name="reading_grammar_pos_answer_particle">জাওয়াব (উত্তরসূচক অব্যয়)</string>
     <string name="reading_grammar_pos_opening_particle">ইবতিদা (সূচনাসূচক অব্যয়)</string>
-    <string name="reading_grammar_pos_explanation_particle">তাফসির (ব্যাখ্যাসূচক অব্যয়)</string>
+    <string name="reading_grammar_pos_explanation_particle">তাফসীর (ব্যাখ্যাসূচক অব্যয়)</string>
     <string name="reading_grammar_pos_future_particle">ইস্তিকবাল (ভবিষ্যৎসূচক অব্যয়)</string>
     <string name="reading_grammar_pos_urging_particle">তাহদিদ (উৎসাহসূচক অব্যয়)</string>
     <string name="reading_grammar_pos_surprise_particle">ফাজাআ (আকস্মিকতাসূচক অব্যয়)</string>
@@ -90,7 +90,7 @@
     <string name="reading_grammar_pos_demonstrative">ইশারাবাচক ইসম</string>
     <string name="reading_grammar_pos_conditional_particle">শর্তসূচক অব্যয়</string>
     <string name="reading_grammar_pos_place_adverb">যারফে মাকান (স্থানবাচক)</string>
-    <string name="reading_grammar_pos_verbal_noun">মাসদার (ক্রিয়াবিশেষ্য)</string>
+    <string name="reading_grammar_pos_verbal_noun">মাসদার (ভাববাচক বিশেষ্য)</string>
     <string name="reading_grammar_pos_restriction_particle">হাসর (সীমাবদ্ধতাসূচক অব্যয়)</string>
     <string name="reading_grammar_pos_passive_participle">ইসমে মাফউল (কর্মবাচক বিশেষ্য)</string>
     <string name="reading_grammar_pos_interrogative_particle">ইস্তিফহাম (প্রশ্নবাচক অব্যয়)</string>

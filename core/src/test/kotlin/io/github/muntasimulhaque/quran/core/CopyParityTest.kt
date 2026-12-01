@@ -19,6 +19,10 @@ import java.io.File
  * one answer, and no exception stands: the one phrase that used to be allowed
  * apart now reads the same in both modules, so the list of differences the
  * app may say twice on purpose is empty.
+ *
+ * The Bangla word for tafsir is `তাফসীর` everywhere, the register the
+ * religious publishing of Bangladesh uses, chosen over the modern
+ * `তাফসির` so the app says the word one way (owner decision, 24.8).
  */
 class CopyParityTest {
 

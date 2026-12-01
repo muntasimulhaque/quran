@@ -18,7 +18,7 @@
     <string name="settings_daily_off">প্রতিদিনের আয়াত বন্ধ আছে</string>
     <string name="settings_daily_blocked">আপনার ফোন এই অ্যাপের নোটিফিকেশন দেখাচ্ছে না, তাই প্রতিদিনের আয়াত আসবে না।</string>
     <string name="settings_daily_blocked_action">নোটিফিকেশন সেটিংস</string>
-    <string name="settings_daily_no_notification_screen">আপনার ফোন এই অ্যাপের নোটিফিকেশন দেখাচ্ছে না, আর এই ফোনে তা বদলানোর কোনো পর্দা নেই, তাই প্রতিদিনের আয়াত আসবে না।</string>
+    <string name="settings_daily_no_notification_screen">আপনার ফোন এই অ্যাপের নোটিফিকেশন দেখাচ্ছে না, আর এই ফোনে তা বদলানোর কোনো স্ক্রিন নেই, তাই প্রতিদিনের আয়াত আসবে না।</string>
     <string name="settings_daily_picker_title">কখন আসবে</string>
     <string name="settings_daily_picker_hour">ঘণ্টা</string>
     <string name="settings_daily_picker_around">আয়াতটি এই ঘণ্টার আশেপাশেই আসবে।</string>
@@ -39,7 +39,7 @@
     <!-- রিডার যে উচ্চারণগুলো ডাউনলোড করেছে, তিলাওয়াতকারীর পাতার নিজের দরজার
          আকারে: সূরার সংখ্যা, আর প্রতিটি সূরার নিজের মুছুন। -->
     <string name="settings_pronunciation_label">ডাউনলোড করা উচ্চারণ (%1$d)</string>
-    <string name="settings_pronunciation_remove">%1$s-এর উচ্চারণ মুছুন</string>
+    <string name="settings_pronunciation_remove">%1$s সূরার উচ্চারণ মুছুন</string>
     <string name="settings_tajweed_title">তাজবীদ রঙ</string>
     <string name="settings_tajweed_lead">প্রতিটি রঙ এক দল নিয়ম, পড়ারই একটি শব্দে দেখানো।</string>
 
@@ -136,7 +136,7 @@
     <string name="settings_tajweed_family_idgham">ইদগাম</string>
     <string name="settings_tajweed_family_madda">মাদ</string>
     <string name="settings_tajweed_rule_ham_wasl">হামযাতুল ওয়াসল</string>
-    <string name="settings_tajweed_rule_ham_wasl_note">সংযোগ-হামযা; পরের শব্দের সাথে মিলিয়ে পড়লে উচ্চারিত হয় না।</string>
+    <string name="settings_tajweed_rule_ham_wasl_note">আগের শব্দের সাথে মিলিয়ে পড়লে সংযোগ-হামযা উচ্চারিত হয় না।</string>
     <string name="settings_tajweed_rule_laam_shamsiyah">লাম শামসিয়্যাহ</string>
     <string name="settings_tajweed_rule_laam_shamsiyah_note">সূর্য-হরফের আগে লাম উচ্চারিত হয় না; পরের হরফ দ্বিগুণ হয়।</string>
     <string name="settings_tajweed_rule_slnt">নিরব</string>
@@ -148,9 +148,9 @@
     <string name="settings_tajweed_rule_ikhafa">ইখফা</string>
     <string name="settings_tajweed_rule_ikhafa_note">ইখফার হরফের আগে নূন বা তানবীন লুকিয়ে হালকা নাসিক্য শব্দে পড়া।</string>
     <string name="settings_tajweed_rule_ikhafa_shafawi">ইখফা শাফাবি</string>
-    <string name="settings_tajweed_rule_ikhafa_shafawi_note">বاء-এর আগে মীম লুকিয়ে হালকা নাসিক্য শব্দে পড়া।</string>
+    <string name="settings_tajweed_rule_ikhafa_shafawi_note">বা হরফের আগে মীম লুকিয়ে হালকা নাসিক্য শব্দে পড়া।</string>
     <string name="settings_tajweed_rule_iqlab">ইকলাব</string>
-    <string name="settings_tajweed_rule_iqlab_note">বاء-এর আগে নূন বা তানবীনকে মীমে পরিণত করা।</string>
+    <string name="settings_tajweed_rule_iqlab_note">বা হরফের আগে নূন বা তানবীনকে মীমে পরিণত করা।</string>
     <string name="settings_tajweed_rule_idgham_ghunnah">ইদগাম (গুন্নাহসহ)</string>
     <string name="settings_tajweed_rule_idgham_ghunnah_note">নূন বা তানবীনকে পরের হরফে নাসিক্য শব্দসহ মিলিয়ে দেওয়া।</string>
     <string name="settings_tajweed_rule_idgham_wo_ghunnah">ইদগাম (গুন্নাহ ছাড়া)</string>
