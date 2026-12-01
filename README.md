@@ -270,6 +270,23 @@ committed. The new frames differ from the old ones by 0.10 to 0.48 percent of
 their pixels, which is the size of the interface's own small changes since
 24.4 and not a new surface.
 
+**The bundle.** The signed bundle comes from `build` run 46687511659, green on
+`main` for the commit `753e6de0`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.8-vc250.aab` has SHA-256
+`f5a2c3667db807c01b23d4a90a90d5c8e6e777179faf9e5ba39df33491b40353`.
+`jarsigner` verifies it and names the signer `CN=Count & Play Admin`: the
+upload certificate is the same key 21.4 through 24.7 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 250 and versionName 24.8, and the
+bundle's manifest carries the same name. Nothing about the content moved: it
+carries the same packs 24.7 did, so `core.db` is still 12,144,640 bytes at
+`fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at `a59b2582`, and
+`content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`. The store
+set is current with this build and is not standing from an earlier release:
+every frame and every card in it was captured and composed in this session.
+
 **What changed in 24.8.** The Bangla interface is audited end to end, its
 six wrong or unclear sentences are set right, the word তাফসীর is spelled one way
 everywhere, and the store set is captured again at all three form factors.
