@@ -149,6 +149,13 @@ val KitabBody = FontFamily(Font(R.font.kitab_regular))
  * one the reading, the basmalah, and the word-by-word aid are drawn in. It is
  * a font file rather than a resource, so it is loaded from the assets; use
  * [rememberHafs] to get the family on a surface that shows an ayah.
+ *
+ * The Complex's Unicode face is the reading's face, and it is current:
+ * QUL's changelog, read whole in the 24.7 audit, carries no fix for it.
+ * The QPC "V1" font is a different kind of thing, one glyph font per
+ * printed page that draws each whole word as a single shape, so it cannot
+ * carry the tajweed colors, the text sizes, or the flowing reading, and it
+ * is not a replacement for this face (owner decision, 24.7).
  */
 @Composable
 fun rememberHafs(): FontFamily {

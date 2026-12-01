@@ -109,6 +109,7 @@ class CheckDb(private val root: File) {
             failures += checkWordGrammar(connection)
             failures += checkSkeleton(connection)
             failures += checkSurahNames(connection)
+            failures += checkBookMap(connection)
             failures += checkRecitationSegments(connection, catalogReciters)
             failures += checkBundledAudio(connection)
             // Every pack must cover every ayah, or the reader would meet a
@@ -700,6 +701,103 @@ class CheckDb(private val root: File) {
         println("checkdb: ${found.size} bundled ayah file(s) match the database's surah 1 paths")
         return 0
     }
+
+    /**
+     * The Book's own map, pinned as a fact the gate proves at every release:
+     * the 114 surahs' verse counts, the thirty juz openings, the fifteen
+     * sajdah ayahs with their types, and the bounds of hizb, rub, manzil, and
+     * ruku. The gates above prove the database is built as the pipeline
+     * builds it; this one proves the map it carries is the Book's own, so a
+     * metadata refresh that moved a boundary cannot ship silently
+     * (owner decision, 24.7).
+     *
+     * The numbers are the Hafs count, the standard thirty juz openings, and the
+     * fifteen sajdah ayahs of the mushaf, verified ayah by ayah against the
+     * committed database in the 24.7 audit before they were written down here.
+     */
+    private fun checkBookMap(connection: java.sql.Connection): Int {
+        var failures = 0
+        val counts = HashMap<Int, Int>(128)
+        connection.each("SELECT surah, COUNT(*) FROM ayah GROUP BY surah ORDER BY surah") { rs ->
+            counts[rs.getInt(1)] = rs.getInt(2)
+        }
+        if (counts.size != 114) {
+            println("checkdb: the ayah table names ${counts.size} surahs, expected 114")
+            failures++
+        }
+        for (surah in 1..114) {
+            val expected = canonicalSurahAyahs[surah - 1]
+            if (counts[surah] != expected) {
+                println("checkdb: surah $surah has ${counts[surah]} ayahs, expected $expected")
+                failures++
+            }
+        }
+        val juzOpens = ArrayList<Pair<Int, Int>>(30)
+        connection.each("SELECT juz, surah, ayah FROM ayah GROUP BY juz ORDER BY juz") { rs ->
+            juzOpens.add(rs.getInt(2) to rs.getInt(3))
+        }
+        if (juzOpens != canonicalJuzOpens.toList()) {
+            println("checkdb: the thirty juz openings do not match the Book's own map")
+            failures++
+        }
+        val broken = connection.scalarLong(
+            "SELECT COUNT(*) FROM (SELECT juz, LAG(juz) OVER (ORDER BY number) p FROM ayah) " +
+                "WHERE p IS NOT NULL AND (juz < p OR juz > p + 1)",
+        )
+        if (broken != 0L) {
+            println("checkdb: $broken ayah(s) break the juz order along the Book")
+            failures++
+        }
+        val sajdah = ArrayList<Triple<Int, Int, String>>(15)
+        connection.each(
+            "SELECT surah, ayah, sajdah_type FROM ayah WHERE sajdah > 0 ORDER BY number",
+        ) { rs -> sajdah.add(Triple(rs.getInt(1), rs.getInt(2), rs.getString(3) ?: "")) }
+        if (sajdah != canonicalSajdah) {
+            println("checkdb: the fifteen sajdah ayahs or their types do not match the Book's own map")
+            failures++
+        }
+        val outside = connection.scalarLong(
+            "SELECT COUNT(*) FROM ayah WHERE juz NOT BETWEEN 1 AND 30 " +
+                "OR hizb NOT BETWEEN 1 AND 60 OR rub NOT BETWEEN 1 AND 240 " +
+                "OR manzil NOT BETWEEN 1 AND 7 OR ruku NOT BETWEEN 1 AND 558",
+        )
+        if (outside != 0L) {
+            println("checkdb: $outside ayah(s) carry a bound outside the Book's own")
+            failures++
+        }
+        if (failures == 0) {
+            println("checkdb: the Book's own map is pinned: 114 surahs, 30 juz, 15 sajdah")
+        }
+        return failures
+    }
+
+    /** The Hafs verse count of each surah, in the Book's order. */
+    private val canonicalSurahAyahs = intArrayOf(
+        7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99,
+        128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34,
+        30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29,
+        18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12,
+        30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25,
+        22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9,
+        5, 4, 7, 3, 6, 3, 5, 4, 5, 6,
+    )
+
+    /** The thirty juz openings, each the first surah:ayah of its juz. */
+    private val canonicalJuzOpens = arrayOf(
+        1 to 1, 2 to 142, 2 to 253, 3 to 93, 4 to 24, 4 to 148, 5 to 82, 6 to 111,
+        7 to 88, 8 to 41, 9 to 93, 11 to 6, 12 to 53, 15 to 1, 17 to 1, 18 to 75,
+        21 to 1, 23 to 1, 25 to 21, 27 to 56, 29 to 46, 33 to 31, 36 to 28,
+        39 to 32, 41 to 47, 46 to 1, 51 to 31, 58 to 1, 67 to 1, 78 to 1,
+    )
+
+    /** The fifteen sajdah ayahs with their sajdah type. */
+    private val canonicalSajdah = listOf(
+        Triple(7, 206, "optional"), Triple(13, 15, "optional"), Triple(16, 50, "optional"),
+        Triple(17, 109, "optional"), Triple(19, 58, "optional"), Triple(22, 18, "optional"),
+        Triple(22, 77, "optional"), Triple(25, 60, "optional"), Triple(27, 26, "optional"),
+        Triple(32, 15, "required"), Triple(38, 24, "optional"), Triple(41, 38, "required"),
+        Triple(53, 62, "required"), Triple(84, 21, "optional"), Triple(96, 19, "required"),
+    )
 }
 
 // The head gate's two distances. Two seconds is a voice the table cannot

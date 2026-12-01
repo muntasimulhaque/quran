@@ -850,7 +850,7 @@ fun ReaderScreen(
                             // away: the paused recitation, a failure, the offer.
                             // It never silences a playing recitation, and never
                             // aborts a package on its way
-                            // (owner decision, 9.4). 
+                            // (owner decision, 9.4).
                             putAwayRaised()
                             touch++
                         },

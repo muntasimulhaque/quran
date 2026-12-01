@@ -193,7 +193,9 @@ class PlaybackController(
      * every player event. A name is read once per surah, and the map holds at
      * most the 114 names (owner decision, this version).
      */
-    private val placeNames = mutableMapOf<Int, String>()
+    // Written from whichever IO coroutine builds a playlist, and builds may
+    // overlap, so the map is the concurrent one (owner decision, 24.7).
+    private val placeNames = java.util.concurrent.ConcurrentHashMap<Int, String>()
 
     /**
      * Each ayah's number inside its surah, indexed by its running number, and
@@ -1097,6 +1099,12 @@ class PlaybackController(
                     },
                 )
                 .buildAsync()
+            // A window that closes while the connection is still being made must
+            // not leave a finished controller behind with no one to release it:
+            // cancelling the future releases the pending controller, and the
+            // listener below refuses a player whose caller is gone
+            // (owner decision, 24.7).
+            continuation.invokeOnCancellation { future.cancel(false) }
             future.addListener(
                 {
                     try {
@@ -1107,6 +1115,10 @@ class PlaybackController(
                             // the last session was being heard.
                             it.setPlaybackSpeed(speed)
                             applyEndOfAudio(it, end)
+                        }
+                        if (!continuation.isActive) {
+                            player.release()
+                            return@addListener
                         }
                         controller = player
                         _state.value = _state.value.copy(connected = true, speed = speed)
