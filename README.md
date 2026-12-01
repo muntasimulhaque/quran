@@ -287,6 +287,10 @@ carries the same packs 24.7 did, so `core.db` is still 12,144,640 bytes at
 set is current with this build and is not standing from an earlier release:
 every frame and every card in it was captured and composed in this session.
 
+The 24.8 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 **What changed in 24.8.** The Bangla interface is audited end to end, its
 six wrong or unclear sentences are set right, the word তাফসীর is spelled one way
 everywhere, and the store set is captured again at all three form factors.
