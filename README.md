@@ -273,8 +273,19 @@ touched: 10 tests across the four classes, counted by the script, no failures
 and no skips. `PlaybackPillTest` and `PlaybackNotificationTest` ran on the
 phone because the player changed: 49 tests, no failures.
 
-The packs are unchanged and so is the content database: `content/quran.db` is
-untouched at
+The signed bundle comes from `build` run 46599224504, green on `main` for the
+commit `f509ac5a`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.7-vc249.aab` has SHA-256
+`9e92a4d361668e82e7cf55b5d5afb50321ac91b21ce6cf769a77818f9cdc82a6`.
+`jarsigner` verifies it and names the signer `CN=Count & Play Admin`: the
+upload certificate is the same key 21.4 through 24.6 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 249 and versionName 24.7, and the
+bundle's manifest carries the same name. Nothing about the content moved: it
+carries the same packs 24.6 did, so `core.db` is still 12,144,640 bytes at
+`fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at `a59b2582`, and
+`content/quran.db` is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`.
 No visible surface changed, so the store set stands and `storecards --check`
 is green against it.
