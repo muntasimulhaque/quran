@@ -14,7 +14,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 24.5 (versionCode 247)
+Version: 24.6 (versionCode 248)
 
 ## Listing
 
