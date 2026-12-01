@@ -258,8 +258,8 @@ failures and no skips. `BanglaCaptureTest` photographed the Bangla interface
 on the same phone.
 
 **The store set is current again.** The committed frames were captured at 24.4,
-and three releases since then moved a visible surface, so the set the store
-shows was older than the app. The 24.7 record's own line, that no visible
+and two releases since then, 24.5 and 24.6, moved a visible surface, so the
+set the store shows was older than the app. The 24.7 record's own line, that no visible
 surface had changed and the set stood, was true of 24.7 alone and could not
 see that the set had already been standing through 24.5 and 24.6. All three
 form factors are captured now, each from a clean install: the phone at
