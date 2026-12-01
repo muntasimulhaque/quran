@@ -290,6 +290,10 @@ carries the same packs 24.6 did, so `core.db` is still 12,144,640 bytes at
 No visible surface changed, so the store set stands and `storecards --check`
 is green against it.
 
+The 24.7 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 **What changed in 24.7.** The Book's own map is a release gate, the player's
 two shared-state races are closed, the reading's face is kept with the reason
 recorded beside it, and the minified build is measured against the unminified
