@@ -247,6 +247,10 @@ Nothing about the content moved: `content/quran.db` is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 packs are the ones 1.0 shipped.
 
+The 1.1 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 **What changed in 1.1.** The app icon and the store's feature graphic wear the
 cover's palette, and the mark stands one step larger on the store and legacy
 tiles. The drawing's outline did not move: every path the launcher, the store
