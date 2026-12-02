@@ -248,6 +248,10 @@ The debug APK built from this commit declares versionCode 255 and versionName
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 packs are the ones 1.1 shipped.
 
+The 1.4 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 **What changed in 1.4.** Settings is quieter. A reader chooses a reciter
 without a list of downloaded surahs, their sizes, or a Remove for each one, and
 turns word meanings and pronunciation on or off with one switch. The price of
