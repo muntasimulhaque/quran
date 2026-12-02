@@ -341,8 +341,13 @@ android {
         // (owner decision, 11.7).
         minSdk = 24
         targetSdk = 37
-        versionCode = 250
-        versionName = "24.8"
+        // The name is the reader's number and it starts here: 1.0 is the
+        // first public release, and the line goes 1.1, 1.2, and on, up one
+        // tenth within the major line. The code is Play's number, and Play
+        // never lowers it: 250 was already uploaded for review, so 251 is
+        // the floor the first public release stands on (owner decision, 1.0).
+        versionCode = 251
+        versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

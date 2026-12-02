@@ -14,7 +14,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 24.8 (versionCode 250)
+Version: 1.0 (versionCode 251)
 
 ## Listing
 
@@ -268,6 +268,9 @@ What each set shows, in order:
 The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
+
+## Release notes (1.0, 240 characters)
+1.0 is the app's first public release: the Quran offline, with translation, word by word, tafsir, search, and recitation, in English and Bangla. The version starts here, and nothing about the content moved. No ads, no trackers, no accounts.
 
 ## Release notes (24.5, 335 characters)
 Search answers sooner: results appear as you type, pages open as you scroll, and every match is reachable. A reference like 2:255 opens at once, and the count above the list is the whole answer's. A matched word now always carries the evidence that found it, and Bangla punctuation separates words, so a phrase is found across a danda.

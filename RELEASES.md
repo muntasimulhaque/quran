@@ -3,7 +3,92 @@
 Every release of Quran: The Noble Book, newest first. The current release is
 summarized on the [front page](README.md); the releases before it are written
 in full below. The reason a decision was made lives in the KDoc beside the code
-it decided, tagged `owner decision`, and in `git log`.
+it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
+was the app's private pre-release line; 1.0 is the first public release on
+Google Play.
+
+## 24.8
+
+**24.8 (versionCode 250).** The Bangla interface is read end to end, six
+sentences and one word are set right, and the store set is captured again for
+the first time since 24.4 (owner decision, 24.8).
+
+**The audit.** Every string the app can say in Bangla was read against the
+English that decides it: 418 strings and 10 plurals across the eight modules
+that carry a `values-bn`, plus the pack names, credits, and licenses the
+catalog serves and the About page draws. What the audit asked of each one was
+not whether it is idiomatic but whether it is true. Six were not, or not
+clearly. The hamzat al-wasl note said the hamzah drops when the word is joined
+to the word after it, where the rule is the word before; it carried a semicolon
+the English does not have, and it now reads as one sentence shaped like its
+neighbours. The masdar chip called a verbal noun ক্রিয়াবিশেষ্য, which is no
+Bangla grammar term at all and reads as a mutilation of ক্রিয়াবিশেষণ, an
+adverb: it is a ভাববাচক বিশেষ্য. Removing a surah's pronunciation wrote
+`%1$s-এর`, a hyphenated genitive that is unmarked after a digit and wrong after
+a Bangla name, which is what the Bangla interface draws there; it names the
+surah instead. Two tajweed notes wrote the letter baa as an Arabic word inside
+Bangla script, the only Arabic script in any `values-bn`, and say বা হরফ now.
+And the one place the app called a settings screen a পর্দা, a curtain, says
+স্ক্রিন.
+
+**One word, one spelling.** The app says তাফসীর everywhere, the spelling
+Bangladesh's religious publishing uses, beside তাজবীদ, মাক্কী, and মাদানী. One
+grammar chip had drifted to the modern তাফসির, and it is the only string that
+moved on this account: the decision is recorded beside `CopyParityTest`, the
+test that holds two copies of one English sentence to one Bangla, so a later
+session reads why the register is what it is instead of reopening it.
+
+**What the audit left alone, and why.** The words a Bangla reader of the Book
+already knows were not modernized: তাজবীদ, মাক্কী, মাদানী, and the proper
+names stay as the publishing houses print them, and the grammar list keeps its
+own register (মাদি, মুদারি, তাফসিল, তাকিদ) because it is one table of Arabic
+terms and reads as one. য় stays as the two characters the files have always
+used, which draw identically, so normalizing it would be a change no reader
+could see. The ayah menu's কাজ, the tajweed notes' শব্দ for a sound, the
+theme's লাইট and ডার্ক, and the search help's কোটেশন চিহ্ন were each weighed
+and kept: every one of them is the word a reader of this app already says.
+
+**The legs.** The gates are the whole JVM suite, 707 tests across 114 classes,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, `verify`,
+`audit`, lint, and `assembleDebug`, green on this machine. The accessibility
+leg ran on `quran_phone` because the diff touches the reading's and the
+settings' strings: 10 tests across the four classes, counted by the script, no
+failures and no skips. `BanglaCaptureTest` photographed the Bangla interface
+on the same phone.
+
+**The store set is current again.** The committed frames were captured at 24.4,
+and two releases since then, 24.5 and 24.6, moved a visible surface, so the
+set the store shows was older than the app. The 24.7 record's own line, that no visible
+surface had changed and the set stood, was true of 24.7 alone and could not
+see that the set had already been standing through 24.5 and 24.6. All three
+form factors are captured now, each from a clean install: the phone at
+1080 x 1920 and 420 dpi, the 7 inch at 1200 x 1920 and 320 dpi, the 10 inch at
+2560 x 1800 and 320 dpi. The eight cards of each are composed from them by
+`storecards`, and `storecards --check` is green against the set that is
+committed. The new frames differ from the old ones by 0.10 to 0.48 percent of
+their pixels, which is the size of the interface's own small changes since
+24.4 and not a new surface.
+
+**The bundle.** The signed bundle comes from `build` run 46687511659, green on
+`main` for the commit `753e6de0`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-24.8-vc250.aab` has SHA-256
+`f5a2c3667db807c01b23d4a90a90d5c8e6e777179faf9e5ba39df33491b40353`.
+`jarsigner` verifies it and names the signer `CN=Count & Play Admin`: the
+upload certificate is the same key 21.4 through 24.7 shipped under, SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 250 and versionName 24.8, and the
+bundle's manifest carries the same name. Nothing about the content moved: it
+carries the same packs 24.7 did, so `core.db` is still 12,144,640 bytes at
+`fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at `a59b2582`, and
+`content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`. The store
+set is current with this build and is not standing from an earlier release:
+every frame and every card in it was captured and composed in this session.
+
+The 24.8 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
 
 ## 24.7
 
