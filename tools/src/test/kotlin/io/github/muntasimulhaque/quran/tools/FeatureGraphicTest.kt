@@ -107,6 +107,29 @@ class FeatureGraphicTest {
     }
 
     @Test
+    fun `the mark is the covers two tones on a transparent canvas`() {
+        // The graphic composites the mark instead of keying it out of the
+        // store icon, so the file it reads carries both tones the cover is
+        // drawn in, and its own alpha. A mark that collapses to one tone, or
+        // one that arrives opaque and blocks the field, fails here rather
+        // than on the store's face.
+        val file = File(root, FeatureGraphicPaint.MARK)
+        assertTrue("the mark is missing: ${file.path}", file.isFile)
+        val mark = ImageIO.read(file)
+        assertTrue("the mark carries no alpha", mark.colorModel.hasAlpha())
+        assertTrue(
+            "the mark is not the book's line over the stand's gold",
+            count(mark, FeatureGraphicPaint.WORD) > 100 && count(mark, FeatureGraphicPaint.GOLD) > 100,
+        )
+        assertEquals(
+            "the mark is squared off, and the drawing is wider than it is tall",
+            1.184,
+            mark.width.toDouble() / mark.height,
+            0.02,
+        )
+    }
+
+    @Test
     fun `the verse is the databases own row and its translation is the shipped English`() {
         val verse = FeatureGraphic.Verse.read(root)
         assertEquals("the graphic quotes another surah", 96, verse.surah)
@@ -233,6 +256,17 @@ class FeatureGraphicTest {
         }
     }
 
+    /** Pixels of one exact tone: the drawing's own fill, not its edges. */
+    private fun count(image: BufferedImage, rgb: Int): Int {
+        var total = 0
+        for (y in 0 until image.height) {
+            for (x in 0 until image.width) {
+                if ((image.getRGB(x, y) and 0xFFFFFF) == (rgb and 0xFFFFFF)) total++
+            }
+        }
+        return total
+    }
+
     /**
      * The ink's box, read from the field's own pixels: every pixel that is not
      * the field is a mark, which is what a crop can reach.
@@ -338,7 +372,7 @@ class FeatureGraphicCommandTest {
             FeatureGraphicPaint.LITERATA,
             FeatureGraphicPaint.INTER,
             FeatureGraphicPaint.HAFS,
-            FeatureGraphicPaint.ICON,
+            FeatureGraphicPaint.MARK,
             "content/quran.db",
         )) {
             val source = File(repositoryRoot(), relative)

@@ -280,11 +280,17 @@ object FeatureGraphicPaint {
     const val INTER = "content-assets/src/main/res/font/inter_variable.ttf"
     const val HAFS = "content/work/fonts-hafs/UthmanicHafs_V22.ttf"
 
-    /** The mark, cut from the store icon the same generator drew. */
-    const val ICON = "play-store/icon-512.png"
-
-    /** The mark's own box inside the icon: forge.py's crop of the drawing. */
-    val markBox = java.awt.Rectangle(86, 113, 340, 286)
+    /**
+     * The mark, drawn by forge.py in the cover's two tones on a transparent
+     * canvas: the store icon's own drawing, with the field left out.
+     *
+     * It used to be keyed out of the store icon by luminance, which worked
+     * while the icon was ink on paper and stops working the moment the field
+     * is a dark tone: lapis keys as a solid block. The mark is the drawing
+     * itself now, so the cover and the launcher carry one drawing at two
+     * sizes rather than two weights of it (owner decision, 1.1).
+     */
+    const val MARK = "play-store/mark.png"
 
     /**
      * The one arrangement's measures, in store pixels.
@@ -673,39 +679,24 @@ object FeatureGraphicPaint {
     }
 
     /**
-     * The mark, recolored to the field's word.
+     * The mark, read as the drawing it is.
      *
-     * The icon's own luminance is read as alpha, exactly as forge.py turns
-     * the drawing into ink, so the graphic and the launcher carry one drawing
-     * at two sizes rather than two weights of it (owner decision, 24.3).
+     * The file carries its own alpha and its own two tones, so the graphic
+     * composites it over the field instead of recoloring a crop. A palette
+     * that moves in forge.py moves here on the same emit, and a missing file
+     * is a failure and not a blank space on the store's face (owner decision,
+     * 1.1).
      */
     private fun mark(root: File): BufferedImage {
-        val file = File(root, ICON)
+        val file = File(root, MARK)
         if (!file.isFile) {
-            throw IllegalStateException("the store icon is missing: ${file.path}")
+            throw IllegalStateException("the mark is missing: ${file.path}")
         }
-        val icon = ImageIO.read(file)
-            ?: throw IllegalStateException("the store icon is not an image: ${file.path}")
-        if (icon.width < markBox.x + markBox.width || icon.height < markBox.y + markBox.height) {
-            throw IllegalStateException(
-                "the store icon is ${icon.width}x${icon.height} and the mark is at " +
-                    "${markBox.x},${markBox.y} ${markBox.width}x${markBox.height}",
-            )
+        val image = ImageIO.read(file)
+            ?: throw IllegalStateException("the mark is not an image: ${file.path}")
+        if (!image.colorModel.hasAlpha()) {
+            throw IllegalStateException("the mark carries no alpha: ${file.path}")
         }
-        val crop = icon.getSubimage(markBox.x, markBox.y, markBox.width, markBox.height)
-        val ink = BufferedImage(crop.width, crop.height, BufferedImage.TYPE_INT_ARGB)
-        for (y in 0 until crop.height) {
-            for (x in 0 until crop.width) {
-                val rgb = crop.getRGB(x, y)
-                val luminance = (
-                    0.2126 * ((rgb shr 16) and 0xFF) +
-                        0.7152 * ((rgb shr 8) and 0xFF) +
-                        0.0722 * (rgb and 0xFF)
-                    ) / 255.0
-                val alpha = ((0.956 - luminance) / (0.956 - 0.021)).coerceIn(0.0, 1.0)
-                ink.setRGB(x, y, (WORD and 0xFFFFFF) or ((alpha * 255).roundToInt() shl 24))
-            }
-        }
-        return ink
+        return image
     }
 }

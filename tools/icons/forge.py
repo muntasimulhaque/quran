@@ -10,9 +10,12 @@
 # emit writes: app/src/main/res/drawable/ic_launcher_foreground.xml and
 # ic_launcher_monochrome.xml, ic_shortcut_mark.xml, the five mipmap legacy
 # tiles, ic_share_mark and ic_book_mark at mdpi through xxxhdpi,
-# play-store/icon-512.png.
-# The icon is rebuilt with the repo's own ink on its paper field, and the
-# feature graphic is no longer drawn here: it is `tools graphic`, which draws
+# play-store/icon-512.png, and play-store/mark.png, the transparent mark the
+# store cover composites.
+# The icon is rebuilt in the cover's three tones: the paper line, the night's
+# gold, and the ultramarine field. The drawing's outline is the owner's and
+# has not moved; only the tones and the tiles' span did (owner decision, 1.1).
+# The feature graphic is not drawn here: it is `tools graphic`, which draws
 # it from the content database (owner decision, 24.3).
 # The drawing traces the owner's reference set: the pages are sail arcs
 # diving into a spine that ends at the V where the two pages meet, each
@@ -22,6 +25,9 @@
 import math, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
+# The repository, from this file: tools/icons/forge.py -> the root.
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 INK   = (41, 38, 34)      # #292622
 GOLD  = (133, 110, 24)    # #856E18
 PAPER = (251, 249, 244)   # #FBF9F4
@@ -29,6 +35,20 @@ LAPIS = (31, 61, 118)     # #1F3D76
 NIGHT_GOLD = (220, 184, 112)  # #DCB870, the night page's gold
 MUTED = (93, 90, 85)      # #5D5A55
 WHITE = (255, 255, 255)
+
+# The icon's ground, its line, and its stand, for every surface that carries
+# the mark in the cover's palette: the launcher's layers, the legacy tiles,
+# the store icon, and the transparent mark the feature graphic composites.
+# The shape is the drawing it has always been; only the three materials are
+# the icon's own. The field is the action color the app was measured into,
+# 22.1's ultramarine, 10.0:1 against the paper the book wears; the stand is
+# the night page's gold, 5.6:1 on that field, where the day gold on lapis is
+# 2.1:1 and reads as a shadow. The share card keeps the ink, because the card
+# is paper and a lapis field on its foot would shout; the ground decides the
+# ink, the way the theme's lapis has its own night tone (owner decision, 1.1).
+ICON_FIELD = LAPIS
+ICON_LINE  = PAPER
+ICON_STAND = NIGHT_GOLD
 
 # ------------------------------------------------------------ trace geometry
 AX_X, AX_Y = 85.5, 98.5
@@ -60,12 +80,14 @@ STROKE_ICON = 3.8
 HALO_ICON   = 1.4
 STROKE_CANVAS = STROKE_ICON * S_FG
 HALO_CANVAS   = (STROKE_ICON + 2 * HALO_ICON) * S_FG
-# The store and legacy tiles put the mark at 64 percent of the tile. The
-# previous 60 percent left the drawing quieter than the adaptive foreground,
+# The store and legacy tiles put the mark at 70 percent of the tile. The
+# previous 64 percent left the drawing quieter than the adaptive foreground,
 # whose visible book fills about 66 percent of the 72 dp viewport; 64 is the
-# one step that reaches that presence without crowding a mask (owner
-# decision, 22.9).
-ICON_SPAN = 0.64
+# one step that reaches that presence without crowding a mask. 70 is the step
+# the cover's palette asks for: a light line on a dark field reads a shade
+# lighter than the same line on paper, and the air it spends is the tile's
+# own, not a mask's (owner decision, 22.9, moved to 70 in 1.1).
+ICON_SPAN = 0.70
 
 PAGE_N   = (85.5, 63.2)
 PAGE_P   = (56.5, 52.15)
@@ -446,7 +468,8 @@ def fg_xml(note):
     return mark_xml(note, 108, S_FG, 54.0, 54.0, STROKE_CANVAS, HALO_CANVAS)
 
 
-def mark_xml(note, dp, scale, cx, cy, stroke, halo_w):
+def mark_xml(note, dp, scale, cx, cy, stroke, halo_w,
+             line='@color/icon_line', stand='@color/icon_stand', ground='@color/icon_background'):
     """The same mark on any canvas: the launcher's 108 dp and the shortcut
     door's 48 dp are one drawing at two scales, never two drawings."""
     p = fg_pieces()
@@ -461,13 +484,15 @@ def mark_xml(note, dp, scale, cx, cy, stroke, halo_w):
         attrs.append('android:pathData="%s"' % data)
         return '    <path\n        ' + '\n        '.join(attrs) + ' />'
     for k in ('pl', 'pm', 'wa', 'wb'):
-        parts.append(P(None, '@color/icon_ink', stroke, svg_segs(p[k], scale, cx, cy)))
+        parts.append(P(None, stand, stroke, svg_segs(p[k], scale, cx, cy)))
     for k in ('pc', 'pcM'):
-        parts.append(P('@color/paper', '@color/paper', halo_w, svg_segs(p[k], scale, cx, cy)))
-    for k in ('pc', 'pcM'):
-        parts.append(P('@color/paper', '@color/icon_ink', stroke, svg_segs(p[k], scale, cx, cy)))
+        parts.append(P(ground, ground, halo_w, svg_segs(p[k], scale, cx, cy)))
+    # the plank's cap, between the air and the book's line: the gold meets the
+    # line's edge and never crosses it (owner report, 1.1)
     for k in ('ca', 'cb'):
-        parts.append(P(None, '@color/icon_ink', stroke, svg_segs(p[k], scale, cx, cy)))
+        parts.append(P(None, stand, stroke, svg_segs(p[k], scale, cx, cy)))
+    for k in ('pc', 'pcM'):
+        parts.append(P(ground, line, stroke, svg_segs(p[k], scale, cx, cy)))
     body = '\n'.join(parts)
     return ('<?xml version="1.0" encoding="utf-8"?>\n'
             '<!--\n  ' + note + '\n-->\n'
@@ -527,12 +552,17 @@ def fill_pts(draw, pts, color):
 def raster_canvas(size, ss=SS):
     return Image.new('RGBA', (size*ss, size*ss), (0, 0, 0, 0))
 
-def draw_fg(im, scale, cx, cy, ss=SS, dy=0.0, stroke=None, halo=None, stand=None):
+def draw_fg(im, scale, cx, cy, ss=SS, dy=0.0, stroke=None, halo=None, stand=None,
+            line=None, field=None):
     """draw the full fg layer set on any canvas; the icon's surfaces pass the
-    icon's one weight and ink, and everything else takes the drawing's own."""
+    icon's own weight and three tones, and everything else takes the drawing's
+    own. [line] is the book's stroke and [field] the page's fill and the air
+    around it, which on the icon is the tile's ground."""
     stroke = STROKE if stroke is None else stroke
     halo = HALO if halo is None else halo
     stand = GOLD if stand is None else stand
+    line = INK if line is None else line
+    field = PAPER if field is None else field
     p = fg_pieces()
     dr = ImageDraw.Draw(im)
     halo_w = stroke + 2 * halo
@@ -542,11 +572,16 @@ def draw_fg(im, scale, cx, cy, ss=SS, dy=0.0, stroke=None, halo=None, stand=None
     for k in ('pl', 'pm', 'wa', 'wb'):
         stroke_icon_pts(dr, m(p[k]), stand, max(1, round(lw)))
     for k in ('pc', 'pcM'):
-        pts = m(p[k]); fill_pts(dr, pts, PAPER); stroke_icon_pts(dr, pts, PAPER, max(1, round(halo_w*scale*ss)))
-    for k in ('pc', 'pcM'):
-        pts = m(p[k]); fill_pts(dr, pts, PAPER); stroke_icon_pts(dr, pts, INK, max(1, round(lw)))
+        pts = m(p[k]); fill_pts(dr, pts, field); stroke_icon_pts(dr, pts, field, max(1, round(halo_w*scale*ss)))
+    # The plank's cap is drawn after the air and before the book's line, so the
+    # gold runs up to the line and stops at its edge. Drawn last it lay a
+    # sliver over the paper on both sides, which at 512 is a gold nick in the
+    # white; drawn before the air it stopped short and left a hairline of
+    # field (owner report, 1.1).
     for k in ('ca', 'cb'):
         stroke_icon_pts(dr, m(p[k]), stand, max(1, round(lw)))
+    for k in ('pc', 'pcM'):
+        pts = m(p[k]); fill_pts(dr, pts, field); stroke_icon_pts(dr, pts, line, max(1, round(lw)))
     return im
 
 def draw_mono(im, scale, cx, cy, ycen, ss=SS, color=WHITE):
@@ -596,13 +631,67 @@ def render_store(size=512, out=None, ss=4):
     p = fg_pieces()
     ids = [p[k] for k in ('pl', 'pm', 'wa', 'wb', 'pc', 'pcM')]
     scale, xc, yc = fit_for(ids, None, span_w=size*ICON_SPAN)
-    paper_bg(im)
+    paper_bg(im, ICON_FIELD)
     draw_fg(im, scale, size/2*ss - (xc-AX_X)*scale*ss, size/2*ss + (AX_Y - yc)*scale*ss, ss,
-            stroke=STROKE_ICON, halo=HALO_ICON, stand=INK)
+            stroke=STROKE_ICON, halo=HALO_ICON, stand=ICON_STAND, line=ICON_LINE, field=ICON_FIELD)
     result = im.convert('RGBA').resize((size, size), Image.LANCZOS)
     if out:
         result.save(out)
     return result
+
+def mark_png(size=512, out=None, ss=4):
+    """The mark alone on a transparent canvas, for the store cover.
+
+    The graphic used to read the store icon back and turn its luminance into
+    alpha, which worked while the icon was ink on paper. The cover's palette
+    is a dark field, and a dark field keys as a solid block, so the graphic
+    takes the drawing itself: the same paths, the same weight, the same two
+    tones, with only the field left out. The air the paper halo holds around
+    the pages stays air here, erased from the stand behind them, so the mark
+    on the cover is the mark on the launcher (owner decision, 1.1).
+    """
+    S = size*ss
+    p = fg_pieces()
+    ids = [p[k] for k in ('pl', 'pm', 'wa', 'wb', 'pc', 'pcM')]
+    scale, xc, yc = fit_for(ids, None, span_w=size*ICON_SPAN)
+    cx = size/2*ss - (xc-AX_X)*scale*ss
+    cy = size/2*ss + (AX_Y - yc)*scale*ss
+    halo_w = STROKE_ICON + 2*HALO_ICON
+    def m(raw):
+        return [(cx + (q[0]-AX_X)*scale*ss, cy + (q[1]-AX_Y)*scale*ss) for q in as_pts(raw, 60)]
+    lw = max(1, round(STROKE_ICON * scale * ss))
+    stand = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(stand)
+    for k in ('pl', 'pm', 'wa', 'wb'):
+        stroke_icon_pts(sd, m(p[k]), ICON_STAND, lw)
+    # the pages' air, erased from the stand, so the book sits in the stand
+    erase = Image.new('L', (S, S), 0)
+    ed = ImageDraw.Draw(erase)
+    for k in ('pc', 'pcM'):
+        pts = m(p[k])
+        ed.polygon(pts, fill=255)
+        ed.line(pts + [pts[0]], fill=255, width=max(1, round(halo_w*scale*ss)), joint='curve')
+    stand.paste((0, 0, 0, 0), (0, 0), erase)
+    out_im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    out_im.alpha_composite(stand)
+    od = ImageDraw.Draw(out_im)
+    for k in ('ca', 'cb'):
+        stroke_icon_pts(od, m(p[k]), ICON_STAND, lw)
+    for k in ('pc', 'pcM'):
+        stroke_icon_pts(od, m(p[k]), ICON_LINE, lw)
+    # crop to the ink, with a stroke's air, so the height the graphic asks for
+    # is the drawing's own and not the canvas's
+    x0t, y0t, x1t, y1t = trace_bbox(ids)
+    pad = STROKE_ICON / 2 + 0.5
+    x0 = (cx + (x0t - AX_X - pad)*scale*ss)
+    x1 = (cx + (x1t - AX_X + pad)*scale*ss)
+    y0 = (cy + (y0t - AX_Y - pad)*scale*ss)
+    y1 = (cy + (y1t - AX_Y + pad)*scale*ss)
+    crop = out_im.crop((int(x0), int(y0), int(x1), int(y1)))
+    out_im = crop.resize((max(1, round(crop.width * size / crop.height)), size), Image.LANCZOS)
+    if out:
+        out_im.save(out)
+    return out_im
 
 DENS = [('mdpi', 48, 48), ('hdpi', 72, 72), ('xhdpi', 96, 96),
         ('xxhdpi', 144, 144), ('xxxhdpi', 192, 192)]
@@ -624,10 +713,10 @@ def legacy_png(size, out=None):
     p = fg_pieces()
     ids = [p[k] for k in ('pl', 'pm', 'wa', 'wb', 'pc', 'pcM')]
     scale, xc, yc = fit_for(ids, None, span_w=size*ICON_SPAN)
-    paper_bg(im)
+    paper_bg(im, ICON_FIELD)
     stroke, halo = optical(size)
     draw_fg(im, scale, size/2*4 - (xc-AX_X)*scale*4, size/2*4 + (AX_Y-yc)*scale*4, 4,
-            stroke=stroke, halo=halo, stand=INK)
+            stroke=stroke, halo=halo, stand=ICON_STAND, line=ICON_LINE, field=ICON_FIELD)
     result = im.convert('RGB').resize((size, size), Image.LANCZOS)
     if out:
         result.save(out)
@@ -682,8 +771,7 @@ def book_mark_ids():
 #
 # What stays here is the mark: the drawing every icon surface carries, and
 # the store icon and its crops, which the graphic recolors from.
-STORE_ICON = os.path.join(os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__)))), 'play-store/icon-512.png')
+STORE_ICON = os.path.join(ROOT, 'play-store/icon-512.png')
 
 # ------------------------------------------------------------------- preview
 def preview():
@@ -692,7 +780,7 @@ def preview():
     def W(name):
         return os.path.join(out, name)
 
-    # The mark on paper, with an optional reference sheet beside it.
+    # The mark on the cover, with an optional reference sheet beside it.
     panels = []
     overlays = os.environ.get('QURAN_MARK_REFERENCE')
     if overlays and os.path.exists(overlays):
@@ -780,10 +868,12 @@ def emit():
                '  owner\'s reference as uniform line art: the pages are sail arcs\n'
                '  diving into a spine that hangs a short tail; each plank folds\n'
                '  onto the page\'s edge, runs down beside the book, and its lower\n'
-               '  end fans into a closed wedge foot. The whole drawing is one ink\n'
-               '  on the theme\'s paper at one line weight on every icon surface,\n'
-               '  and the paper strokes keep air between the stand and the book\'s\n'
-               '  edges.')
+               '  end fans into a closed wedge foot. The drawing is the one it has\n'
+               '  always been, at one line weight on every icon surface, in the\n'
+               '  cover\'s three tones: the paper line for the book, the night\'s\n'
+               '  gold for the stand, and the ultramarine field the app acts in,\n'
+               '  with the field\'s own strokes keeping air between the stand and\n'
+               '  the book\'s edges (owner decision, 1.1).')
     mono_note = ('The themed launcher layer: the same book on its stand as a solid\n'
                  '  silhouette, one band per plank, each lower end closed as a wedge,\n'
                  '  with a clean scaled copy of the book cut out of the bands so the shape\n'
@@ -802,15 +892,19 @@ def emit():
          newline='\n').write(
         mark_xml('The shortcut door: the app\'s mark at 86 percent of a 48 dp canvas,\n'
                  '  one ink on the theme\'s paper, drawn from the same geometry as\n'
-                 '  the launcher, the share mark, and the store icon.',
+                 '  the launcher, the share mark, and the store icon. The door is a\n'
+                 '  tile of its own and stands on light paper, so it keeps the ink\n'
+                 '  the mark wore before the cover\'s palette (owner decision, 1.1).',
                  door, door_scale, door / 2, door / 2,
                  door_stroke * door_scale,
-                 (door_stroke + 2 * door_halo) * door_scale))
+                 (door_stroke + 2 * door_halo) * door_scale,
+                 line='@color/icon_ink', stand='@color/icon_ink', ground='@color/paper'))
     for name, size, _ in DENS:
         legacy_png(size, os.path.join(root, f'app/src/main/res/mipmap-{name}/ic_launcher.png'))
         share_png(size // 2, os.path.join(root, f'app/src/main/res/drawable-{name}/ic_share_mark.png'))
         book_mark_png(size // 2, os.path.join(root, f'ui-kit/src/main/res/drawable-{name}/ic_book_mark.png'))
     render_store(512, os.path.join(root, 'play-store/icon-512.png'))
+    mark_png(512, os.path.join(root, 'play-store/mark.png'))
     print('emitted')
 
 if __name__ == '__main__':

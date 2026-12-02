@@ -2,7 +2,9 @@
 <!--
   The shortcut door: the app's mark at 86 percent of a 48 dp canvas,
   one ink on the theme's paper, drawn from the same geometry as
-  the launcher, the share mark, and the store icon.
+  the launcher, the share mark, and the store icon. The door is a
+  tile of its own and stands on light paper, so it keeps the ink
+  the mark wore before the cover's palette (owner decision, 1.1).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp"
@@ -28,6 +30,12 @@
         android:strokeColor="@color/paper" android:strokeWidth="3.302" android:strokeLineJoin="round" android:strokeLineCap="round"
         android:pathData="M24,11.329 C27.59,8.098 31.718,7.326 34.41,7.362 C36.922,7.38 40.434,7.381 40.476,9.247 L40.816,24.191 C40.827,24.689 40.495,25.13 40.012,25.257 C35.307,26.118 28.307,27.913 24.54,29.315 C24.267,29.386 24,29.18 24,28.898 L24,11.329 Z" />
     <path
+        android:strokeColor="@color/icon_ink" android:strokeWidth="1.651" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M7.434,10.826 L6.088,10.826" />
+    <path
+        android:strokeColor="@color/icon_ink" android:strokeWidth="1.651" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M40.566,10.826 L41.912,10.826" />
+    <path
         android:fillColor="@color/paper"
         android:strokeColor="@color/icon_ink" android:strokeWidth="1.651" android:strokeLineJoin="round" android:strokeLineCap="round"
         android:pathData="M24,11.329 C20.41,8.098 16.282,7.326 13.59,7.362 C11.078,7.38 7.566,7.381 7.524,9.247 L7.184,24.191 C7.173,24.689 7.505,25.13 7.988,25.257 C12.693,26.118 19.693,27.913 23.46,29.315 C23.733,29.386 24,29.18 24,28.898 L24,11.329 Z" />
@@ -35,10 +43,4 @@
         android:fillColor="@color/paper"
         android:strokeColor="@color/icon_ink" android:strokeWidth="1.651" android:strokeLineJoin="round" android:strokeLineCap="round"
         android:pathData="M24,11.329 C27.59,8.098 31.718,7.326 34.41,7.362 C36.922,7.38 40.434,7.381 40.476,9.247 L40.816,24.191 C40.827,24.689 40.495,25.13 40.012,25.257 C35.307,26.118 28.307,27.913 24.54,29.315 C24.267,29.386 24,29.18 24,28.898 L24,11.329 Z" />
-    <path
-        android:strokeColor="@color/icon_ink" android:strokeWidth="1.651" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M7.434,10.826 L6.088,10.826" />
-    <path
-        android:strokeColor="@color/icon_ink" android:strokeWidth="1.651" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M40.566,10.826 L41.912,10.826" />
 </vector>

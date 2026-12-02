@@ -1,6 +1,6 @@
 # Quran: The Noble Book
 
-<img align="right" width="96" src="play-store/icon-512.png" alt="The app icon: an open book drawn by hand in dark ink on cream paper">
+<img align="right" width="96" src="play-store/icon-512.png" alt="The app icon: an open book on its stand, drawn in warm paper and old gold on deep blue">
 
 A free Quran reader for Android, built to be read. It opens on the ayah you
 left, with the QPC Hafs text, color-coded tajweed, the Saheeh International and
@@ -210,55 +210,37 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**1.0 (versionCode 251).** The first public release. The app is the one 24.8
-shipped, and the version starts where the public line begins: 1.0, then 1.1,
-1.2, and on, up one tenth within the major line. Every version before 1.0 was
-the app's private pre-release line, and the decisions that line settled keep
-their own dates.
+**1.1 (versionCode 252).** The icon wears the cover. The drawing is the one it
+has always been, outline for outline: an open Book on its rehal, traced from
+the owner's own reference. Its three tones are now the ones the store cover
+and the app's own actions already wear: the reading's warm paper for the
+Book's line, the night page's gold for the stand, and the ultramarine the app
+acts in for the field. The mark stands at 70 percent of the store and legacy
+tiles instead of 64, and each plank's cap meets the Book's white and stops at
+its edge instead of laying a sliver of gold over it.
 
-**The numbering.** The name is the reader's number and it resets here; the
-code is Play's number and never goes back, because 250 was already uploaded
-for review, so the first public release stands on 251 (owner decision, 1.0).
-The two tell different stories and are allowed to: the reader sees 1.0 on the
-About page and the share card, and Play counts the code.
+**The numbering.** The name is the reader's number and the code is Play's,
+which never goes back. 1.0 was the first public release, on 251, and the line
+goes 1.1, 1.2, and on, up one tenth within the major line.
 
 **The legs.** The release gate is green on this machine: the whole JVM suite,
 `checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
 `assembleDebug`, every one by exit code. No instrumented work was owed and
-none ran: no visible surface changed and no runtime behavior moved, so the
-three committed store sets stand, and no store frame carries a version line.
+none ran: a launcher icon is not a screen, the share card's mark did not move,
+and no store frame carries a version line, so the three committed sets stand.
 The accessibility classes were not owed either: the diff touches no path the
-trigger names.
+trigger names. `verify` reads raw exports this checkout does not carry and was
+not run.
 
-**The one red leg, and why it stands.** `verify` fails on this machine, and
-it failed before this session. Four of its inputs are raw exports under
-`content/raw`, which this checkout does not carry: the two `quran-align`
-timing exports and the retired alafasy recitation zip. The pinned
-`content/raw/quranpedia/morphology.json.gz` reads 3,666,748 bytes against its
-3,667,019, and `content/word-snaps.txt` is the Windows checkout's CRLF copy
-at 29,739 bytes against the 28,348 the manifest pins. None of the five is a
-file this session touched, `audit` ran green, and the gate `build.yml` holds
-a release to does not run `verify`.
-**The bundle.** The signed bundle comes from `build` run 46809873219, green on
-`main` for the commit `8c427fc3`: the whole JVM suite, `checkdb`, `search`,
-`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
-`quran-1.0-vc251.aab` has SHA-256
-`b9e22e04eeaa152051723d11d0972fab7c1b01ea65114a446ae11f6b21cc8070`.
-`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
-the upload certificate is the same key every release since 21.4 shipped under,
-SHA-256
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
-The run's own debug APK declares versionCode 251 and versionName 1.0, and the
-bundle carries the same declaration from one `defaultConfig`. Nothing about
-the content moved: it carries the same packs 24.8 did, so `core.db` is still
-12,144,640 bytes at `fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at
-`a59b2582`, and `content/quran.db` is untouched at
-`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`. The store
-set stands from 24.8: no visible surface changed since it was captured.
+**The bundle.** The signed bundle comes from the `build` run on `main` for this
+release; the hand-off record below is written once that run is green and the
+bundle is in hand.
 
-The 1.0 bundle was submitted for Play review, and the hand-off copy in
-`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
-uploaded twice.
+**What changed in 1.1.** The app icon and the store's feature graphic wear the
+cover's palette, and the mark stands one step larger on the store and legacy
+tiles. The drawing's outline did not move: every path the launcher, the store
+icon, and the share card carry is the one they carried. Text, translations,
+tafsirs, recitations, and the content database are unchanged.
 
 **What changed in 1.0.** The version starts here. This is the first public
 release: the app is the one 24.8 shipped, and the numbering begins the public

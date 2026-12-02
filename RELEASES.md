@@ -7,6 +7,58 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 1.0
+
+**1.0 (versionCode 251).** The first public release. The app is the one 24.8
+shipped, and the version starts where the public line begins: 1.0, then 1.1,
+1.2, and on, up one tenth within the major line. Every version before 1.0 was
+the app's private pre-release line, and the decisions that line settled keep
+their own dates.
+
+**The numbering.** The name is the reader's number and it resets here; the
+code is Play's number and never goes back, because 250 was already uploaded
+for review, so the first public release stands on 251 (owner decision, 1.0).
+The two tell different stories and are allowed to: the reader sees 1.0 on the
+About page and the share card, and Play counts the code.
+
+**The legs.** The release gate is green on this machine: the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
+`assembleDebug`, every one by exit code. No instrumented work was owed and
+none ran: no visible surface changed and no runtime behavior moved, so the
+three committed store sets stand, and no store frame carries a version line.
+The accessibility classes were not owed either: the diff touches no path the
+trigger names.
+
+**The one red leg, and why it stands.** `verify` fails on this machine, and
+it failed before this session. Four of its inputs are raw exports under
+`content/raw`, which this checkout does not carry: the two `quran-align`
+timing exports and the retired alafasy recitation zip. The pinned
+`content/raw/quranpedia/morphology.json.gz` reads 3,666,748 bytes against its
+3,667,019, and `content/word-snaps.txt` is the Windows checkout's CRLF copy
+at 29,739 bytes against the 28,348 the manifest pins. None of the five is a
+file this session touched, `audit` ran green, and the gate `build.yml` holds
+a release to does not run `verify`.
+**The bundle.** The signed bundle comes from `build` run 46809873219, green on
+`main` for the commit `8c427fc3`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-1.0-vc251.aab` has SHA-256
+`b9e22e04eeaa152051723d11d0972fab7c1b01ea65114a446ae11f6b21cc8070`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 251 and versionName 1.0, and the
+bundle carries the same declaration from one `defaultConfig`. Nothing about
+the content moved: it carries the same packs 24.8 did, so `core.db` is still
+12,144,640 bytes at `fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at
+`a59b2582`, and `content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`. The store
+set stands from 24.8: no visible surface changed since it was captured.
+
+The 1.0 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 ## 24.8
 
 **24.8 (versionCode 250).** The Bangla interface is read end to end, six

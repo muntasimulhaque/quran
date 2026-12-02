@@ -14,7 +14,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 1.0 (versionCode 251)
+Version: 1.1 (versionCode 252)
 
 ## Listing
 
@@ -204,10 +204,11 @@ no alpha.
 
 Play Console alt text:
 
-- App icon: "An open Quran on a rehal, drawn in dark ink on warm paper."
-- Feature graphic: "The Quran's mark and name in white on a deep blue
-  field, above the first verse revealed, Recite in the name of your Lord
-  who created, with its English and its reference."
+- App icon: "An open Quran on a rehal, drawn in warm paper and old gold on
+deep blue."
+- Feature graphic: "The Quran's mark and name in white and gold on a deep
+blue field, above the first verse revealed, Recite in the name of your Lord
+who created, with its English and its reference."
 
 The cards are current, composed on this machine in one pass from the frames
 behind them: the phone card at 1080 x 1920, the seven inch card at
@@ -268,6 +269,9 @@ What each set shows, in order:
 The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
+
+## Release notes (1.1, 405 characters)
+1.1 gives the app its cover. The mark on your home screen is the same open Book on its stand, drawn exactly as before, now in the cover's own colors: warm paper for the Book, old gold for the stand, deep blue for the field, and the store's feature graphic follows it. Nothing in the reading moved: the same text, translations, tafsirs, recitations, and content database. No ads, no trackers, no accounts.
 
 ## Release notes (1.0, 240 characters)
 1.0 is the app's first public release: the Quran offline, with translation, word by word, tafsir, search, and recitation, in English and Bangla. The version starts here, and nothing about the content moved. No ads, no trackers, no accounts.
