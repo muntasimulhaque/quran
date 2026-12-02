@@ -19,7 +19,6 @@ import io.github.muntasimulhaque.quran.data.AppSettings
 import io.github.muntasimulhaque.quran.data.Ayah
 import io.github.muntasimulhaque.quran.data.ContentPack
 import io.github.muntasimulhaque.quran.data.DownloadError
-import io.github.muntasimulhaque.quran.data.DownloadedSurah
 import io.github.muntasimulhaque.quran.data.Recitation
 import io.github.muntasimulhaque.quran.data.ReadingRow
 import io.github.muntasimulhaque.quran.data.TypeRole
@@ -54,9 +53,6 @@ data class SettingsActions(
     val onInstallPack: (String) -> Unit = {},
     val onRemovePack: (String) -> Unit = {},
     val onPackSetupCancel: () -> Unit = {},
-    val onRemoveDownloads: suspend (String, Int) -> Unit = { _, _ -> },
-    /** The reader's ask to take back one surah's word voices. */
-    val onRemoveWordVoice: suspend (Int) -> Unit = {},
 )
 
 /** A pack the reader asked for, while it downloads. */
@@ -85,13 +81,10 @@ fun SettingsSheet(
     packs: List<ContentPack>,
     packSetup: PackSetupState?,
     wordAudio: WordAudioState = WordAudioState(),
-    /** What the reader has downloaded of the word voices, read on the page. */
-    wordVoices: suspend () -> List<DownloadedSurah> = { emptyList() },
     recitations: List<Recitation>,
     version: String,
     preview: suspend () -> ReadingRow?,
     tajweedSample: suspend () -> Ayah?,
-    downloadedSurahs: suspend (String) -> List<DownloadedSurah>,
     notificationsBlocked: () -> Boolean,
     /**
      * Whether this phone has no screen for the notification settings at all.
@@ -199,7 +192,6 @@ fun SettingsSheet(
                     SettingsPage.Reciters -> RecitersPage(
                         settings = settings,
                         packs = packs,
-                        downloadedSurahs = downloadedSurahs,
                         actions = actions,
                     )
                     SettingsPage.Daily -> DailyPage(
@@ -228,7 +220,6 @@ fun SettingsSheet(
                         packSetup = packSetup,
                         actions = actions,
                         wordAudio = wordAudio,
-                        wordVoices = wordVoices,
                     )
                     SettingsPage.Tajweed -> TajweedPage(sample = tajweedSample)
                     SettingsPage.About -> AboutPage(

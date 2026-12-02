@@ -57,7 +57,7 @@ class WordAudioStoreTest {
     }
 
     /**
-     * The page's own list: the surahs the reader downloaded, each with its
+     * The store's inventory: the surahs the reader downloaded, each with its
      * bytes. The bundled Al-Fatiha is the app's asset and is never here, and a
      * folder the unpack left behind is not a surah a reader can play.
      */
@@ -91,9 +91,8 @@ class WordAudioStoreTest {
     }
 
     /**
-     * One surah's Remove takes that surah and leaves the rest: the page's
-     * per-surah door gives every row its own act, so the store must not clear
-     * the folder the reader did not name.
+     * Removing one surah takes that surah and leaves the rest: the store must
+     * not clear a folder the caller did not name.
      */
     @Test
     fun removingOneSurahLeavesTheOthers() {

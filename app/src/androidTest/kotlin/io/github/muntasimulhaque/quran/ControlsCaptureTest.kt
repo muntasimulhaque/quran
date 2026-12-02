@@ -11,16 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.muntasimulhaque.quran.data.AppSettings
 import io.github.muntasimulhaque.quran.data.AppTheme
 import io.github.muntasimulhaque.quran.data.ContentPack
-import io.github.muntasimulhaque.quran.data.DownloadedSurah
 import io.github.muntasimulhaque.quran.data.PackType
 import io.github.muntasimulhaque.quran.data.TextSize
 import io.github.muntasimulhaque.quran.data.TypeRole
@@ -107,9 +103,9 @@ class ControlsCaptureTest {
     }
 
     /**
-     * The words page after 18.8: the feature's name on the switch,
-     * the gesture as its lead, the one list as a file row, and the
-     * pronunciation behind the reciter page's door with a row per surah.
+     * The words page after the file rows left: the feature's name on the
+     * switch and the gesture as the page's lead. Nothing on the page manages
+     * a file.
      */
     @Test
     fun captureTheWordsPage() {
@@ -126,24 +122,11 @@ class ControlsCaptureTest {
                         packs = listOf(wordsPack()),
                         packSetup = null,
                         actions = SettingsActions(),
-                        wordVoices = {
-                            listOf(
-                                DownloadedSurah(surah = 1, name = "Al-Fatihah", bytes = 208_000),
-                                DownloadedSurah(surah = 2, name = "Al-Baqarah", bytes = 39_845_888),
-                            )
-                        },
                     )
                 }
             }
         }
-        compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText("Downloaded pronunciation (2)")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText("Downloaded pronunciation (2)").performClick()
-        compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText("Al-Baqarah").fetchSemanticsNodes().isNotEmpty()
-        }
+        compose.waitForIdle()
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
         File(screenshotOutputDirectory(), "words-page.png").outputStream().use { output ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)

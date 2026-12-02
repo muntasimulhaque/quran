@@ -32,28 +32,12 @@
     <string name="settings_words_lead">শব্দের অর্থ ও উচ্চারণ জানতে শব্দ চেপে ধরে রাখুন</string>
     <string name="settings_words_size_with_root">%1$s, মূল %2$s সহ</string>
     <!-- উচ্চারণের লাইনটি সুইচের নিচে, কেবল ডাউনলোড চলার সময় বা ব্যর্থ হলে:
-         ডিভাইসে থাকা উচ্চারণের নিজের সারি আছে, আর যে শব্দের উচ্চারণ নেই তা
-         তার নিজের শিটেই বলে। -->
+         পাতাটি ডিভাইসে কী আছে তার তালিকা রাখে না, আর যে শব্দের উচ্চারণ নেই
+         তা তার নিজের শিটেই বলে। -->
     <string name="settings_words_pronunciation_downloading">উচ্চারণ ডাউনলোড হচ্ছে · %1$s / %2$s</string>
     <string name="settings_words_pronunciation_failed">উচ্চারণ আসেনি। আবার চেষ্টা করতে যেকোনো শব্দের স্পিকার চাপুন।</string>
-    <!-- রিডার যে উচ্চারণগুলো ডাউনলোড করেছে, তিলাওয়াতকারীর পাতার নিজের দরজার
-         আকারে: সূরার সংখ্যা, আর প্রতিটি সূরার নিজের মুছুন। -->
-    <string name="settings_pronunciation_label">ডাউনলোড করা উচ্চারণ (%1$d)</string>
-    <string name="settings_pronunciation_remove">%1$s সূরার উচ্চারণ মুছুন</string>
     <string name="settings_tajweed_title">তাজবীদ রঙ</string>
     <string name="settings_tajweed_lead">প্রতিটি রঙ এক দল নিয়ম, পড়ারই একটি শব্দে দেখানো।</string>
-
-
-    <string name="settings_downloaded_label">এই ডিভাইসে থাকা সূরা (%1$d)</string>
-    <string name="settings_downloaded_label_counting">এই ডিভাইসে থাকা সূরা</string>
-    <string name="settings_downloaded_empty">এই তিলাওয়াতকারীর জন্য এই ডিভাইসে এখনও কোনো সূরা নেই। যোগ করতে যেকোনো আয়াতে শুনুন চাপুন।</string>
-    <string name="settings_downloaded_bundled">অ্যাপে অন্তর্ভুক্ত</string>
-    <string name="settings_downloaded_remove">%1$s মুছুন</string>
-
-    <string name="remove_download_sheet_name">ডাউনলোড মুছুন</string>
-    <string name="remove_download_title">%1$s মুছে ফেলবেন?</string>
-    <string name="remove_download_body">এটি %1$s অডিও, আর মুছে ফেললে ফেরানো যাবে না। আয়াতটি আবার শুনলে সেটি আবার ডাউনলোড হয়ে যাবে।</string>
-    <string name="remove_download_keep">রাখুন</string>
 
     <string name="pack_action_add">যোগ করুন</string>
     <string name="pack_action_remove">মুছুন</string>

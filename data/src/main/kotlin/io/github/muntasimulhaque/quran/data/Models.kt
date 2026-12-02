@@ -502,9 +502,9 @@ data class JuzStart(
  * One surah of one reciter that is on the device, either downloaded by the
  * reader or bundled in the app's own assets.
  *
- * [bundled] is the one fact the settings page needs to tell the two apart: a
- * bundled surah cannot be removed, because its files travel with the app, so
- * the page shows the word instead of a Remove that would do nothing.
+ * [bundled] tells the two apart: a bundled surah travels with the app and is
+ * not a reader download, so the library counts it as playable without
+ * mistaking it for one of the reader's files.
  */
 data class DownloadedSurah(
     val surah: Int,

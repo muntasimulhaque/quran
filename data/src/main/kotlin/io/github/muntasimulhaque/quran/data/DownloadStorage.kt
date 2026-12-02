@@ -13,13 +13,11 @@ import android.os.StatFs
  * says the answer (owner decision, 23.1).
  *
  * **The settings hub keeps no storage page** (owner decision, 23.4). A page
- * that added the library up could not free a byte, and every act that takes a
- * download back already stands where the download is named: a pack on its own
- * page, a surah on its reciter's list, a pronunciation surah on the words
- * page. The one thing the page could do that no row can was to clear a whole
- * library in one tap, and a reader who filled the phone knows the reciter they
- * filled it with. The sum, the free-space number, the partial-transfer
- * reading, and the two "remove all" doors left with the page.
+ * that added the library up could not free a byte. Settings chooses a reading
+ * and a voice, not files: a list of downloaded surahs would put a file manager
+ * inside a chooser, so the pages keep no per-surah removal and no storage
+ * screen. The sum, the free-space number, the partial-transfer reading, and
+ * the two "remove all" doors left with the page.
  */
 object DownloadStorage {
 

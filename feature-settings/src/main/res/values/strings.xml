@@ -42,32 +42,13 @@
          one tap fetches, so the reader sees the whole price of the aid. -->
     <string name="settings_words_size_with_root">%1$s, plus word roots %2$s</string>
     <!-- The pronunciation line under the one switch: only while a transfer
-         runs or after one fails, because the voices on the device have their
-         own row and a word with no voice says so on its own sheet. -->
+         runs or after one fails; the page keeps no list of what is on the
+         device, and a word with no voice says so on its own sheet. -->
     <string name="settings_words_pronunciation_downloading">Downloading the pronunciation · %1$s of %2$s</string>
     <string name="settings_words_pronunciation_failed">Pronunciation did not arrive. Tap the speaker on any word to try again.</string>
-    <!-- The pronunciation the reader downloaded, behind the reciter page's
-         own door: a surah count, and one row per surah with its own Remove. -->
-    <string name="settings_pronunciation_label">Downloaded pronunciation (%1$d)</string>
-    <string name="settings_pronunciation_remove">Remove the pronunciation of %1$s</string>
     <string name="settings_tajweed_title">Tajweed colors</string>
     <string name="settings_tajweed_lead">Each color is one family of rules, shown on a word from the reading.</string>
 
-
-    <string name="settings_downloaded_label">Surahs on this device (%1$d)</string>
-    <string name="settings_downloaded_label_counting">Surahs on this device</string>
-    <string name="settings_downloaded_empty">No surahs on this device for this reciter yet. Tap Play on any ayah to add one.</string>
-    <string name="settings_downloaded_bundled">Bundled</string>
-    <string name="settings_downloaded_remove">Remove %1$s</string>
-
-    <!-- The question before a download the reader waited for is taken away. A
-         file under 20 MB goes on one tap; a surah's recitation, which took
-         minutes and cannot be brought back without another download, is asked
-         about (owner decision, 19.1). -->
-    <string name="remove_download_sheet_name">Remove download</string>
-    <string name="remove_download_title">Remove %1$s?</string>
-    <string name="remove_download_body">It is %1$s of audio, and removing it cannot be undone. Playing the ayah again downloads it again.</string>
-    <string name="remove_download_keep">Keep</string>
 
     <!-- Add and Download are two verbs on purpose, and this is the rule they
          keep (owner decision, 19.1). A pack is added: it is a lasting

@@ -91,15 +91,15 @@ class RecitationStore(private val context: Context) {
      *
      * The paths come from the recitation pack, exactly as [hasAllAudio] reads
      * them, so a surah is measured only after every one of its ayahs has been
-     * found in the same asset folder. That keeps the settings page's list and
-     * the player's whole-surah rule on one answer: a partial surah is not a
-     * surah on the device, and it gets no row and no size.
+     * found in the same asset folder. That keeps the library's inventory and
+     * the player's whole-surah rule on one answer: a partial surah is not
+     * playable, and it is not counted.
      *
      * An asset has no file length on disk that a reader can read without
      * opening it, so a stored file's descriptor length is the size and a
      * compressed file's available bytes are. The bundled set is the seven
      * Al-Fatiha files of the default voice, so this runs once per reciter when
-     * the settings page opens, not on the reading's path.
+     * the inventory is read, not on the reading's path.
      */
     fun bundledBytes(paths: List<String>): Long {
         if (paths.isEmpty()) return 0

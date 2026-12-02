@@ -226,8 +226,9 @@ private fun onOff(on: Boolean): String = stringResource(
 /**
  * What the word meanings row says: whether the reading draws the meanings,
  * and, while the list is on its way or has failed, what the download is
- * doing. The size and the Add live on the page, so the index row keeps one
- * short line (owner decision, 15.2).
+ * doing. The page's switch carries the price before the first tap and the
+ * transfer after it, so the index row keeps one short line (owner decision,
+ * 15.2).
  *
  * The value follows the switch's old rule: it reads On only when the aid is
  * on and the list it needs is on the device, so an On in the list always

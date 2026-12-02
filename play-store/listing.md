@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 1.3 (versionCode 254)
+Version: 1.4 (versionCode 255)
 
 ## Listing
 
@@ -276,6 +276,9 @@ What each set shows, in order:
 The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
+
+## Release notes (1.4, 357 characters)
+Settings is quieter. Choose a reciter without downloaded-surah lists, and turn word meanings and pronunciation on or off with one switch. The price and the transfer still show under that switch, and nothing you already downloaded is deleted. Text, translations, tafsirs, recitations, and the content database are unchanged. No ads, no trackers, no accounts.
 
 ## Release notes (1.3, 405 characters)
 1.3 gives the store's feature graphic the app's full name, Quran: The Noble Book, on one line, with more air between the name, the first revelation, its English translation, and the reference. The Book on its rehal and the deep blue and gold cover are unchanged. Nothing in the reading moved: the same text, translations, tafsirs, recitations, icon, and content database. No ads, no trackers, no accounts.

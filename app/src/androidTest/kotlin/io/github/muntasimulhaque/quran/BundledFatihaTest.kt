@@ -152,11 +152,11 @@ class BundledFatihaTest {
                 "2:1 is a sample, not a whole surah",
                 library.hasSurahAudio("minshawi", 2),
             )
-            // The settings page answers what the reader can play offline, so
-            // the bundled Fatiha is on the default voice's list alone,
-            // marked as bundled because the app's own asset cannot be
-            // removed; the other voices list nothing until the reader
-            // downloads a surah.
+            // The library answers what the reader can play offline, so the
+            // bundled Fatiha is on the default voice's list alone, marked as
+            // bundled because the app's own asset is not a reader download;
+            // the other voices list nothing until the reader downloads a
+            // surah.
             val husaryRows = library.downloadedSurahs("husary")
             assertEquals(
                 "Husary must list the bundled Al-Fatiha",
@@ -196,11 +196,12 @@ class BundledFatihaTest {
                     recitationStore.uri(path)?.scheme,
                 )
             }
-            // Removing the private folder is the Reciters page's own act; it
-            // must not touch the bundled ayahs.
-            assertFalse(
+            // Removing the private folder is the store's own act; it must not
+            // touch the bundled ayahs.
+            assertEquals(
                 "there is no downloaded Fatiha to remove",
-                library.removeDownloads("husary", 1),
+                0,
+                recitationStore.removeSurah(HUSARY_FOLDER, 1),
             )
             recitationStore.removeAll(HUSARY_FOLDER)
             assertEquals(

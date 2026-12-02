@@ -210,48 +210,40 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**1.3 (versionCode 254).** The store cover names the whole Book. The app's
-full store title, Quran: The Noble Book, now sets on one line beside the mark,
-and the verse, its complete Saheeh translation, and the reference sit farther
-apart: 68 for the Arabic, 27 for the English, 16 for the reference, with 14,
-20, 14, and 12 pixels between the name, rule, verse, translation, and
-reference. Every mark still comes from the content database and stands inside
-Google's band for promotional placements, so Play's crop cannot take a word.
+**1.4 (versionCode 255).** The settings pages choose, and stop managing files.
+The Reciters page is the Follow switch and the voices; the downloaded-surah
+lists, their counts, and every Remove are gone. The Word meanings page is one
+switch, its long-press lead, the price of what the first tap will fetch, and a
+transfer line while one runs; the word-list row and the downloaded-pronunciation
+door are gone. Nothing already downloaded is deleted, and turning the aid off
+leaves its files in place.
 
 **The numbering.** The name is the reader's number and the code is Play's,
 which never goes back. 1.0 was the first public release, on 251, and the line
-goes 1.1, 1.2, 1.3, and on, up one tenth within the major line.
+goes 1.1, 1.2, 1.3, 1.4, and on, up one tenth within the major line.
 
 **The legs.** The release gate is green on this machine: the whole JVM suite,
 `checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
-`assembleDebug`, every one by exit code. No store capture was owed: the only
-visible surface is the store's feature graphic, which no captured card carries,
-so the three committed sets stand. The accessibility classes were not owed:
-the diff touches no path the trigger names. No instrumented suite ran.
+`assembleDebug`, every one by exit code. The store set was captured again on
+`quran_phone`, `quran_tablet7` at 1200 x 1920 and 320 dpi, and
+`quran_tablet10`; all eight frames were read, and `storecards --check` is
+green. The accessibility leg ran on `quran_phone` after a clean install:
+`AccessibilityTest` 1, `LargeTextTest` 6, `ReadingSemanticsTest` 2,
+`KeyboardFocusTest` 1, 10 tests, none failed or ignored. The affected device
+classes ran: `ControlsCaptureTest` 3, `WordsSwitchTest` 5, and
+`ReciterLabelsTest` 2. The Bangla interface changed, so its capture ran too.
 
-**The bundle.** The signed bundle comes from `build` run 46929246549, green on
-`main` for the commit `947c83f0`: the gates job passed the whole JVM suite,
-`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
-workflow rendered the feature graphic as evidence. The signed bundle
-`quran-1.3-vc254.aab` has SHA-256
-`51d317f4d7644fedde4395d37ebf1f8b0215b00f3cdf7d2ad972c607f082919f`.
-`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
-the upload certificate is the same key every release since 21.4 shipped under,
-SHA-256
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
-The debug APK built from this commit declares versionCode 254 and versionName
-1.3. Nothing about the content moved: `content/quran.db` is untouched at
-`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
-packs are the ones 1.1 shipped.
+**The bundle.** The signed bundle comes from the `build` run on `main` for this
+release; the hand-off record below is written once that run is green and the
+bundle is in hand.
 
-The 1.3 bundle was submitted for Play review, and the hand-off copy in
-`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
-uploaded twice.
-
-**What changed in 1.3.** The store's feature graphic now carries the app's
-full name on one line and gives more air to every block. The Arabic verse, its
-complete Saheeh translation on one line, the reference, the mark, the palette,
-and the content database are the ones 1.2 shipped. The app itself is unchanged.
+**What changed in 1.4.** Settings is quieter. A reader chooses a reciter
+without a list of downloaded surahs, their sizes, or a Remove for each one, and
+turns word meanings and pronunciation on or off with one switch. The price of
+the first fetch and the transfer while it runs still stand under that switch,
+and turning the aid off leaves every file in place. The reading, search, share
+card, daily ayah, text, translations, tafsirs, recitations, and content
+database are unchanged.
 
 **What changed in 1.1.** The app icon and the store's feature graphic wear the
 cover's palette, and the mark stands one step larger on the store and legacy

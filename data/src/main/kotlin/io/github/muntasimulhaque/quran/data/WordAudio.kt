@@ -150,7 +150,7 @@ class WordAudioStore(private val context: Context) {
     fun isBundled(surah: Int): Boolean =
         surah in 1..114 && assetNames(folder(surah)).isNotEmpty()
 
-    /** The downloaded bytes of one surah, for the page's own line. */
+    /** The downloaded bytes of one surah, for the library's own inventory. */
     fun bytes(surah: Int): Long {
         if (surah !in 1..114) return 0
         val folder = File(imported, folder(surah))
@@ -164,8 +164,8 @@ class WordAudioStore(private val context: Context) {
 
     /**
      * The surahs whose words the reader has downloaded, each with its bytes.
-     * The bundled Al-Fatiha is the app's own asset, so it is not here: this is
-     * the list the page can offer to take back.
+     * The bundled Al-Fatiha is the app's own asset, so it is not here: these
+     * are the reader's own files.
      *
      * A staging or half-committed folder is not a surah: the unpack leaves
      * `.staging`, `<surah>.new`, and `<surah>.old` beside the committed

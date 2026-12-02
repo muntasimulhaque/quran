@@ -82,9 +82,9 @@ internal fun packSizeLine(pack: ContentPack): String =
  * The hub and the pack's own page ask the same question of the same state,
  * so they are answered here and cannot drift: a download names its percent,
  * a preparing pack says so, and a failure says what the reader can do about
- * it. The page under the words switch reads it under the switch itself, so
- * the reader's tap is answered where the finger is rather than only at the
- * pack row below (owner decision, 16.9).
+ * it. The words page reads it under its switch, so the reader's tap is
+ * answered where the finger is and the page needs no row below to say it
+ * (owner decision, 16.9).
  */
 @Composable
 internal fun packSetupLine(setup: PackSetupState?): String? = when {

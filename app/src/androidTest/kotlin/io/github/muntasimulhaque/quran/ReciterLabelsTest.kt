@@ -81,6 +81,8 @@ class ReciterLabelsTest {
             waitForText("Mahmoud Khalil Al-Husary")
             waitForText("Muhammad Siddiq Al-Minshawi")
             waitForText("Murattal")
+            rule.onNodeWithText("Follow the reciter").assertExists()
+            rule.onNodeWithText("Surahs on this device", substring = true).assertDoesNotExist()
         }
     }
 

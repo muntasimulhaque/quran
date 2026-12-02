@@ -18,7 +18,6 @@ import io.github.muntasimulhaque.quran.data.Ayah
 import io.github.muntasimulhaque.quran.data.AppTheme
 import io.github.muntasimulhaque.quran.data.ContentDatabase
 import io.github.muntasimulhaque.quran.data.ContentPack
-import io.github.muntasimulhaque.quran.data.DownloadedSurah
 import io.github.muntasimulhaque.quran.data.LastReadStore
 import io.github.muntasimulhaque.quran.data.LanguagePreference
 import io.github.muntasimulhaque.quran.data.LAST_MINUTE_OF_DAY
@@ -1542,31 +1541,6 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         wordVoice = WordVoice.Ready
     }
 
-    /**
-     * Everything downloaded, for the page that offers to remove it: one row
-     * per surah, named in the reader's own language and weighed by its own
-     * folder. The bundled Al-Fatiha is the app's own asset and is not here.
-     */
-    suspend fun wordAudioOnDevice(): List<DownloadedSurah> = withContext(Dispatchers.IO) {
-        val byNumber = surahs.associateBy { it.number }
-        val application = getApplication<Application>()
-        wordAudio.onDevice().rows.map { row ->
-            DownloadedSurah(
-                surah = row.surah,
-                name = byNumber[row.surah]?.nameSimple
-                    ?: application.getString(R.string.surah_fallback_name, row.surah),
-                bytes = row.bytes,
-            )
-        }.sortedBy { it.surah }
-    }
-
-    /** The reader's ask to free one surah's voices, and no more. */
-    suspend fun removeWordAudio(surah: Int) {
-        pendingWord = null
-        wordVoice = WordVoice.Ready
-        withContext(Dispatchers.IO) { wordAudio.remove(surah) }
-    }
-
     private data class PendingWord(val ayah: Int, val position: Int, val surah: Int)
 
     private data class WordAsk(
@@ -1593,14 +1567,6 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     fun waitForWifi() = playback.waitForWifi()
 
     fun cancelDownload() = playback.cancelDownload()
-
-    /** Surah to bytes on disk for one reciter, among the published packages. */
-    suspend fun downloadedSurahs(recitation: String): List<DownloadedSurah> =
-        library.downloadedSurahs(recitation)
-
-    /** The reader's tap to remove one surah's audio, for the reciter page. */
-    suspend fun removeDownloads(recitation: String, surah: Int): Boolean =
-        library.removeDownloads(recitation, surah)
 
     override fun onCleared() {
         // The controller is a live connection to the playback service, and a

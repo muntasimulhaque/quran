@@ -784,10 +784,11 @@ class ContentLibrary(
      *
      * The list answers what the reader can play offline, not only what was
      * downloaded: Al-Fatiha travels in the app's own assets in the default
-     * voice, and a reader who opens the Reciters page must meet it there. The
-     * two are told apart by [DownloadedSurah.bundled], because a bundled
-     * surah cannot be removed and the page must not offer a Remove that does
-     * nothing.
+     * voice. [DownloadedSurah.bundled] tells the two apart, because a bundled
+     * surah travels with the app and is not a reader download.
+     *
+     * The library reads this for its own inventory and for the fallback
+     * reciter; settings keeps no per-surah file manager.
      */
     suspend fun downloadedSurahs(recitation: String): List<DownloadedSurah> = withContext(Dispatchers.IO) {
         val db = database ?: return@withContext emptyList()
@@ -820,11 +821,6 @@ class ContentLibrary(
             totals[recitation.id] = rows.size to rows.sumOf { it.bytes }
         }
         totals
-    }
-
-    suspend fun removeDownloads(recitation: String, surah: Int): Boolean = withContext(Dispatchers.IO) {
-        val folder = reciterFolder(recitation) ?: return@withContext false
-        recitationStore.removeSurah(folder, surah) > 0
     }
 
     private fun reciterFolder(recitation: String): String? = database?.recitationFolder(recitation)

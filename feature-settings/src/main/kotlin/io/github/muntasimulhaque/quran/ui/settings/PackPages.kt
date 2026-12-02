@@ -1,7 +1,6 @@
 package io.github.muntasimulhaque.quran.ui.settings
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -9,23 +8,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.muntasimulhaque.quran.data.AppSettings
 import io.github.muntasimulhaque.quran.data.ContentDatabase
 import io.github.muntasimulhaque.quran.data.ContentPack
-import io.github.muntasimulhaque.quran.data.DownloadedSurah
 import io.github.muntasimulhaque.quran.data.PackType
 import io.github.muntasimulhaque.quran.data.WordAudioLine
 import io.github.muntasimulhaque.quran.data.WordAudioState
@@ -34,18 +23,10 @@ import io.github.muntasimulhaque.quran.data.hasInstalledTranslation
 import io.github.muntasimulhaque.quran.data.wantedWordsPack
 import io.github.muntasimulhaque.quran.data.wordAudioLine
 import io.github.muntasimulhaque.quran.feature.settings.R
-import io.github.muntasimulhaque.quran.ui.kit.ActionPill
-import io.github.muntasimulhaque.quran.ui.kit.ChoiceRowTrailingInset
-import io.github.muntasimulhaque.quran.ui.kit.DisclosureRow
-import io.github.muntasimulhaque.quran.ui.kit.DownloadLine
 import io.github.muntasimulhaque.quran.ui.kit.SheetRowGutter
-import io.github.muntasimulhaque.quran.ui.kit.TextButton
-import io.github.muntasimulhaque.quran.ui.kit.contentPackName
 import io.github.muntasimulhaque.quran.ui.kit.formatBytes
-import io.github.muntasimulhaque.quran.ui.kit.sheetRow
 import io.github.muntasimulhaque.quran.ui.kit.sheetVerticalScroll
 import io.github.muntasimulhaque.quran.ui.theme.Space
-import kotlinx.coroutines.launch
 
 /**
  * Translations: more than one may be on, and each one reads in its own column
@@ -169,9 +150,9 @@ fun TafsirsPage(
 }
 
 /**
- * The word list, on its own page: the switch that opens a word's meaning on
- * its own sheet, the one list the reading speaks, and the pronunciation the
- * reader has downloaded.
+ * The word meanings page: the switch that opens a word's meaning on its own
+ * sheet, the one list the reading speaks, and the pronunciation that
+ * accompanies it.
  *
  * The list is the reader's language's list and no other, so the page shows
  * one pack and not a catalog: there is nothing to choose between, and a
@@ -183,8 +164,8 @@ fun TafsirsPage(
  * was added, a dead control under the name of the feature while two other
  * rows did the same thing. It is the "tap that turns the aid on" the rule
  * names: turning it on fetches the one list, through the same sized add every
- * pack uses, and the aid turns on when the list lands. The row's own line says
- * the transfer while it runs, so the tap is answered under the finger; a
+ * pack uses, and the aid turns on when the list lands. The switch's own line
+ * says the transfer while it runs, so the tap is answered under the finger; a
  * failure leaves the switch off and says why; and a language the catalog
  * offers no list for keeps the switch disabled, because a switch that can
  * fetch nothing is a switch that lies. The translations page keeps its own
@@ -199,28 +180,18 @@ fun TafsirsPage(
  * door to the word sheet, stands under it as the page's lead, the way the
  * Tajweed page opens with its own.
  *
- * **The one list is a file row, not a choice row** (owner decision, 18.8).
- * There is nothing to choose between: the switch is the choice, and
- * the row is the file that choice needs. It carried a radio, the reciter's
- * one-answer mark, with `selected` set to the file's presence, so the same row
- * drew an empty check ring and installed on a fresh page, then a filled radio
- * and toggled the switch once the file was here. It now reads as the reciter's
- * downloaded surahs read: its name, its size, Add or Retry while it is not
- * here, Remove when it is. The whole row is the add while the file is absent,
- * and the pill at the trailing end names the act.
- *
- * **The pronunciation is a door over its own surahs** (owner decision,
- * 18.8). It was one row, "Downloaded voices (12)" and a total size, with
- * one Remove for all of them: a count the reader could not act on, a word that
- * belongs to the reciter, and a leading column the choice rows use with no
- * mark in it. The page now uses the reciter page's own shape: a disclosure
- * that says how many surahs are on the device, and under it one row per surah
- * with its name, its size, and its own Remove. The count is the door's, and
- * every Remove says which surah it takes. The bundled Al-Fatiha is the app's
- * own asset and is not counted, because the page's one act is to take back
- * what the reader downloaded. A transfer says so in one short line, because a
- * failure that said nothing would be silent, and the page owns no other state
- * line: a word with no voice says so under its own speaker.
+ * **The switch is the page** (owner decision, 1.4). The page used to
+ * repeat the switch as a file row, with its own Add, Retry, Remove, and
+ * Cancel, and to list the downloaded pronunciation surahs behind a disclosure
+ * with a Remove for each. Both were file management on a page whose one
+ * answer is whether the aid is on: the row restated the switch, and the
+ * pronunciation list offered a destructive act where a reader came to read.
+ * The page now draws the switch, the price of what the first tap will fetch,
+ * the transfer while it runs, and the gesture that opens a word. The
+ * foreground notification carries progress and Cancel, so the page needs no
+ * row for either. Turning the switch off leaves the files in place, and
+ * turning it on again with the list already here is immediate. Nothing on the
+ * page removes a file.
  */
 @Composable
 fun WordsPage(
@@ -229,30 +200,36 @@ fun WordsPage(
     packSetup: PackSetupState?,
     actions: SettingsActions,
     wordAudio: WordAudioState = WordAudioState(),
-    wordVoices: suspend () -> List<DownloadedSurah> = { emptyList() },
 ) {
     Column(Modifier.fillMaxWidth().sheetVerticalScroll(rememberScrollState())) {
         val pack = wantedWordsPack(settings, packs)
         val installed = pack?.installed == true
         val setup = packSetup?.takeIf { it.packId == pack?.id }
-        // The root travels with the list, so the row says what the tap will
-        // fetch and not only what the list's own file weighs. The line names
-        // the root while it is still to come, and goes back to the list's
-        // size once it is on the device (owner decision, 17.7).
-        val root = packs.firstOrNull { it.id == ContentDatabase.WORD_ROOT_PACK }
-        val rootToCome = root != null && !root.installed
-        // The voices the reader has downloaded, read again when a pack
-        // lands or leaves, and never on a progress tick: a folder holds up to
-        // six thousand files and the list changes only when one arrives
-        // (owner decision, 18.7).
-        var voices by remember { mutableStateOf<List<DownloadedSurah>>(emptyList()) }
-        LaunchedEffect(wordAudio.surah, wordAudio.installed) { voices = wordVoices() }
-        val scope = rememberCoroutineScope()
+        // The root travels with the list, so the switch says what the first
+        // tap will fetch and not only what the list's own file weighs. The
+        // line names the root while it is still to come, and is gone once the
+        // list is on the device (owner decision, 17.7).
+        val rootToCome = packs
+            .firstOrNull { it.id == ContentDatabase.WORD_ROOT_PACK }
+            ?.takeIf { !it.installed }
+        val sizeLine = if (pack != null && !installed) {
+            if (rootToCome != null) {
+                stringResource(
+                    R.string.settings_words_size_with_root,
+                    packSizeLine(pack),
+                    packSizeLine(rootToCome),
+                )
+            } else {
+                packSizeLine(pack)
+            }
+        } else {
+            null
+        }
         ToggleRow(
             title = stringResource(R.string.settings_row_words),
-            // The value is the list's own transfer while it runs, and nothing
-            // otherwise: a name and its switch need no sentence.
-            subtitle = packSetupLine(setup),
+            // The price before the first tap and the transfer after it; an
+            // installed list needs no sentence under its name.
+            subtitle = packSetupLine(setup) ?: sizeLine,
             checked = settings.wordByWord && installed,
             onChange = actions.onWordByWord,
             switchTag = "switch-words-page",
@@ -291,208 +268,14 @@ fun WordsPage(
                     top = Space.Line,
                 ),
         )
-        if (pack != null) {
-            Spacer(Modifier.height(Space.Block))
-            WordListRow(
-                pack = pack,
-                subtitle = if (rootToCome && root != null) {
-                    stringResource(
-                        R.string.settings_words_size_with_root,
-                        packSizeLine(pack),
-                        packSizeLine(root),
-                    )
-                } else {
-                    packSizeLine(pack)
-                },
-                setup = setup,
-                onInstall = { actions.onInstallPack(pack.id) },
-                onRemove = { actions.onRemovePack(pack.id) },
-                onCancel = actions.onPackSetupCancel,
-            )
-        }
-        if (voices.isNotEmpty()) {
-            Spacer(Modifier.height(Space.Section))
-            PronunciationDownloads(
-                surahs = voices,
-                onRemove = { surah ->
-                    scope.launch {
-                        actions.onRemoveWordVoice(surah)
-                        voices = wordVoices()
-                    }
-                },
-            )
-        }
         Spacer(Modifier.height(Space.Section))
     }
 }
 
 /**
- * The one list as a file row: its name, its size, and the one act its file
- * allows. There is no choice mark, because the page has no choice to make;
- * the switch above is the aid's on and off. While the file is absent the whole
- * row is the add, and the pill at its trailing end names what the row will do,
- * the way a pack row that is not here names its act. The installed row is not
- * a door: Remove is the only thing it can do. A transfer is a status, so the
- * row stops answering a finger and Cancel is the one control.
- */
-@Composable
-private fun WordListRow(
-    pack: ContentPack,
-    subtitle: String,
-    setup: PackSetupState?,
-    onInstall: () -> Unit,
-    onRemove: () -> Unit,
-    onCancel: () -> Unit,
-) {
-    val busy = setup != null && !setup.failed
-    val failed = setup?.failed == true
-    val clickable = !pack.installed
-    // The disabled text button's target ends on the choice row's rail inside
-    // the surface's inset; a row with no surface keeps the page's own gutter.
-    val leading = if (clickable) Space.Gutter - SheetRowGutter else Space.Gutter
-    val trailing = if (clickable) {
-        ChoiceRowTrailingInset - SheetRowGutter
-    } else {
-        ChoiceRowTrailingInset
-    }
-    Column(Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (clickable) {
-                        Modifier.sheetRow(onClick = onInstall, enabled = !busy)
-                    } else {
-                        Modifier
-                    },
-                )
-                .minimumInteractiveComponentSize()
-                .padding(
-                    start = leading,
-                    end = trailing,
-                    top = Space.Row,
-                    bottom = Space.Row,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RowName(
-                title = contentPackName(pack),
-                value = subtitle,
-                modifier = Modifier.weight(1f).padding(end = Space.Row),
-            )
-            when {
-                busy -> {
-                    val progress = setup?.progress
-                    Text(
-                        text = if (progress == null) {
-                            stringResource(R.string.settings_pack_preparing)
-                        } else {
-                            stringResource(
-                                R.string.settings_pack_downloading,
-                                (progress * 100).toInt(),
-                            )
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    TextButton(
-                        label = stringResource(R.string.settings_cancel),
-                        onClick = onCancel,
-                        modifier = Modifier.padding(start = Space.Row),
-                        quiet = true,
-                    )
-                }
-                pack.installed -> TextButton(
-                    label = stringResource(R.string.pack_action_remove),
-                    onClick = onRemove,
-                    quiet = true,
-                    pillTag = "pack-action-remove",
-                )
-                else -> ActionPill(
-                    label = stringResource(
-                        if (failed) R.string.pack_action_retry else R.string.pack_action_add,
-                    ),
-                    modifier = Modifier.testTag(
-                        if (failed) "pack-action-retry" else "pack-action-add",
-                    ),
-                )
-            }
-        }
-        if (busy) {
-            // The same 2 dp line the pill and the pack row carry, so a download
-            // has one shape wherever it is shown
-            // (owner decision, 18.8).
-            DownloadLine(
-                progress = setup?.progress ?: 0f,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = Space.Gutter,
-                        end = Space.Gutter,
-                        top = Space.Tight,
-                        bottom = Space.Line,
-                    )
-                    .height(2.dp),
-            )
-        }
-    }
-}
-
-/**
- * The pronunciation on the device, behind the reciter page's own door: a
- * count, the chevron that says it opens, and one row per surah with its own
- * Remove. The door is the list's count, not a total size, because a number a
- * reader cannot act on says nothing (owner decision, 18.8).
- *
- * A surah's voices are asked about before they go when they are worth asking
- * about, by the same 20 MB rule a recitation keeps
- * (owner decision, 19.1).
- */
-@Composable
-private fun PronunciationDownloads(
-    surahs: List<DownloadedSurah>,
-    onRemove: (Int) -> Unit,
-) {
-    var open by remember { mutableStateOf(false) }
-    // The file whose size is worth a question. Null when nothing is asked.
-    var pending by remember { mutableStateOf<DownloadedSurah?>(null) }
-    DisclosureRow(
-        expanded = open,
-        onToggle = { open = !open },
-    ) {
-        Text(
-            text = stringResource(R.string.settings_pronunciation_label, surahs.size),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
-    if (!open) return
-    surahs.forEach { row ->
-        DownloadedSurahRow(
-            row = row,
-            start = Space.Gutter,
-            removeAction = stringResource(R.string.settings_pronunciation_remove, row.name),
-            onRemove = {
-                if (row.bytes >= AskBeforeRemoving) pending = row else onRemove(row.surah)
-            },
-        )
-    }
-    RemoveDownloadSheet(
-        pending = pending,
-        onConfirm = {
-            val asked = pending
-            pending = null
-            if (asked != null) onRemove(asked.surah)
-        },
-        onDismiss = { pending = null },
-    )
-    Spacer(Modifier.height(Space.Block))
-}
-
-/**
  * The pronunciation line, only while it can be acted on: a transfer that is
- * running, and one that failed. What is on the device is the door's business,
- * and a word with no voice says so under its own speaker.
+ * running, and one that failed. What is on the device needs no line here, and
+ * a word with no voice says so under its own speaker.
  */
 @Composable
 private fun pronunciationLine(state: WordAudioState): String? {
