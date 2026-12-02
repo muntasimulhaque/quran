@@ -229,9 +229,24 @@ visible surface is the store's feature graphic, which no captured card carries,
 so the three committed sets stand. The accessibility classes were not owed:
 the diff touches no path the trigger names. No instrumented suite ran.
 
-**The bundle.** The signed bundle comes from the `build` run on `main` for this
-release; the hand-off record below is written once that run is green and the
-bundle is in hand.
+**The bundle.** The signed bundle comes from `build` run 46929246549, green on
+`main` for the commit `947c83f0`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-1.3-vc254.aab` has SHA-256
+`51d317f4d7644fedde4395d37ebf1f8b0215b00f3cdf7d2ad972c607f082919f`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The debug APK built from this commit declares versionCode 254 and versionName
+1.3. Nothing about the content moved: `content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.1 shipped.
+
+The 1.3 bundle is ready for Play, and the hand-off copy is in
+`play-store/aab/quran-1.3-vc254.aab`, beside its checksum. It is deleted once
+Play has it, so a stale bundle can never be uploaded twice.
 
 **What changed in 1.3.** The store's feature graphic now carries the app's
 full name on one line and gives more air to every block. The Arabic verse, its
