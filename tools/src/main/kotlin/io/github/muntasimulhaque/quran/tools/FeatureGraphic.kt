@@ -28,21 +28,36 @@ import kotlin.math.roundToInt
  * database now, the same rows the reading reads, and it cannot drift from a
  * captured frame again (owner decision, 24.3).
  *
- * The composition is a cover and not a page: the app's mark beside its name
- * in Literata, one gold rule, then one verse, its translation, and its
- * reference. The field is the theme's Lapis, the color the app acts in,
- * because a paper ground sits a shade off Play's own surface and a cover
- * wants an edge; the word, the quiet line, and the gold are the app's own
- * tones. The verse is 96:1, the first words revealed and the sentence this
- * app exists to keep, and it closes with the print's own medallion: the
- * rosette drawn as its own mark, with the number seated inside it, because
- * this renderer does not apply the face's contextual substitution. [Medallion]
- * holds the measurement and the reason (owner decision, 24.3).
+ * The composition is a cover and not a page: the app's mark beside its full
+ * store name, Quran: The Noble Book, one gold rule, then one verse, its
+ * complete translation on one measured line, and its reference. The field is
+ * the theme's Lapis, the color the app acts in, because a paper ground sits a
+ * shade off Play's own surface
+ * and a cover wants an edge; the word, the quiet line, and the gold are the
+ * app's own tones. The verse is 96:1, the first words revealed and the
+ * sentence this app exists to keep, and it closes with the print's own
+ * medallion: the rosette drawn as its own mark, with the number seated inside
+ * it, because this renderer does not apply the face's contextual substitution.
+ * [Medallion] holds the measurement and the reason (owner decision, 24.3).
+ *
+ * The 1.3 refinement keeps that cover and gives it the store's whole name:
+ * Quran: The Noble Book sets on one line in Literata at 44, beside the mark,
+ * because the owner asked for the title in one line and 44 is the largest size
+ * that keeps the lockup inside the play band. The verse is 68, the complete
+ * Saheeh translation is set on one measured 27 pixel line, and the reference
+ * is 16. The stack opens to 14 pixels under the name, 20 above the verse, 14
+ * above the translation, and 12 above the reference, and it is measured from
+ * visible type bounds, so the larger words keep their air instead of spending
+ * it on font boxes. The translation remains the database row in full, and a
+ * test proves it fits the band on one line (owner decision, 1.3). A first-word
+ * reduction was tried and rejected: the complete verse is the sentence this
+ * cover exists to keep, and a smaller cover is not a finer one.
  *
  * Every mark stands inside the band Google's content quality guide keeps for
- * promotional placements, which it states as 15 percent at the top and 20
- * percent at the sides and the foot, and the test reads the finished picture
- * against [FeatureGraphicPaint.band] rather than trusting the measures.
+ * promotional placements. The guide's current diagram marks 15 percent at
+ * every edge; this drawing keeps 20 percent at the sides and the foot as a
+ * stricter internal margin, and the test reads the finished picture against
+ * [FeatureGraphicPaint.band] rather than trusting the measures.
  *
  * The guide also puts a play control at the centre of the graphic on a listing
  * that carries a preview video, and this listing carries none. The cover fills
@@ -228,10 +243,12 @@ object FeatureGraphicPaint {
     const val SCALE = 4
 
     /**
-     * Google's promotional cutoff, as the content quality guide states it:
-     * 15 percent at the top, 20 percent at the sides and the foot. A mark
-     * outside this box is a mark a placement may crop away, so every mark of
-     * this drawing stands inside it (owner decision, 24.3).
+     * Google's promotional cutoff, with a stricter internal margin.
+     *
+     * The guide's diagram marks 15 percent at every edge. This drawing keeps
+     * 20 percent at the sides and the foot, because a crop lands on a boundary
+     * and the cover wants air a crop can spend. Every mark of this drawing
+     * stands inside it (owner decision, 24.3).
      */
     class Band(val left: Int, val top: Int, val right: Int, val bottom: Int) {
         fun holds(x: Double, y: Double): Boolean =
@@ -280,6 +297,9 @@ object FeatureGraphicPaint {
     const val INTER = "content-assets/src/main/res/font/inter_variable.ttf"
     const val HAFS = "content/work/fonts-hafs/UthmanicHafs_V22.ttf"
 
+    /** The store title, set on one line beside the mark. */
+    const val NAME = "Quran: The Noble Book"
+
     /**
      * The mark, drawn by forge.py in the cover's two tones on a transparent
      * canvas: the store icon's own drawing, with the field left out.
@@ -295,24 +315,30 @@ object FeatureGraphicPaint {
     /**
      * The one arrangement's measures, in store pixels.
      *
-     * The measures are the ones that leave air at every edge of the band, and
-     * the first set did not: at the wordmark's 102, the verse's 66, and the
-     * translation's 29 the drawing stood 77 to 395 across the band's 75 to
-     * 400, which is inside Google's cutoff by two pixels at the top and five
-     * at the foot. A crop lands on a boundary, so the drawing keeps a margin:
-     * this set stands about ten pixels clear at the head and the foot and
-     * twenty at the sides, and the test reads the finished picture rather than
-     * these numbers (owner decision, 24.3).
+     * The title is 44 on one line beside the mark. At 46 the lockup reaches
+     * within five pixels of the band's side, and 44 keeps real air while still
+     * holding every word of the store name. The verse is 68 and the translation
+     * 27 on one line. At 70 the complete
+     * Arabic line no longer keeps its tested side margin; at 28 the complete
+     * translation stands within three pixels of the band's edge. At 27 the
+     * English line keeps real air and matches the Arabic measure, and the
+     * reference at 16 stays clearly subordinate. The stack measures visible
+     * type bounds rather than font ascent and descent, because the Hafs line
+     * box carries more air than its ink; that is what lets the larger type keep
+     * clearance at the head and foot. The test reads the finished picture
+     * rather than these numbers (owner decision, 1.3).
      */
     object Metrics {
-        const val MARK_HEIGHT = 56.0
-        const val LOCK_GAP = 19.0
-        const val NAME_SIZE = 93f
-        const val RULE_WIDTH = 84.0
-        const val RULE_HEIGHT = 1.5
-        const val RULE_GAP = 11.0
-        const val VERSE_GAP = 19.0
-        const val VERSE_SIZE = 64f
+        const val MARK_HEIGHT = 60.0
+        const val LOCK_GAP = 18.0
+        const val NAME_SIZE = 44f
+
+        const val RULE_WIDTH = 96.0
+        const val RULE_HEIGHT = 2.0
+        const val RULE_GAP = 14.0
+
+        const val VERSE_GAP = 20.0
+        const val VERSE_SIZE = 68f
         /**
          * The closing medallion: the rosette at 24 of the verse's 26, which is
          * the reading's own share, and the number set at the rosette's size,
@@ -327,10 +353,11 @@ object FeatureGraphicPaint {
 
         /** The air between the rosette and the verse's last letter. */
         const val MEDALLION_GAP = 9.0
-        const val TRANSLATION_SIZE = 26f
-        const val TRANSLATION_GAP = 12.0
-        const val CITATION_SIZE = 13f
-        const val CITATION_TRACKING = 0.30f
+        const val TRANSLATION_SIZE = 27f
+        const val TRANSLATION_GAP = 14.0
+
+        const val CITATION_SIZE = 16f
+        const val CITATION_TRACKING = 0.22f
         const val CITATION_GAP = 12.0
     }
 
@@ -436,8 +463,11 @@ object FeatureGraphicPaint {
         hafs: Font,
     ) {
         val s = SCALE.toDouble()
-        val name = literata.deriveFont(Metrics.NAME_SIZE * SCALE)
-        val nameLayout = TextLayout("Quran", name, context)
+        val nameLayout = TextLayout(
+            NAME,
+            literata.deriveFont(Metrics.NAME_SIZE * SCALE),
+            context,
+        )
         val verseLayout = TextLayout(verse.arabic, hafs.deriveFont(Metrics.VERSE_SIZE * SCALE), context)
         val medallion = medallion(hafs, Metrics.VERSE_SIZE * SCALE * Metrics.MEDALLION_SCALE, verse.number)
         val translation = TextLayout(
@@ -446,24 +476,23 @@ object FeatureGraphicPaint {
             context,
         )
         val citation = inter.deriveFont(Metrics.CITATION_SIZE * SCALE)
+        val citationLayout = TextLayout(verse.citation, citation, context)
         val citationWidth = trackedWidth(verse.citation, citation, Metrics.CITATION_TRACKING)
 
         val markHeight = Metrics.MARK_HEIGHT * s
         val markWidth = mark.width * markHeight / mark.height
         val lockHeight = maxOf(markHeight, nameLayout.bounds.height)
-        // The medallion rides the verse's baseline, so the verse's own line box
-        // is what the stack measures; a test proves the rosette stays inside it.
-        val verseHeight = verseLayout.ascent.toDouble() + verseLayout.descent.toDouble()
+        val verseHeight = verseLayout.bounds.height
 
         val stack = lockHeight +
             Metrics.RULE_GAP * s + Metrics.RULE_HEIGHT * s +
             Metrics.VERSE_GAP * s + verseHeight +
-            Metrics.TRANSLATION_GAP * s + translation.ascent + translation.descent +
-            Metrics.CITATION_GAP * s + citation.size2D * 1.2
+            Metrics.TRANSLATION_GAP * s + translation.bounds.height +
+            Metrics.CITATION_GAP * s + citationLayout.bounds.height
 
         var y = band.centreY * s - stack / 2
 
-        // the lockup: the mark, then the name, one optical line
+        // the lockup: the mark, then the full title, one optical line
         val lockWidth = markWidth + Metrics.LOCK_GAP * s + nameLayout.advance
         val lockLeft = (width - lockWidth) / 2.0
         graphics.drawImage(
@@ -498,7 +527,7 @@ object FeatureGraphicPaint {
         // takes what is left, and the two are centred as one line.
         val medallionGap = Metrics.MEDALLION_GAP * s
         val verseLeft = (width - verseLayout.advance - medallionGap - medallion.width) / 2
-        val verseBaseline = y + verseLayout.ascent
+        val verseBaseline = y - verseLayout.bounds.y
         fill(
             graphics,
             verseLayout,
@@ -509,15 +538,21 @@ object FeatureGraphicPaint {
         medallion.draw(graphics, verseLeft, verseBaseline)
 
         y += verseHeight + Metrics.TRANSLATION_GAP * s
-        fill(graphics, translation, (width - translation.advance) / 2, y + translation.ascent, QUIET)
+        fill(
+            graphics,
+            translation,
+            (width - translation.bounds.width) / 2 - translation.bounds.x,
+            y - translation.bounds.y,
+            QUIET,
+        )
 
-        y += translation.ascent + translation.descent + Metrics.CITATION_GAP * s
+        y += translation.bounds.height + Metrics.CITATION_GAP * s
         drawTracked(
             graphics,
             verse.citation,
             citation,
             (width - citationWidth) / 2,
-            y + citation.size2D,
+            y - citationLayout.bounds.y,
             Metrics.CITATION_TRACKING,
         )
     }

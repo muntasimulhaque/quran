@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.awt.Font
+import java.awt.font.TextLayout
 import java.awt.geom.Rectangle2D
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
@@ -40,12 +41,25 @@ class FeatureGraphicTest {
     }
 
     @Test
+    fun `the lockup carries the stores whole name on one line`() {
+        assertEquals(
+            "the title is not the store's whole name",
+            "Quran: The Noble Book",
+            FeatureGraphicPaint.NAME,
+        )
+        assertFalse(
+            "the title wraps instead of setting on one line",
+            FeatureGraphicPaint.NAME.contains('\n'),
+        )
+    }
+
+    @Test
     fun `every mark stands inside Googles promotional band`() {
         val band = FeatureGraphicPaint.band
-        assertEquals("the band's left edge is not Play's 20 percent", 205, band.left)
-        assertEquals("the band's top edge is not Play's 15 percent", 75, band.top)
-        assertEquals("the band's right edge is not Play's 20 percent", 819, band.right)
-        assertEquals("the band's foot is not Play's 20 percent", 400, band.bottom)
+        assertEquals("the band does not keep the app's stricter 20 percent at the side", 205, band.left)
+        assertEquals("the band's top edge is not the guide's 15 percent", 75, band.top)
+        assertEquals("the band does not keep the app's stricter 20 percent at the side", 819, band.right)
+        assertEquals("the band does not keep the app's stricter 20 percent at the foot", 400, band.bottom)
 
         val ink = inkBox(paint())
         assertTrue("the ink starts at ${ink.x}, left of ${band.left}", ink.x >= band.left)
@@ -140,6 +154,29 @@ class FeatureGraphicTest {
         assertEquals("the surah's name is not the database's own", name, verse.surahName)
         assertEquals("the number is not the ayah's own in Arabic-Indic digits", "\u0661", verse.number)
         assertEquals("the reference is not read from the database", "SURAH AL-'ALAQ \u00B7 96:1", verse.citation)
+    }
+
+    @Test
+    fun `the complete translation stands on one line inside the band`() {
+        // The cover quotes the complete Saheeh sentence. It must remain one
+        // line, and the size must fit the same safe band the Arabic obeys, so
+        // a later increase cannot silently wrap or crop the English.
+        val verse = FeatureGraphic.Verse.read(root)
+        val face = Font.createFont(
+            Font.TRUETYPE_FONT,
+            File(root, FeatureGraphicPaint.LITERATA),
+        ).deriveFont(FeatureGraphicPaint.Metrics.TRANSLATION_SIZE * FeatureGraphicPaint.SCALE)
+        assertFalse(
+            "the database translation carries a line break",
+            verse.english.contains('\n'),
+        )
+        val width = TextLayout(verse.english, face, FeatureGraphicPaint.context).bounds.width
+        val available = (FeatureGraphicPaint.band.right - FeatureGraphicPaint.band.left).toDouble() *
+            FeatureGraphicPaint.SCALE
+        assertTrue(
+            "the translation is $width drawing pixels wide, beyond the $available pixel band",
+            width <= available,
+        )
     }
 
     @Test

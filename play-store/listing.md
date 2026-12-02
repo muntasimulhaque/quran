@@ -1,20 +1,21 @@
 The card's foot and the home screen show one drawing. The feature graphic is
-a cover and not a page: the app's own lapis field, its mark beside its own
-name in Literata, one flat gold rule, and then one verse, its Saheeh
-translation, and its reference, closing with the print's own medallion. The
-verse is 96:1, the first words revealed and the sentence the app exists to
-keep, drawn from the content database on every build rather than cropped from
-a capture, so it cannot drift from the reading and a correction to the text
-reaches the store's face on the same build it reaches the page. Every mark
-stands inside the band Google keeps for its promotional placements, 15
-percent at the top and 20 percent at the sides and the foot, and the drawing
-is read back pixel by pixel by `:tools:test` to prove it. There is no
+a cover and not a page: the app's own lapis field, its mark beside the full
+store name in Literata, Quran: The Noble Book, one flat gold rule, and then
+one verse in full, its Saheeh translation on one measured line, and its
+reference, closing with the print's own medallion. The verse is 96:1, the first words
+revealed and the sentence the app exists to keep, drawn from the content
+database on every build rather than cropped from a capture, so it cannot
+drift from the reading and a correction to the text reaches the store's face
+on the same build it reaches the page. Every mark stands inside the band
+Google keeps for its promotional placements: the guide's 15 percent at the
+head, and a stricter 20 percent at the sides and the foot, and the drawing is
+read back pixel by pixel by `:tools:test` to prove it. There is no
 gradient, panel, device, or slogan anywhere. The file is 1024 x 500, 24-bit
 PNG with no alpha.
 
 # Store kit
 
-Version: 1.2 (versionCode 253)
+Version: 1.3 (versionCode 254)
 
 ## Listing
 
@@ -195,15 +196,16 @@ ground, because the shade reads only its alpha channel
 and paints the shape in the notification color. The share card carries the
 drawing in the card's own ink beside the name, on the card's own paper, so the
 card's foot and the home screen show one drawing. The feature graphic is
-a cover and not a page: the app's own lapis field, its mark beside its own
-name in Literata, one flat gold rule, and then one verse, its Saheeh
-translation, and its reference, closing with the print's own medallion. The
-verse is 96:1, the first words revealed and the sentence the app exists to
-keep, drawn from the content database on every build rather than cropped
-from a capture, so it cannot drift from the reading and a correction to the
-text reaches the store's face on the same build it reaches the page. Every
-mark stands inside the band Google keeps for its promotional placements, 15
-percent at the top and 20 percent at the sides and the foot, and `:tools`
+a cover and not a page: the app's own lapis field, its mark beside the full
+store name in Literata, Quran: The Noble Book, one flat gold rule, and then
+one verse in full, its Saheeh translation on one measured line, and its
+reference, closing with the print's own medallion. The verse is 96:1, the first words
+revealed and the sentence the app exists to keep, drawn from the content
+database on every build rather than cropped from a capture, so it cannot
+drift from the reading and a correction to the text reaches the store's face
+on the same build it reaches the page. Every mark stands inside the band
+Google keeps for its promotional placements: the guide's 15 percent at the
+head, and a stricter 20 percent at the sides and the foot, and `:tools`
 reads the drawing back pixel by pixel to prove it. There is no gradient,
 panel, device, or slogan anywhere. The file is 1024 x 500, 24-bit PNG with
 no alpha.
@@ -212,9 +214,8 @@ Play Console alt text:
 
 - App icon: "An open Quran on a rehal, drawn in warm paper and old gold on
 deep blue."
-- Feature graphic: "The Quran's mark and name in white and gold on a deep
-blue field, above the first verse revealed, Recite in the name of your Lord
-who created, with its English and its reference."
+- Feature graphic: "The open Quran mark beside Quran: The Noble Book, above
+Surah Al-'Alaq 96:1 and its English translation on deep blue."
 
 The cards are current, composed on this machine in one pass from the frames
 behind them: the phone card at 1080 x 1920, the seven inch card at
@@ -275,6 +276,9 @@ What each set shows, in order:
 The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
+
+## Release notes (1.3, 405 characters)
+1.3 gives the store's feature graphic the app's full name, Quran: The Noble Book, on one line, with more air between the name, the first revelation, its English translation, and the reference. The Book on its rehal and the deep blue and gold cover are unchanged. Nothing in the reading moved: the same text, translations, tafsirs, recitations, icon, and content database. No ads, no trackers, no accounts.
 
 ## Release notes (1.2, 366 characters)
 1.2 refines the app icon. The Book on its rehal keeps the cover's colors, and the stand's foot now opens along the plank, so the mark reads at the smallest launcher sizes. The store set is refreshed on phone, 7 inch, and 10 inch. Nothing in the reading moved: the same text, translations, tafsirs, recitations, and content database. No ads, no trackers, no accounts.

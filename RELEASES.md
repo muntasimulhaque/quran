@@ -7,6 +7,57 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 1.2
+
+**1.2 (versionCode 253).** The mark's foot opens. The open Book on its rehal
+keeps the cover's three tones, and the stand's closing arc now leaves the
+plank farther along it, so the gap between the leg and the arc still reads at
+48 dp. The foot tip, the crossing, the Book, and the overall silhouette stay
+put. The store icon, adaptive layers, shortcut, share card, and notification
+marks all come from the one generator, and a test pins the two wedge starts.
+
+**The numbering.** The name is the reader's number and the code is Play's,
+which never goes back. 1.0 was the first public release, on 251, and the line
+goes 1.1, 1.2, 1.3, and on, up one tenth within the major line.
+
+**The legs.** The release gate is green on this machine: the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
+`assembleDebug`, every one by exit code. The store set was captured again on
+`quran_phone`, `quran_tablet7` at 1200 x 1920 and 320 dpi, and
+`quran_tablet10`; each leg ran four tests, all eight frames were read, and
+`storecards --check` is green. The accessibility leg ran on `quran_phone`
+after a clean install: `AccessibilityTest` 1, `LargeTextTest` 6,
+`ReadingSemanticsTest` 2, `KeyboardFocusTest` 1, 10 tests, none failed or
+ignored. The Bangla interface did not change, so the Bangla capture did not
+run. `verify`, `audit`, and `fonts` also ran green against the raw exports
+this machine carries.
+
+**The bundle.** The signed bundle comes from `build` run 46902565319, green on
+`main` for the commit `f2caadb8`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-1.2-vc253.aab` has SHA-256
+`be8b8c13eb26515f44ffb51ece40d2accc75ebd18e4834180d21d28f40cb07b6`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 253 and versionName 1.2.
+Nothing about the content moved: `content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.1 shipped.
+
+The 1.2 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
+**What changed in 1.2.** The app icon's rehal foot opens along the plank so
+the mark reads at the smallest launcher sizes, without moving the foot tip,
+the crossing, the Book, or the silhouette. The store icon, adaptive layers,
+shortcut, share card, and notification marks follow the same drawing, and the
+store set is captured again at all three form factors. Text, translations,
+tafsirs, recitations, and the content database are unchanged.
+
 ## 1.1
 
 **1.1 (versionCode 252).** The icon wears the cover. The drawing is the one it
