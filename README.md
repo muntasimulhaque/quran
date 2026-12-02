@@ -256,6 +256,10 @@ the content moved: it carries the same packs 24.8 did, so `core.db` is still
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`. The store
 set stands from 24.8: no visible surface changed since it was captured.
 
+The 1.0 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 **What changed in 1.0.** The version starts here. This is the first public
 release: the app is the one 24.8 shipped, and the numbering begins the public
 line, 1.0, then 1.1, 1.2, and on. Every version before 1.0 was the private
