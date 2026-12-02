@@ -233,9 +233,23 @@ ignored. The Bangla interface did not change, so the Bangla capture did not
 run. `verify`, `audit`, and `fonts` also ran green against the raw exports
 this machine carries.
 
-**The bundle.** The signed bundle comes from the `build` run on `main` for this
-release; the hand-off record below is written once that run is green and the
-bundle is in hand.
+**The bundle.** The signed bundle comes from `build` run 46902565319, green on
+`main` for the commit `f2caadb8`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-1.2-vc253.aab` has SHA-256
+`be8b8c13eb26515f44ffb51ece40d2accc75ebd18e4834180d21d28f40cb07b6`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 253 and versionName 1.2.
+Nothing about the content moved: `content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.1 shipped.
+
+The hand-off copy is in `play-store/aab/`, and it is deleted once Play has it,
+so a stale bundle can never be uploaded twice.
 
 **What changed in 1.2.** The app icon's rehal foot opens along the plank so
 the mark reads at the smallest launcher sizes, without moving the foot tip,
