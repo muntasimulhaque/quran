@@ -232,9 +232,20 @@ The accessibility classes were not owed either: the diff touches no path the
 trigger names. `verify` reads raw exports this checkout does not carry and was
 not run.
 
-**The bundle.** The signed bundle comes from the `build` run on `main` for this
-release; the hand-off record below is written once that run is green and the
-bundle is in hand.
+**The bundle.** The signed bundle comes from `build` run 46837592117, green on
+`main` for the commit `32d67c90`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed, and the workflow
+rendered the feature graphic as evidence. The signed bundle
+`quran-1.1-vc252.aab` has SHA-256
+`f0ee226a5cff45705ae6e6392c006d51ffaeacbfe135f77a4b6e2362a5befc30`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 252 and versionName 1.1.
+Nothing about the content moved: `content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.0 shipped.
 
 **What changed in 1.1.** The app icon and the store's feature graphic wear the
 cover's palette, and the mark stands one step larger on the store and legacy
