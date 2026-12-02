@@ -17,10 +17,10 @@
         android:pathData="M40.566,10.826 L42.677,10.826 C43.254,10.826 43.729,11.281 43.753,11.858 L44.377,26.707 C44.408,27.438 43.953,28.102 43.261,28.339 L3.487,41.914" />
     <path
         android:strokeColor="@color/icon_ink" android:strokeWidth="1.651" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M12.747,31.089 C9.103,33.871 2.499,37.963 3.487,41.914" />
+        android:pathData="M10.593,30.354 C6.95,33.136 2.499,37.963 3.487,41.914" />
     <path
         android:strokeColor="@color/icon_ink" android:strokeWidth="1.651" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M35.253,31.089 C38.897,33.871 45.501,37.963 44.513,41.914" />
+        android:pathData="M37.407,30.354 C41.05,33.136 45.501,37.963 44.513,41.914" />
     <path
         android:fillColor="@color/paper"
         android:strokeColor="@color/paper" android:strokeWidth="3.302" android:strokeLineJoin="round" android:strokeLineCap="round"

@@ -7,6 +7,49 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 1.1
+
+**1.1 (versionCode 252).** The icon wears the cover. The drawing is the one it
+has always been, outline for outline: an open Book on its rehal, traced from
+the owner's own reference. Its three tones are now the ones the store cover
+and the app's own actions already wear: the reading's warm paper for the
+Book's line, the night page's gold for the stand, and the ultramarine the app
+acts in for the field. The mark stands at 70 percent of the store and legacy
+tiles instead of 64, and each plank's cap meets the Book's white and stops at
+its edge instead of laying a sliver of gold over it.
+
+**The numbering.** The name is the reader's number and the code is Play's,
+which never goes back. 1.0 was the first public release, on 251, and the line
+goes 1.1, 1.2, and on, up one tenth within the major line.
+
+**The legs.** The release gate is green on this machine: the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
+`assembleDebug`, every one by exit code. No instrumented work was owed and
+none ran: a launcher icon is not a screen, the share card's mark did not move,
+and no store frame carries a version line, so the three committed sets stand.
+The accessibility classes were not owed either: the diff touches no path the
+trigger names. `verify` reads raw exports this checkout does not carry and was
+not run.
+
+**The bundle.** The signed bundle comes from `build` run 46837592117, green on
+`main` for the commit `32d67c90`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed, and the workflow
+rendered the feature graphic as evidence. The signed bundle
+`quran-1.1-vc252.aab` has SHA-256
+`f0ee226a5cff45705ae6e6392c006d51ffaeacbfe135f77a4b6e2362a5befc30`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 252 and versionName 1.1.
+Nothing about the content moved: `content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.0 shipped.
+
+The 1.1 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 ## 1.0
 
 **1.0 (versionCode 251).** The first public release. The app is the one 24.8

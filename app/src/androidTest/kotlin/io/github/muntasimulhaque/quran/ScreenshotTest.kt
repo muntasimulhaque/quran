@@ -427,13 +427,13 @@ class ScreenshotTest {
      * listing that reads as two phones and one that does not
      * (owner decision, 19.1).
      *
-     * The network is drawn by the demo broadcast as one group per modem, and
-     * every AVD here reports one modem except the seven inch image, which
-     * reports three: on that image the demo bar is "3G 3G 3G" and leaving demo
-     * mode draws the device's own bar with a shield and a key glyph beside the
-     * clock. Neither is a store frame, so that set was pulled rather than
-     * shipped (owner decision, 19.1). The phone and the ten inch
-     * images draw one clean group with this command.
+     * The demo broadcast used to draw the network as one group per modem. The
+     * seven inch image reported three modems, so its bar read "3G 3G 3G", and
+     * leaving demo mode drew the device's own bar with a shield and a key glyph
+     * beside the clock. Neither was a store frame, so that set was pulled
+     * rather than shipped (owner decision, 19.1). On Android 15 the network
+     * command is dropped as well, so the shipped bar carries the clock and a
+     * full battery and no network group; no glyph is pasted in.
      */
     private fun prepareTheSystemChrome() {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -444,10 +444,12 @@ class ScreenshotTest {
         shell("am broadcast -a com.android.systemui.demo -e command enter")
         shell("am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941")
         shell("am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false")
-        // One network group, not one per modem. The seven inch image reports
-        // three modems, so the demo bar drew three repeated 3G groups; the
-        // store bar now draws a single Wi-Fi group instead (owner decision,
-        // 23.0).
+        // The command asked for one network group, not one per modem. The
+        // seven inch image once reported three modems, so the demo bar drew
+        // three repeated 3G groups and that set was pulled (owner decision,
+        // 23.0). The command below is an attempt, not a guarantee: Android 15
+        // drops it, and the shipped bar carries no network group rather than
+        // an invented one.
         shell("am broadcast -a com.android.systemui.demo -e command network -e mobile hide")
         shell("am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4")
         shell("am broadcast -a com.android.systemui.demo -e command notifications -e visible false")

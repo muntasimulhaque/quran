@@ -210,46 +210,39 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**1.1 (versionCode 252).** The icon wears the cover. The drawing is the one it
-has always been, outline for outline: an open Book on its rehal, traced from
-the owner's own reference. Its three tones are now the ones the store cover
-and the app's own actions already wear: the reading's warm paper for the
-Book's line, the night page's gold for the stand, and the ultramarine the app
-acts in for the field. The mark stands at 70 percent of the store and legacy
-tiles instead of 64, and each plank's cap meets the Book's white and stops at
-its edge instead of laying a sliver of gold over it.
+**1.2 (versionCode 253).** The mark's foot opens. The open Book on its rehal
+keeps the cover's three tones, and the stand's closing arc now leaves the
+plank farther along it, so the gap between the leg and the arc still reads at
+48 dp. The foot tip, the crossing, the Book, and the overall silhouette stay
+put. The store icon, adaptive layers, shortcut, share card, and notification
+marks all come from the one generator, and a test pins the two wedge starts.
 
 **The numbering.** The name is the reader's number and the code is Play's,
 which never goes back. 1.0 was the first public release, on 251, and the line
-goes 1.1, 1.2, and on, up one tenth within the major line.
+goes 1.1, 1.2, 1.3, and on, up one tenth within the major line.
 
 **The legs.** The release gate is green on this machine: the whole JVM suite,
 `checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
-`assembleDebug`, every one by exit code. No instrumented work was owed and
-none ran: a launcher icon is not a screen, the share card's mark did not move,
-and no store frame carries a version line, so the three committed sets stand.
-The accessibility classes were not owed either: the diff touches no path the
-trigger names. `verify` reads raw exports this checkout does not carry and was
-not run.
+`assembleDebug`, every one by exit code. The store set was captured again on
+`quran_phone`, `quran_tablet7` at 1200 x 1920 and 320 dpi, and
+`quran_tablet10`; each leg ran four tests, all eight frames were read, and
+`storecards --check` is green. The accessibility leg ran on `quran_phone`
+after a clean install: `AccessibilityTest` 1, `LargeTextTest` 6,
+`ReadingSemanticsTest` 2, `KeyboardFocusTest` 1, 10 tests, none failed or
+ignored. The Bangla interface did not change, so the Bangla capture did not
+run. `verify`, `audit`, and `fonts` also ran green against the raw exports
+this machine carries.
 
-**The bundle.** The signed bundle comes from `build` run 46837592117, green on
-`main` for the commit `32d67c90`: the whole JVM suite, `checkdb`, `search`,
-`storecards --check`, lint, and `assembleDebug` passed, and the workflow
-rendered the feature graphic as evidence. The signed bundle
-`quran-1.1-vc252.aab` has SHA-256
-`f0ee226a5cff45705ae6e6392c006d51ffaeacbfe135f77a4b6e2362a5befc30`.
-`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
-the upload certificate is the same key every release since 21.4 shipped under,
-SHA-256
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
-The run's own debug APK declares versionCode 252 and versionName 1.1.
-Nothing about the content moved: `content/quran.db` is untouched at
-`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
-packs are the ones 1.0 shipped.
+**The bundle.** The signed bundle comes from the `build` run on `main` for this
+release; the hand-off record below is written once that run is green and the
+bundle is in hand.
 
-The 1.1 bundle was submitted for Play review, and the hand-off copy in
-`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
-uploaded twice.
+**What changed in 1.2.** The app icon's rehal foot opens along the plank so
+the mark reads at the smallest launcher sizes, without moving the foot tip,
+the crossing, the Book, or the silhouette. The store icon, adaptive layers,
+shortcut, share card, and notification marks follow the same drawing, and the
+store set is captured again at all three form factors. Text, translations,
+tafsirs, recitations, and the content database are unchanged.
 
 **What changed in 1.1.** The app icon and the store's feature graphic wear the
 cover's palette, and the mark stands one step larger on the store and legacy

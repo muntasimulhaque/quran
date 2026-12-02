@@ -13,8 +13,10 @@
 # play-store/icon-512.png, and play-store/mark.png, the transparent mark the
 # store cover composites.
 # The icon is rebuilt in the cover's three tones: the paper line, the night's
-# gold, and the ultramarine field. The drawing's outline is the owner's and
-# has not moved; only the tones and the tiles' span did (owner decision, 1.1).
+# gold, and the ultramarine field. The drawing is the owner's reference; 1.1
+# moved only its tones and the tiles' span, and the foot's air was opened
+# along the plank without moving the foot tip, the crossing, or the book
+# (owner decision, 1.2).
 # The feature graphic is not drawn here: it is `tools graphic`, which draws
 # it from the content database (owner decision, 24.3).
 # The drawing traces the owner's reference set: the pages are sail arcs
@@ -103,11 +105,16 @@ CROSS     = (85.5, 128.9)   # where the two planks cross
 # centerlines cross, and the corner stays (owner report, the feet session).
 FOOT_TIP  = (28.354, 148.406)
 PLANK_END = (2 * AX_X - FOOT_TIP[0], FOOT_TIP[1])   # the mirrored foot's corner
-WEDGE_O   = (54.15, 118.25)
+# The foot's air. The closing sweep used to leave the plank at (54.15,
+# 118.25), and the narrow opening read as one joined gold mass at the
+# smallest tiles. Moving the origin and the first control point 6.0 units
+# along the plank opens that space; the foot tip, the crossing, and the
+# overall silhouette stay put, and the book is untouched (owner decision).
+WEDGE_O   = (54.15 - 6.0, 118.25 - 6.0 / 2.93)
 # the closing sweep lands on the plank's own tip, so each foot is one clean
 # tapered face with no open mouth: the sliver between arc and leg was the
 # only spot of the mark that turned to mud at home-screen sizes
-WEDGE_C1  = (44.0, 126.0)
+WEDGE_C1  = (44.0 - 6.0, 126.0 - 6.0 / 2.93)
 WEDGE_C2  = (25.6, 137.4)
 WEDGE_F   = FOOT_TIP
 
@@ -868,12 +875,14 @@ def emit():
                '  owner\'s reference as uniform line art: the pages are sail arcs\n'
                '  diving into a spine that hangs a short tail; each plank folds\n'
                '  onto the page\'s edge, runs down beside the book, and its lower\n'
-               '  end fans into a closed wedge foot. The drawing is the one it has\n'
-               '  always been, at one line weight on every icon surface, in the\n'
-               '  cover\'s three tones: the paper line for the book, the night\'s\n'
+               '  end fans into a closed wedge foot whose air opens along the\n'
+               '  plank so the gap between the leg and the closing arc reads at\n'
+               '  the smallest tiles. One drawing runs on every icon surface, in\n'
+               '  the cover\'s three tones: the paper line for the book, the night\'s\n'
                '  gold for the stand, and the ultramarine field the app acts in,\n'
                '  with the field\'s own strokes keeping air between the stand and\n'
-               '  the book\'s edges (owner decision, 1.1).')
+               '  the book\'s edges. The 48 and 72 px legacy tiles take their own\n'
+               '  optical weight for their size (owner decision, 1.2).')
     mono_note = ('The themed launcher layer: the same book on its stand as a solid\n'
                  '  silhouette, one band per plank, each lower end closed as a wedge,\n'
                  '  with a clean scaled copy of the book cut out of the bands so the shape\n'

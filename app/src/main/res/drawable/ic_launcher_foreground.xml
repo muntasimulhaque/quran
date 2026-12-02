@@ -4,12 +4,14 @@
   owner's reference as uniform line art: the pages are sail arcs
   diving into a spine that hangs a short tail; each plank folds
   onto the page's edge, runs down beside the book, and its lower
-  end fans into a closed wedge foot. The drawing is the one it has
-  always been, at one line weight on every icon surface, in the
-  cover's three tones: the paper line for the book, the night's
+  end fans into a closed wedge foot whose air opens along the
+  plank so the gap between the leg and the closing arc reads at
+  the smallest tiles. One drawing runs on every icon surface, in
+  the cover's three tones: the paper line for the book, the night's
   gold for the stand, and the ultramarine field the app acts in,
   with the field's own strokes keeping air between the stand and
-  the book's edges (owner decision, 1.1).
+  the book's edges. The 48 and 72 px legacy tiles take their own
+  optical weight for their size (owner decision, 1.2).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
@@ -22,10 +24,10 @@
         android:pathData="M73.152,38.77 L75.593,38.77 C76.26,38.77 76.809,39.296 76.837,39.962 L77.558,57.129 C77.594,57.975 77.069,58.743 76.268,59.016 L30.284,74.711" />
     <path
         android:strokeColor="@color/icon_stand" android:strokeWidth="1.577" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M40.99,62.196 C36.778,65.412 29.142,70.144 30.284,74.711" />
+        android:pathData="M38.5,61.346 C34.288,64.563 29.142,70.144 30.284,74.711" />
     <path
         android:strokeColor="@color/icon_stand" android:strokeWidth="1.577" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M67.01,62.196 C71.222,65.412 78.859,70.144 77.716,74.711" />
+        android:pathData="M69.5,61.346 C73.713,64.563 78.859,70.144 77.716,74.711" />
     <path
         android:fillColor="@color/icon_background"
         android:strokeColor="@color/icon_background" android:strokeWidth="2.739" android:strokeLineJoin="round" android:strokeLineCap="round"

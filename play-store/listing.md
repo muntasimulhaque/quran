@@ -14,7 +14,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 1.1 (versionCode 252)
+Version: 1.2 (versionCode 253)
 
 ## Listing
 
@@ -140,10 +140,9 @@ form factor Play asks for. Every screen inside a card is the screenshot test's
 own capture of the whole display, unedited. The card around it is the store's:
 the headline in the app's Literata, the sub-line in its Inter, the paper ground,
 the gold rule, and the device outline drawn from the theme's own colors, in the
-app's own family. The cards are English (owner decision, 22.4). The set stands
-from the 24.5 legs: 24.6 changed the reciter chooser, which no card shows, so
-the phone and ten inch frames were captured again and compared with the
-committed set, which was left as it is, and `storecards --check` is green.
+app's own family. The cards are English (owner decision, 22.4). The set was
+captured again at all three form factors when the mark changed, and
+`storecards --check` is green.
 
 - App icon: `icon-512.png`
 - Feature graphic: `feature-graphic-1024x500.png`
@@ -157,8 +156,9 @@ All three sets are current: the frames behind them were captured on
 `quran_phone`, on `quran_tablet7` at 1200 x 1920 and 320 dpi, and on
 `quran_tablet10`, in one session. The seven inch frames are the 600 dp page,
 taken with `wm size 1200x1920` and `wm density 320`. The bar is the demo's on
-every leg: 9:41, a full battery, one network group, and no notification icons.
-The demo bar draws the phone as connected without repeating the mobile group.
+every leg: 9:41, a full battery, and no notification icons. This Android 15
+SystemUI build drops the demo network command, so the bar carries no network
+group, and no network glyph is pasted into a frame.
 
 Play's current rule for preview assets is a JPEG or 24-bit PNG, 320 to 3840
 pixels on each side, and a long side no more than twice the short side. All
@@ -173,19 +173,25 @@ uniform line art on the reference's own reading: the pages are sail arcs
 diving into a spine that ends at the V where the two pages meet, each plank
 folds onto the page's outer edge, runs down beside the book, crosses below
 it, and its leg and the closing arc meet at one shared tip, so each foot is
-one clean tapered face. The whole drawing is in the theme's ink `#292622` on
-the theme's paper `#FBF9F4`, one line weight on every icon surface, the
-color the reader already sees inside the app; the cover's burgundy belongs
-to the cover, and the store cards' ornament gold stays on the card grounds
-where it was measured. The store and legacy tiles put the mark at 64 percent
-of the canvas; the adaptive foreground keeps its own 41.5 percent canvas
-measure because the launcher mask leaves 72 dp of the 108 dp layer visible.
-The launcher carries the mark at five densities and in its adaptive
-layers, the background the paper alone and the monochrome layer the book's
-silhouette, drawn with a clean scaled cutout rather than a stair-stepped
-offset so a themed home screen keeps the shape at 24 dp, and
-`icon-512.png` is the same drawing at 512. The reminder's small icon carries
-the silhouette with no ground, because the shade reads only its alpha channel
+one clean tapered face, its air opened along the plank so the gap between the
+leg and the closing arc still reads at 48 dp. The drawing wears the cover's
+three tones, the set the app's own actions and store face already use: the
+reading's warm paper `#FBF9F4` for the book, the night page's old gold
+`#DCB870` for the stand, and the ultramarine `#1F3D76` the app acts in for the
+field. The book line measures 10.0:1 on that field and the stand 5.6:1. The
+store, adaptive, and larger legacy tiles share one drawing and one weight; the
+48 and 72 px tiles take a heavier optical line for their size. The cover's
+burgundy belongs to the cover, and the store cards' ornament gold stays on the
+card grounds where it was measured.
+The store and legacy tiles put the mark at 70 percent of the canvas; the
+adaptive foreground keeps its own 41.5 percent canvas measure because the
+launcher mask leaves 72 dp of the 108 dp layer visible. The launcher carries
+the mark at five densities and in its adaptive layers, the background the
+ultramarine field alone and the monochrome layer the book's silhouette,
+drawn with a clean scaled cutout rather than a stair-stepped offset so a
+themed home screen keeps the shape at 24 dp, and `icon-512.png` is the same
+drawing at 512. The reminder's small icon carries the silhouette with no
+ground, because the shade reads only its alpha channel
 and paints the shape in the notification color. The share card carries the
 drawing in the card's own ink beside the name, on the card's own paper, so the
 card's foot and the home screen show one drawing. The feature graphic is
@@ -269,6 +275,9 @@ What each set shows, in order:
 The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
+
+## Release notes (1.2, 366 characters)
+1.2 refines the app icon. The Book on its rehal keeps the cover's colors, and the stand's foot now opens along the plank, so the mark reads at the smallest launcher sizes. The store set is refreshed on phone, 7 inch, and 10 inch. Nothing in the reading moved: the same text, translations, tafsirs, recitations, and content database. No ads, no trackers, no accounts.
 
 ## Release notes (1.1, 405 characters)
 1.1 gives the app its cover. The mark on your home screen is the same open Book on its stand, drawn exactly as before, now in the cover's own colors: warm paper for the Book, old gold for the stand, deep blue for the field, and the store's feature graphic follows it. Nothing in the reading moved: the same text, translations, tafsirs, recitations, and content database. No ads, no trackers, no accounts.

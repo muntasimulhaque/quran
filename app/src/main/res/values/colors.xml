@@ -17,7 +17,8 @@
     <color name="icon_background">@color/lapis</color>
     <color name="icon_line">@color/paper</color>
     <color name="icon_stand">@color/night_gold</color>
-    <!-- The shape is unchanged; only these three tones moved. -->
+    <!-- The drawing is the owner's; the foot's air opens along the plank,
+         while the three tones below are the cover's (owner decision, 1.2). -->
     <color name="lapis">#1F3D76</color>
     <color name="night_gold">#DCB870</color>
     <!-- The paper the shortcut door's own glyph keeps, because a shortcut is
