@@ -244,9 +244,9 @@ The debug APK built from this commit declares versionCode 254 and versionName
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 packs are the ones 1.1 shipped.
 
-The 1.3 bundle is ready for Play, and the hand-off copy is in
-`play-store/aab/quran-1.3-vc254.aab`, beside its checksum. It is deleted once
-Play has it, so a stale bundle can never be uploaded twice.
+The 1.3 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
 
 **What changed in 1.3.** The store's feature graphic now carries the app's
 full name on one line and gives more air to every block. The Arabic verse, its
