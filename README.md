@@ -239,6 +239,22 @@ timing exports and the retired alafasy recitation zip. The pinned
 at 29,739 bytes against the 28,348 the manifest pins. None of the five is a
 file this session touched, `audit` ran green, and the gate `build.yml` holds
 a release to does not run `verify`.
+**The bundle.** The signed bundle comes from `build` run 46809873219, green on
+`main` for the commit `8c427fc3`: the whole JVM suite, `checkdb`, `search`,
+`storecards --check`, lint, and `assembleDebug` passed. The signed bundle
+`quran-1.0-vc251.aab` has SHA-256
+`b9e22e04eeaa152051723d11d0972fab7c1b01ea65114a446ae11f6b21cc8070`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The run's own debug APK declares versionCode 251 and versionName 1.0, and the
+bundle carries the same declaration from one `defaultConfig`. Nothing about
+the content moved: it carries the same packs 24.8 did, so `core.db` is still
+12,144,640 bytes at `fa0e1174`, Saheeh at `2a42352b`, and Al-Bayan at
+`a59b2582`, and `content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`. The store
+set stands from 24.8: no visible surface changed since it was captured.
 
 **What changed in 1.0.** The version starts here. This is the first public
 release: the app is the one 24.8 shipped, and the numbering begins the public
