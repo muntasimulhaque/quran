@@ -49,9 +49,9 @@ The debug APK built from this commit declares versionCode 257 and versionName
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 packs are the ones 1.1 shipped.
 
-The 1.6 bundle is handed over from the run, and the hand-off copy in
-`play-store/aab/` is deleted once Play has it, so a stale bundle can never be
-uploaded twice.
+The 1.6 bundle was submitted for Play review on 3 December 2026, and the
+hand-off copy in `play-store/aab/` was deleted once Play had it, so a stale
+bundle can never be uploaded twice.
 
 **What changed in 1.6.** The app carries the King Fahd Complex's permission of
 3 December 2026. The QPC Hafs text and the Hafs font are used unmodified and
