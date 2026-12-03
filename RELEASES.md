@@ -31,9 +31,21 @@ the tablet up with `wm user-rotation lock 1`. The accessibility leg was not
 owed: the diff touches `app/src/androidTest`, `tools`, `play-store`, and the
 records, and none of the paths the trigger names.
 
-**The bundle.** The signed bundle comes from the newest green `build` run on
-`main` for this commit. Its run, SHA-256, and `jarsigner` check are recorded
-here once the artifact is downloaded.
+**The bundle.** The signed bundle comes from `build` run 47195240972, green on
+`main` for the commit `37c8e276`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-1.7-vc258.aab` has SHA-256
+`b3ba8cdd6e0ed9fb8406242c940443ffde7dc19d9025aaab185729c943e51872`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The debug APK built from this commit declares versionCode 258 and versionName
+1.7. The content database is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.1 shipped. The hand-off copy stands in `play-store/aab/`
+until Play has it, and is deleted once it does.
 
 **What changed in 1.7.** The store set is a reader's path through the app
 rather than the app's own map. The reading comes first, the voice and the word
