@@ -7,6 +7,94 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 1.5
+
+**1.5 (versionCode 256).** The daily ayah keeps a morning the phone still owes.
+An inexact alarm can arrive hours after the reader's hour, and opening the app
+after that hour used to arm tomorrow by sweeping nearby day slots, which
+cancelled today's waiting alarm. The sweep now spares today while tomorrow is
+armed, so a late delivery still reaches the shade. The hour, the batched alarm,
+the notification, and every permission are unchanged.
+
+**The numbering.** The name is the reader's number and the code is Play's,
+which never goes back. 1.0 was the first public release, on 251, and the line
+goes 1.1, 1.2, 1.3, 1.4, 1.5, and on, up one tenth within the major line.
+
+**The legs.** The release gate is green on this machine: the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
+`assembleDebug`, every one by exit code. No store capture was owed: the diff
+changes the reminder's scheduling and no visible surface, so the three
+committed sets stand and `storecards --check` says the cards are current. The
+accessibility classes were not owed: the diff touches no path the trigger
+names. The affected device class ran on `quran_phone` after a clean install:
+`DailyReminderTest` 5, none failed or ignored, including the new reschedule
+case. That case was red on the previous sweep and green on this one, so the
+regression it pins is reproduced, not assumed.
+
+**The bundle.** The signed bundle comes from the `build` run on `main` for this
+release; the hand-off record below is written once that run is green and the
+bundle is in hand.
+
+**What changed in 1.5.** The daily ayah no longer cancels a morning it is still
+owed. Android's inexact alarm can be delivered hours after the reader's hour,
+and a launch after that hour armed tomorrow while sweeping two days on either
+side, which took today's waiting alarm with it. The sweep now leaves today's
+slot alone whenever tomorrow is the one being armed, so the phone's late
+delivery still reaches the shade. The hour, the batched alarm, the page's
+"around", the notification, and every permission are unchanged.
+
+## 1.4
+
+**1.4 (versionCode 255).** The settings pages choose, and stop managing files.
+The Reciters page is the Follow switch and the voices; the downloaded-surah
+lists, their counts, and every Remove are gone. The Word meanings page is one
+switch, its long-press lead, the price of what the first tap will fetch, and a
+transfer line while one runs; the word-list row and the downloaded-pronunciation
+door are gone. Nothing already downloaded is deleted, and turning the aid off
+leaves its files in place.
+
+**The numbering.** The name is the reader's number and the code is Play's,
+which never goes back. 1.0 was the first public release, on 251, and the line
+goes 1.1, 1.2, 1.3, 1.4, and on, up one tenth within the major line.
+
+**The legs.** The release gate is green on this machine: the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
+`assembleDebug`, every one by exit code. The store set was captured again on
+`quran_phone`, `quran_tablet7` at 1200 x 1920 and 320 dpi, and
+`quran_tablet10`; all eight frames were read, and `storecards --check` is
+green. The accessibility leg ran on `quran_phone` after a clean install:
+`AccessibilityTest` 1, `LargeTextTest` 6, `ReadingSemanticsTest` 2,
+`KeyboardFocusTest` 1, 10 tests, none failed or ignored. The affected device
+classes ran: `ControlsCaptureTest` 3, `WordsSwitchTest` 5, and
+`ReciterLabelsTest` 2. The Bangla interface changed, so its capture ran too.
+
+**The bundle.** The signed bundle comes from `build` run 46949712391, green on
+`main` for the commit `4f03651b`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-1.4-vc255.aab` has SHA-256
+`352775db4f127f0e1c74e6db4e9d77b4663fbadbaebda79cfd5733917c0e92dc`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The debug APK built from this commit declares versionCode 255 and versionName
+1.4. Nothing about the content moved: `content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.1 shipped.
+
+The 1.4 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
+**What changed in 1.4.** Settings is quieter. A reader chooses a reciter
+without a list of downloaded surahs, their sizes, or a Remove for each one, and
+turns word meanings and pronunciation on or off with one switch. The price of
+the first fetch and the transfer while it runs still stand under that switch,
+and turning the aid off leaves every file in place. The reading, search, share
+card, daily ayah, text, translations, tafsirs, recitations, and content
+database are unchanged.
+
 ## 1.3
 
 **1.3 (versionCode 254).** The store cover names the whole Book. The app's

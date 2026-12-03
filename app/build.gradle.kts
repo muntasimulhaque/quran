@@ -346,8 +346,8 @@ android {
         // one tenth within the major line. The code is Play's number, and Play
         // never lowers it: 250 was already uploaded for review, so 251 is
         // the floor the first public release stands on (owner decision, 1.0).
-        versionCode = 255
-        versionName = "1.4"
+        versionCode = 256
+        versionName = "1.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

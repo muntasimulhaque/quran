@@ -144,6 +144,73 @@ class DailyReminderTest {
     }
 
     /**
+     * The regression this class was missing. An inexact alarm can be delivered
+     * hours after its moment, so a launch after the reader's minute arms
+     * tomorrow while today's alarm is still pending. The sweep around that
+     * arm must leave today where it is: cancelling it is the reminder that
+     * only arrived when the app was opened (owner report).
+     *
+     * The moments are three days ahead so both alarms are genuinely owed and
+     * the platform has nothing to deliver while the records are counted.
+     */
+    @Test
+    fun reschedulingTomorrowKeepsTodaysPendingAlarm() {
+        val before = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, 3)
+            set(Calendar.HOUR_OF_DAY, 7)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val after = Calendar.getInstance().apply {
+            timeInMillis = before
+            set(Calendar.HOUR_OF_DAY, 10)
+            set(Calendar.MINUTE, 40)
+        }.timeInMillis
+        val minute = 8 * 60
+
+        // What the tests before this one may have left, then the pretend
+        // days' own slots.
+        DailyAyahScheduler.apply(context, enabled = false, minuteOfDay = minute)
+        DailyAyahScheduler.applyAt(context, enabled = false, minuteOfDay = minute, now = after)
+        assertTrue(
+            "the app holds no reminder before the test:\n" + alarmDump(),
+            awaitNoAlarm(),
+        )
+
+        try {
+            DailyAyahScheduler.applyAt(
+                context,
+                enabled = true,
+                minuteOfDay = minute,
+                now = before,
+            )
+            assertTrue(
+                "the morning's alarm is armed:\n" + alarmDump(),
+                awaitAlarmCount(1),
+            )
+            DailyAyahScheduler.applyAt(
+                context,
+                enabled = true,
+                minuteOfDay = minute,
+                now = after,
+            )
+            assertTrue(
+                "rescheduling tomorrow keeps today's pending alarm:\n" + alarmDump(),
+                awaitAlarmCount(2),
+            )
+        } finally {
+            DailyAyahScheduler.apply(context, enabled = false, minuteOfDay = minute)
+            DailyAyahScheduler.applyAt(
+                context,
+                enabled = false,
+                minuteOfDay = minute,
+                now = after,
+            )
+        }
+    }
+
+    /**
      * The declarations the reminder rests on, read back from the merged
      * manifest. The boot receiver puts the alarm back after a restart, and no
      * exact alarm is declared: the daily ayah is an inexact nudge, and Play
@@ -247,21 +314,40 @@ class DailyReminderTest {
     }
 
     /**
-     * The pending record the platform is holding right now, or null when the
-     * app holds no alarm. A pending record's tag line is the one that starts
-     * with `tag=`; the history's is a snapshot line that carries `type=`
-     * before the same tag.
+     * The pending records the platform is holding right now, one line each.
+     * A pending record's tag line is the one that starts with `tag=`; the
+     * history's is a snapshot line that carries `type=` before the same tag,
+     * and a cancelled alarm is history rather than a held alarm.
      */
-    private fun heldAlarmRecord(): String? =
-        alarmDump()
+    private fun heldAlarmRecords(): List<String> {
+        val dump = alarmDump()
+        return dump
             .lineSequence()
             .filter { it.trimStart().startsWith("tag=") && it.contains(ALARM_TAG) }
             .map { line ->
                 // The window and the reason sit on the lines under the
                 // record, so the record is read with its two neighbors.
-                alarmDump().lineSequence().dropWhile { it != line }.take(4).joinToString(" ")
+                dump.lineSequence().dropWhile { it != line }.take(4).joinToString(" ")
             }
-            .firstOrNull()
+            .toList()
+    }
+
+    /** The first pending record of the reminder, or null while there is none. */
+    private fun heldAlarmRecord(): String? = heldAlarmRecords().firstOrNull()
+
+    /**
+     * True once the phone holds exactly [expected] of the reminder's alarms.
+     * The count is the platform's pending records, so a cancelled alarm is
+     * gone rather than counted from its history line.
+     */
+    private fun awaitAlarmCount(expected: Int): Boolean {
+        val deadline = System.currentTimeMillis() + 30_000L
+        while (System.currentTimeMillis() < deadline) {
+            if (heldAlarmRecords().size == expected) return true
+            Thread.sleep(500)
+        }
+        return false
+    }
 
     private fun alarmDump(): String = shell("dumpsys alarm")
 

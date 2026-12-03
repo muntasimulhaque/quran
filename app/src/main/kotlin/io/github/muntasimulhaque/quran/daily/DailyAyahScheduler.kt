@@ -130,8 +130,8 @@ object DailyAyahScheduler {
      * when the reader has turned it off. This is also the launch re-arm, and
      * it is safe to call at any moment: an alarm for a moment still ahead is
      * the same day's slot and is replaced by an identical one, and an alarm
-     * for a moment already past belongs to a day that is over, so arming
-     * tomorrow leaves it where the platform is holding it.
+     * for a moment already past is left where the platform is holding it
+     * while tomorrow is armed beside it.
      *
      * The alarm is the platform's own batched one, the shape that needs no
      * special access. It can reach a phone that is asleep and can be late; the
@@ -141,8 +141,32 @@ object DailyAyahScheduler {
      * pins it (owner decision).
      */
     fun apply(context: Context, enabled: Boolean, minuteOfDay: Int) {
+        applyAt(
+            context = context,
+            enabled = enabled,
+            minuteOfDay = minuteOfDay,
+            now = System.currentTimeMillis(),
+        )
+    }
+
+    /**
+     * [apply] with the clock named, which is what the device test needs to
+     * stand on a morning without arming an alarm in the past. Production
+     * callers use [apply] and its real clock.
+     *
+     * The sweep around an arm never takes today's slot while it is arming
+     * tomorrow: an inexact alarm can be delivered hours late, and a launch
+     * after the reader's minute must not cancel the delivery the phone is
+     * still holding (owner report).
+     */
+    internal fun applyAt(
+        context: Context,
+        enabled: Boolean,
+        minuteOfDay: Int,
+        now: Long,
+    ) {
         val alarm = context.getSystemService(AlarmManager::class.java) ?: return
-        val now = System.currentTimeMillis()
+        val today = localDay(now)
         if (!enabled) {
             // An arm always asks for the next occurrence of the reader's own
             // minute, which lands on today or tomorrow under the clock it was
@@ -151,7 +175,7 @@ object DailyAyahScheduler {
             // not produce, so the sweep reaches two days either side of the
             // reader's today rather than one day behind: a reminder that was
             // turned off must not speak (owner decision, 6.5).
-            cancelAround(context, alarm, localDay(now))
+            cancelAround(context, alarm, today)
             return
         }
         val at = DailyReminder.nextOccurrence(minuteOfDay, now, LAST_MINUTE_OF_DAY)
@@ -160,8 +184,9 @@ object DailyAyahScheduler {
         // after an earlier arm leaves a slot under a day number the new clock
         // never produces, and arming today's beside it would speak twice. It
         // runs before the arm, so two applies that interleave still end with
-        // the later one's arm standing.
-        cancelAround(context, alarm, day)
+        // the later one's arm standing. It spares today when tomorrow is the
+        // day being armed, because the phone may still owe that delivery.
+        cancelAround(context, alarm, day, today)
         val pending = pendingIntent(context, day)
         // RTC_WAKEUP, not RTC: an alarm that does not wake the phone can be held
         // until the reader next touches it, which is the one thing a morning
@@ -337,13 +362,25 @@ object DailyAyahScheduler {
     }
 
     /**
-     * Cancels every reminder slot this app could have armed around [day]: the
-     * day itself and two days either side. A slot that was never armed is a
-     * no-op, so the sweep is five cancels that can never take away a reminder
-     * it did not mean to.
+     * Cancels the reminder slots the new arm replaces around [day]: the day
+     * itself and two days either side, less [today] when [day] is another
+     * day. A slot that was never armed is a no-op.
+     *
+     * Today is spared on that path because the platform may still owe its
+     * delivery: an inexact alarm can be hours late, and a launch in the
+     * afternoon that cancelled it would throw away the morning the reader
+     * was still owed. Turning the reminder off centers the sweep on today
+     * instead, and spares nothing, because no delivery is owed after that.
      */
-    private fun cancelAround(context: Context, alarm: AlarmManager, day: Int) {
-        for (offset in -2..2) alarm.cancel(pendingIntent(context, day + offset))
+    private fun cancelAround(
+        context: Context,
+        alarm: AlarmManager,
+        day: Int,
+        today: Int = day,
+    ) {
+        for (slot in reminderSlotsToCancel(day, today)) {
+            alarm.cancel(pendingIntent(context, slot))
+        }
     }
 
     /**

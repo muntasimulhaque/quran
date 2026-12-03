@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 1.4 (versionCode 255)
+Version: 1.5 (versionCode 256)
 
 ## Listing
 
@@ -276,6 +276,9 @@ What each set shows, in order:
 The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
+
+## Release notes (1.5, 389 characters)
+1.5 keeps the daily ayah you are still owed. Android can deliver the reminder hours after the hour you chose, and the app no longer cancels that waiting reminder when you open it. It still arrives around your hour, never at an exact minute, and needs no special permission. Text, translations, tafsirs, recitations, and the content database are unchanged. No ads, no trackers, no accounts.
 
 ## Release notes (1.4, 357 characters)
 Settings is quieter. Choose a reciter without downloaded-surah lists, and turn word meanings and pronunciation on or off with one switch. The price and the transfer still show under that switch, and nothing you already downloaded is deleted. Text, translations, tafsirs, recitations, and the content database are unchanged. No ads, no trackers, no accounts.
