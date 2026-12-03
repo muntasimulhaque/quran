@@ -15,15 +15,15 @@ https://github.com/muntasimulhaque/quran.
 | Dataset | Rights holder | Contact sent | Reply | Notes |
 |---|---|---|---|---|
 | QPC Hafs text and tajweed, word by word and ayah by ayah | KFGQPC, via QUL | info@qurancomplex.gov.sa | granted 3 Dec 2026; Arabic letter sent 29 Nov; the reply permits the Complex's electronic publications with the usage policy, no modification, IP rights preserved, the font attributed to KFGQPC, and no commercial use or income | Covers QUL resources 58, 87, and the Hafs font 245; the font is byte-identical to the official hafs-2.2.zip/UthmanicHafs_V22.ttf (SHA-256 aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145). Evidence: licenses/content/permissions/kfgqpc.md |
-| Saheeh International | Noor International Center, via QuranEnc | info@quranenc.com | none yet | Discloses the 3:32 published reading and the missing 7:143 note 403 |
-| Ibn Kathir, English | Dar-us-Salam, via QUL | riyadh@dar-us-salam.com, info@darussalamksa.com | none yet | Asks who the rights holder is if Dar-us-Salam is not |
-| Ibn Kathir, Bangla | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The support inbox auto-replied that it is not monitored |
-| Word-by-word English and Bangla, roots | QUL, credited to Quran.com | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The same email also asks Quran Foundation |
-| Recitations, Minshawi and Husary | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | Ask for the upstream publisher if QUL is not the rights holder |
-| Word pronunciation, Alafasy | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The same email covers the recording |
-| Quran metadata and surah introductions | QUL | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The same email covers the metadata |
+| Saheeh International | Noor International Center, via QuranEnc | info@quranenc.com | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | Discloses the 3:32 published reading and the missing 7:143 note 403 |
+| Ibn Kathir, English | Dar-us-Salam, via QUL | riyadh@dar-us-salam.com, info@darussalamksa.com | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | Asks who the rights holder is if Dar-us-Salam is not |
+| Ibn Kathir, Bangla | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | The support inbox auto-replied that it is not monitored |
+| Word-by-word English and Bangla, roots | QUL, credited to Quran.com | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | The same email also asks Quran Foundation |
+| Recitations, Minshawi and Husary | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | Ask for the upstream publisher if QUL is not the rights holder |
+| Word pronunciation, Alafasy | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | The same email covers the recording |
+| Quran metadata and surah introductions | QUL | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | The same email covers the metadata |
 | Al-Bayan Simple Translation | Al-Bayan Foundation, via IslamHouse | admin@islamhouse.com | granted 29 Nov 2026 by Abdullah Radman, IslamHouse.com; thank-you reply sent 29 Nov | Text and footnotes unchanged; source IslamHouse.com with https://islamhouse.com/bn/books/263558/; app free; report errors. Evidence: licenses/content/permissions/islamhouse-al-bayan.md |
-| Quranic Arabic Corpus morphology | Kais Dukes, maintained by the quran.com team | info@quran.foundation; sckd@leeds.ac.uk (bounced) | combined email 12:18 and focused follow-up 13:34, awaiting reply | info@ is the route; the Leeds address is dead |
+| Quranic Arabic Corpus morphology | Kais Dukes, maintained by the quran.com team | info@quran.foundation; sckd@leeds.ac.uk (bounced) | combined email 12:18 and focused follow-up 13:34; follow-up sent 3 Dec 2026; awaiting reply | info@ is the route; the Leeds address is dead |
 | Tanzil Uthmani reference | Tanzil, CC BY 3.0 | none needed | public license | Attribution and no changes, as the license requires |
 | quran-align timings | cpfair, CC BY 4.0 | none needed | public license | Attribution, as the license requires |
 | Fonts, OFL and KFGQPC | TypeTogether, Google, KFGQPC | KFGQPC copy sent | granted 3 Dec 2026 for the Hafs face; the OFL faces need no permission | Only the OFL text travels in the package; the KFGQPC terms are in the row above and in licenses/KFGQPC.md |
@@ -59,6 +59,11 @@ https://github.com/TarteelAI/quranic-universal-library/issues/1145
   `licenses/content/permissions/kfgqpc.md`. The notification of the
   attribution line was sent on 3 December 2026; it asks for nothing and is
   recorded in the same file.
+- On 3 December 2026, a follow-up was sent to each open thread: QuranEnc for
+  Saheeh International, Dar-us-Salam for the English Ibn Kathir, QUL and
+  Tarteel for the QUL-hosted sets, and Quran Foundation for the word-by-word
+  data and the corpus GPL question. The QUL public record remains issue 1145.
+  No reply has arrived yet.
 
 ## If a reply arrives
 
