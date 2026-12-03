@@ -7,6 +7,44 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 1.7
+
+**1.7 (versionCode 258).** The store's eight frames lead with the reading, the
+recitation that follows every word, and the word sheet that explains it. The
+app itself is unchanged.
+
+**The cards.** The set is drawn again around the app's two differences: the
+recitation that follows every word, and the word sheet that explains it. They
+stand second and third, ahead of search, tafsir, tajweed, the night page, and
+the share card. Every card is 9:16. The app fills most of the card, the system
+bar is dropped at paint time, and the 10 inch set is a portrait capture taken
+with the tablet standing up. Recitation and share fit their whole page because
+their action is at the foot; every other card on the phone and the 7 inch runs
+past the foot and is clipped by the card. Saved keeps its feature and loses its
+card.
+
+**The legs.** The release gate is green on this machine: the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
+`assembleDebug`, every one by exit code. The store capture ran on
+`quran_phone`, `quran_tablet7`, and `quran_tablet10`; the ten inch leg stood
+the tablet up with `wm user-rotation lock 1`. The accessibility leg was not
+owed: the diff touches `app/src/androidTest`, `tools`, `play-store`, and the
+records, and none of the paths the trigger names.
+
+**The bundle.** The signed bundle comes from the newest green `build` run on
+`main` for this commit. Its run, SHA-256, and `jarsigner` check are recorded
+here once the artifact is downloaded.
+
+**What changed in 1.7.** The store set is a reader's path through the app
+rather than the app's own map. The reading comes first, the voice and the word
+meanings next, then search, tafsir, the colors that explain the page, the night
+page, and the card the app hands out. The cards are larger and quieter: one
+line of Literata, one gold rule, the paper and ink the app already wears, and
+no system bar. The 10 inch set is no longer a landscape page shrunk into a wide
+card; it is the tablet standing up. The Quran text, both translations, both
+tafsirs, the recitations, the word lists, and the content database are
+unchanged.
+
 ## 1.6
 
 **1.6 (versionCode 257).** The King Fahd Complex's permission is recorded, and

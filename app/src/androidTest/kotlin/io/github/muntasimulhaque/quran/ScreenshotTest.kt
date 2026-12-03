@@ -43,7 +43,6 @@ import androidx.test.core.app.ActivityScenario
 import io.github.muntasimulhaque.quran.data.AppTheme
 import io.github.muntasimulhaque.quran.data.PackStore
 import io.github.muntasimulhaque.quran.data.PlaybackPositionStore
-import io.github.muntasimulhaque.quran.data.SavedStore
 import io.github.muntasimulhaque.quran.data.SettingsStore
 import io.github.muntasimulhaque.quran.data.TextSize
 import io.github.muntasimulhaque.quran.data.TypeRole
@@ -60,6 +59,13 @@ import java.io.File
  * surface each, captured in the order the listing names them. A ninth has to
  * earn its place against the reading, so the tour is trimmed rather than
  * allowed to grow back.
+ *
+ * The store order and the capture order are not the same. The recitation is
+ * photographed last because it is the one frame that leaves a player running,
+ * and the word sheet is photographed on its own launch because it needs the
+ * word aid on. What a reader sees is the reading, the voice, and the meanings
+ * under it first, then search, tafsir, the colors, the night page, and the
+ * share card (owner decision, 1.7).
  *
  * It prepares its own library and its own settings first, so a photograph
  * never depends on what the last run left behind: the same frames come out
@@ -343,22 +349,22 @@ class ScreenshotTest {
 
     @Test
     fun walkTheReading() {
-        // The library, the reader's note, and the phone's own chrome are all
-        // this test's setup, so all three are taken down with it: every class
-        // in a run shares one process, one store, and one phone. The settings
-        // and the pack set are recorded before the tour writes either, so a
-        // capture class after this one meets the phone it would have found on
-        // a clean run.
+        // The library and the phone's own chrome are this test's setup, so
+        // both are taken down with it: every class in a run shares one
+        // process, one store, and one phone. The settings and the pack set are
+        // recorded before the tour writes either, so a capture class after
+        // this one meets the phone it would have found on a clean run.
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val review = ReviewState(context)
         review.save()
         try {
             prepareTheLibrary()
             // The first frame opens on 2:256, whose translation ends above the
-            // gesture bar. The rest of the tour opens on 2:255, and the
-            // recitation frame opens on Al-Fatihah, where its audio ships.
-            // Each is a clean launch at its own place, so no frame depends on
-            // the search sheet's own navigation (owner decision, 23.0).
+            // gesture bar. The rest of the tour opens on 2:255, the word sheet
+            // opens on 2:7's first word, and the recitation frame opens on
+            // Al-Fatihah, where its audio ships. Each is a clean launch at its
+            // own place, so no frame depends on the search sheet's own
+            // navigation (owner decision, 23.0).
             ActivityScenario.launch(MainActivity::class.java).use {
                 waitForAReading()
                 revealChrome()
@@ -368,6 +374,7 @@ class ScreenshotTest {
             ActivityScenario.launch(MainActivity::class.java).use {
                 runTheTourFromTafsir()
             }
+            captureTheWordMeaning(context)
             runBlocking { SettingsStore(context).setAyah(1) }
             ActivityScenario.launch(MainActivity::class.java).use {
                 captureTheRecitation()
@@ -376,10 +383,6 @@ class ScreenshotTest {
             context.stopService(Intent(context, PlaybackService::class.java))
             runBlocking {
                 PlaybackPositionStore(context).clear()
-                SavedStore(context).apply {
-                    TOUR_NOTES.forEach { (ayah, _) -> unsave(ayah) }
-                    close()
-                }
             }
             review.restore()
         }
@@ -427,6 +430,13 @@ class ScreenshotTest {
      * listing that reads as two phones and one that does not
      * (owner decision, 19.1).
      *
+     * The demo bar has its own status slots, and the real bar draws its
+     * rotation-lock icon when `accelerometer_rotation` is written. The leg
+     * therefore rotates with WindowManager's own lock and never writes that
+     * system setting. The raw frame keeps the demo bar, but the store card
+     * drops the system bar at paint time, so the card never sells the device's
+     * chrome as the product (owner decision, 1.7).
+     *
      * The demo broadcast used to draw the network as one group per modem. The
      * seven inch image reported three modems, so its bar read "3G 3G 3G", and
      * leaving demo mode drew the device's own bar with a shield and a key glyph
@@ -447,11 +457,13 @@ class ScreenshotTest {
         // The command asked for one network group, not one per modem. The
         // seven inch image once reported three modems, so the demo bar drew
         // three repeated 3G groups and that set was pulled (owner decision,
-        // 23.0). The command below is an attempt, not a guarantee: Android 15
-        // drops it, and the shipped bar carries no network group rather than
-        // an invented one.
+        // 23.0). The network group is hidden on every leg now: the shipped
+        // bar carries the clock, a full battery, and no network at all, which
+        // is one bar rather than three (owner decision, 1.7). The command
+        // below is an attempt, not a guarantee: Android 15 drops it, and the
+        // shipped bar carries no network group rather than an invented one.
         shell("am broadcast -a com.android.systemui.demo -e command network -e mobile hide")
-        shell("am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4")
+        shell("am broadcast -a com.android.systemui.demo -e command network -e wifi hide")
         shell("am broadcast -a com.android.systemui.demo -e command notifications -e visible false")
     }
 
@@ -476,20 +488,9 @@ class ScreenshotTest {
         val store = PackStore(context)
         store.install("translation-saheeh-en")
         store.install("words-en")
+        store.install("word-root")
         store.install("tafsir-ibn-kathir-en")
         store.install("tafsir-ibn-kathir-bn")
-        // The Saved frame needs something saved: the reader's own work, under
-        // the place it was written on. Three ayahs of one passage, because one
-        // row in a sheet is a list that reads as an empty state, and a reader's
-        // notes are the one surface in the app that holds their own words. The
-        // notes are written before the activity starts and removed when the
-        // tour is done, because the store is shared by every class in the run.
-        SavedStore(context).apply {
-            TOUR_NOTES.forEach { (ayah, note) ->
-                runBlocking { setNote(ayah, note) }
-            }
-            close()
-        }
         prepareTheSystemChrome()
         val settings = SettingsStore(context)
         runBlocking {
@@ -534,7 +535,8 @@ class ScreenshotTest {
     }
 
     /**
-     * The eight frames the store shows, in the order a reader meets them.
+     * The still pages of the store tour, captured in the order a reader's
+     * path visits them after the first and second frames.
      *
      * The set used to be four photographs of the same page: the reading at
      * 2:255, the same reading with its menu up, the same reading at night, and
@@ -550,14 +552,15 @@ class ScreenshotTest {
      * so one listing showed two different phones
      * (owner decision, 15.2).
      *
-     * The order is not taste. The last frame is the pill's offer, which stays
-     * on the reading until the reader answers it: it carries one answer and no
-     * close, so every frame that wants a clean page is taken before it.
+     * The order here is the capture order, not the store order. The share
+     * sheet is the last still surface this launch can reach, and the
+     * recitation is its own launch because it leaves a player running. The
+     * store's order is set in `StoreCardSheet` (owner decision, 1.7).
      */
     private fun runTheTourFromTafsir() {
         waitForAReading()
 
-        // 2. The tafsir, open on its passage. One frame carries the card and
+        // 5. The tafsir, open on its passage. One frame carries the card and
         // the commentary: the source line names the language and the
         // commentary, and the passage's own reference stands over its prose.
         openTheAyahActions()
@@ -565,10 +568,10 @@ class ScreenshotTest {
         waitForTag("ayah-card", timeout = 30_000)
         rule.onAllNodesWithText(TAFSIR_SOURCE, substring = true).onFirst().performClick()
         waitForTag("tafsir-panel", timeout = 30_000)
-        captureScreen("02-tafsir")
+        captureScreen("05-tafsir")
         leave(AYAH_CARD)
 
-        // 3. Search that reads a reference. The frame is the state a reader
+        // 4. Search that reads a reference. The frame is the state a reader
         // meets: the field, the query, and the results, with the sources
         // folded away as the first keystroke folds them (owner decision,
         // this build). A frame that staged the open source list sold a
@@ -587,30 +590,10 @@ class ScreenshotTest {
         // hardware keyboard shows no IME at all, and a Back there closes the
         // sheet instead, so the keyboard is dismissed by name.
         androidx.test.espresso.Espresso.closeSoftKeyboard()
-        captureScreen("03-search")
+        captureScreen("04-search")
         leave(SEARCH_SHEET)
 
-        // 4. Browse's Saved list, with the reader's own note under the ayah it
-        // was written on: the one surface in the app that holds the reader's
-        // own words.
-        revealChrome()
-        rule.onNodeWithContentDescription("Browse the Quran").performClick()
-        rule.waitUntil(timeoutMillis = 15_000) {
-            rule.onAllNodesWithTag("browse-sheet", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-        rule.onAllNodesWithText(SAVED_TAB).onFirst().performClick()
-        rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithText(SAVED_LAST_NOTE, substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        // All three rows have to be on the glass before the frame: the note that
-        // sorts last is the one the wait above watched for, and the two under it
-        // arrive in the same pass.
-        Thread.sleep(600)
-        captureScreen("04-saved")
-        leave(BROWSE_SHEET)
-
-        // 5. The page that explains the colors the first frame is full of:
+        // 6. The page that explains the colors the first frame is full of:
         // seven families, each with a word from the reading and its rules. It
         // stands here rather than the settings hub, which was this frame's
         // first choice, because the hub's last row carries the version and a
@@ -624,10 +607,10 @@ class ScreenshotTest {
         rule.waitUntil(timeoutMillis = 15_000) {
             rule.onAllNodesWithText(TAJWEED_FAMILY).fetchSemanticsNodes().isNotEmpty()
         }
-        captureScreen("05-tajweed")
+        captureScreen("06-tajweed")
         leave(SETTINGS_SHEET)
 
-        // 6. The reading at night: the other half of the app, and the frame
+        // 7. The reading at night: the other half of the app, and the frame
         // most likely to show what the light page hides. The flip is the
         // reader's own act, through Settings and Theme: a store write lands on
         // the next launch, and this frame is taken inside this one. The store
@@ -640,7 +623,7 @@ class ScreenshotTest {
             chooseTheme(DARK)
             waitForAReading()
             Thread.sleep(1_200)
-            captureScreen("06-dark-reading")
+            captureScreen("07-dark-reading")
         } finally {
             // The light page is a promise to the frame after this one and to
             // every class after this one: a run shares one process and one set
@@ -655,21 +638,52 @@ class ScreenshotTest {
             Thread.sleep(800)
         }
 
-        // 7. The card the app hands out: the picture of the ayah, its
+        // 8. The card the app hands out: the picture of the ayah, its
         // translation, and the app's own mark, which is the one thing in this
         // app that leaves it.
         openTheAyahActions()
         rule.onAllNodesWithText(SHARE).onFirst().performClick()
         waitForTag("share-sheet", timeout = 30_000)
-        captureScreen("07-share-card")
+        captureScreen("08-share-card")
         leave(SHARE_SHEET)
     }
 
     /**
-     * The recitation playing, last: the bundled Al-Fatiha needs no download,
-     * and the frame shows the pill on the page with the word the reciter is
-     * saying washed on the verse. The filename stays the store's own slot; the
-     * picture is no longer a download offer.
+     * The word sheet, on its own launch at 2:7's first word.
+     *
+     * 2:7 is the verse the suite already uses for a word whose root and
+     * grammar are on the device, so the frame carries the whole study surface
+     * rather than a gloss alone. The word aid is turned on for this launch and
+     * off again in a finally: every class in the run shares one process and
+     * one set of settings, and a word aid left on puts a sheet over the next
+     * frame (owner decision, 1.7).
+     */
+    private fun captureTheWordMeaning(context: android.content.Context) {
+        runBlocking { SettingsStore(context).setAyah(14) }
+        try {
+            runBlocking { SettingsStore(context).setWordByWord(true) }
+            ActivityScenario.launch(MainActivity::class.java).use {
+                waitForAReading()
+                rule.onAllNodesWithText(WORD, substring = true, useUnmergedTree = true)
+                    .onFirst()
+                    .holdTheFirstWord()
+                waitForTag("word-sheet", timeout = 60_000)
+                waitForTag("word-sheet-root", timeout = 60_000)
+                waitForTag("word-sheet-lemma", timeout = 60_000)
+                waitForTag("word-sheet-grammar", timeout = 60_000)
+                waitForTag("word-sheet-hear", timeout = 60_000)
+                captureScreen("03-word-meaning")
+            }
+        } finally {
+            runBlocking { SettingsStore(context).setWordByWord(false) }
+        }
+    }
+
+    /**
+     * The recitation playing, captured last: the bundled Al-Fatiha needs no
+     * download, and the frame shows the pill on the page with the word the
+     * reciter is saying washed on the verse. Its place in the store set is
+     * second, not last (owner decision, 1.7).
      */
     private fun captureTheRecitation() {
         waitForAReading()
@@ -678,7 +692,7 @@ class ScreenshotTest {
         rule.onAllNodesWithText(PLAY).onFirst().performClick()
         waitForTag("playback-bar", timeout = 60_000)
         Thread.sleep(2_000)
-        captureScreen("08-listen-offer")
+        captureScreen("02-recitation")
     }
 
     /**
@@ -814,23 +828,15 @@ class ScreenshotTest {
         const val AYAH_CARD = "Tafsir"
         const val DARK = "Dark"
         const val LIGHT = "Light"
-        const val SAVED_TAB = "Saved"
-        const val BROWSE_SHEET = "Browse"
 
-        /** The note the Saved list sorts last, so its arrival means all three are drawn. */
-        const val SAVED_LAST_NOTE = "Come back to this one"
+        /** 2:7's first word, which the suite already proves has a root. */
+        const val WORD = "خَتَمَ"
 
         /**
          * The reading's first frame is 2:256, whose translation ends above the
-         * gesture bar; the rest of the tour returns to 2:255. The Saved notes
-         * are written on 2:255 through 2:257, in either opening order.
+         * gesture bar; the rest of the tour returns to 2:255.
          */
         const val TOUR_AYAH = 263
-        val TOUR_NOTES = listOf(
-            262 to "Come back to this one on the hard mornings.",
-            263 to "Read slowly.",
-            264 to "For the weeks I could not see a way out.",
-        )
     }
 }
 

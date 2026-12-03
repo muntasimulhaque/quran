@@ -107,23 +107,50 @@ class ScreenshotVariantsTest {
      * the test that wants the frame. It is best effort: an emulator that
      * refuses the rotation skips the frame instead of failing a leg whose
      * store set is already complete.
+     *
+     * The rotation is set through WindowManager and not through
+     * `accelerometer_rotation`: the settings flag makes SystemUI draw its
+     * rotation-lock icon in the status bar, and that icon would then stand in
+     * the store frames taken after this class. WindowManager's own lock turns
+     * the display without drawing the icon (owner decision, 1.7).
+     *
+     * The rotation it found is the rotation it puts back. The ten inch store
+     * leg starts in portrait, and a restore that always unlocked would turn
+     * the following store capture back to landscape while every test stayed
+     * green (owner decision, 1.7).
      */
     private fun photographStandingUp() {
         // A phone on its side is not a screen standing up, so only a window
         // Android calls a tablet is asked.
         if (context.resources.configuration.screenWidthDp < 840) return
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val before = shell(automation, "wm user-rotation")?.trim()
         val turned = runCatching {
-            automation.executeShellCommand("settings put system accelerometer_rotation 0").close()
-            automation.executeShellCommand("settings put system user_rotation 1").close()
+            automation.executeShellCommand("wm user-rotation lock 1").close()
             Thread.sleep(3_000)
         }.isSuccess
         if (!turned) return
-        runCatching { photograph("variant-reading-portrait") }
-        runCatching {
-            automation.executeShellCommand("settings put system user_rotation 0").close()
+        try {
+            runCatching { photograph("variant-reading-portrait") }
+        } finally {
+            runCatching {
+                val mode = before?.substringBefore(' ')?.trim()
+                val rotation = before?.substringAfter(' ', "0")?.trim()
+                if (mode == "lock") {
+                    automation.executeShellCommand("wm user-rotation lock $rotation").close()
+                } else {
+                    automation.executeShellCommand("wm user-rotation free").close()
+                }
+            }
         }
     }
+
+    /** One shell setting's value, or null when the command cannot answer. */
+    private fun shell(automation: android.app.UiAutomation, command: String): String? = runCatching {
+        automation.executeShellCommand(command).use { result ->
+            java.io.FileInputStream(result.fileDescriptor).bufferedReader().use { it.readText() }
+        }
+    }.getOrNull()
 
     /**
      * One reading, one frame, from a clean launch in the settings that are

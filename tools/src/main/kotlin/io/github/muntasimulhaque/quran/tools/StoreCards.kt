@@ -8,9 +8,11 @@ import javax.imageio.ImageIO
  *
  * The frames the screenshot test writes are the card's only photograph, so
  * this command refuses a frame that is absent or is not the size its form
- * asks for, rather than quietly scaling one the test did not take at the
- * store's canvas. It writes one card per frame, beside the frames under
- * `play-store/screenshots/`.
+ * asks for, rather than quietly scaling one the test did not take on the
+ * store's own device. The raw size and the card's canvas are two measures:
+ * every card is 9:16, while the seven inch capture is 1200 x 1920 and the ten
+ * inch capture is a portrait 1800 x 2560 (owner decision, 1.7). It writes one
+ * card per frame, beside the frames under `play-store/screenshots/`.
  *
  * `--check` names every card the committed set does not already hold. It
  * compares the pictures rather than the files: the committed cards are made
@@ -40,10 +42,10 @@ class StoreCards(private val root: File) {
                     println("storecards: $frameName is not an image this reader can read")
                     return 1
                 }
-                if (capture.width != form.width || capture.height != form.height) {
+                if (capture.width != form.captureWidth || capture.height != form.captureHeight) {
                     println(
                         "storecards: $frameName is ${capture.width}x${capture.height}, " +
-                            "expected ${form.width}x${form.height}",
+                            "expected ${form.captureWidth}x${form.captureHeight}",
                     )
                     return 1
                 }

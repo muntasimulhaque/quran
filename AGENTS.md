@@ -294,10 +294,18 @@ before another call replaces them, read the eight of each, and copy them to
 `./gradlew :tools:run --args="storecards"`, read the eight cards of each form,
 and commit the frames and the cards together: the cards land in
 `play-store/screenshots/` under the same eight names. The phone leg runs at
-1080 x 1920, the 7 inch at 1200 x 1920 and 320 dpi, and the 10 inch at its own
-2560 x 1800 (see This machine). When no visible surface changed, the three
-committed sets stand. A change of card copy or layout alone recomposes with
-`storecards` and needs no capture leg.
+1080 x 1920, the 7 inch at 1200 x 1920 and 320 dpi, and the 10 inch standing
+up at 1800 x 2560 (see This machine). The cards are 9:16 on every form:
+1080 x 1920 on the phone and the 7 inch, and 1440 x 2560 on the 10 inch, whose
+raw frame is the portrait 1800 x 2560. A capture is scaled uniformly to the
+card's width and, on most cards, runs past the card's foot; the card clips that
+edge. The ten inch page is fitted inside its card, 18 pixels in at each side
+and 114 at the foot, because its 1800 x 2560 page is wider than the 9:16 card.
+The top 80 pixels, the system bar, are dropped at paint time, and the two
+cards whose action is at the foot, recitation and share, fit their whole page.
+The raw frame under every card stays unedited. When no visible surface changed,
+the three committed sets stand. A change of card copy or layout alone recomposes
+with `storecards` and needs no capture leg.
 
 When the Bangla interface changed, one separate leg photographs it, on the
 same phone:
@@ -364,7 +372,12 @@ in `play-store/aab/` once Play has it.
   the same page at 1.5 times the pixels, so its leg runs with
   `adb shell wm size 1200x1920` and `wm density 320`; both are reset after
   the leg. The 10 inch AVD is 2560 x 1800 at 320 dpi, and its store set is
-  that same display.
+  that display standing up: the leg runs with `wm user-rotation lock 1` and
+  restores the rotation it found afterward. WindowManager's lock is used and
+  not `accelerometer_rotation`, whose status-bar icon would stand in every
+  frame. A 10 inch frame that comes out
+  2560 x 1800 is a landscape capture, and rotating the PNG afterward is not a
+  portrait capture.
 - `python3` and `python` are the Store alias; the real interpreter is under
   `C:/Users/zn/AppData/Local/hermes/tools/`. Nothing in the build needs it.
 - Two tool calls in one block run in parallel. Never edit a file and read it in

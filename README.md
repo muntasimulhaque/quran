@@ -18,30 +18,35 @@ no network beyond the project's own release page.
 - **Privacy policy:** [online](https://muntasimulhaque.github.io/quran/privacy.html) · [in this repo](docs/privacy.html)
 
 <p align="center">
-  <img src="play-store/screenshots/phone/01-reading.png" width="180" alt="The reading: al-Kursi in the QPC Hafs print with tajweed colors and Saheeh International under it">
-  <img src="play-store/screenshots/phone/02-tafsir.png" width="180" alt="The ayah card: Tafsir Ibn Kathir for 2:255">
-  <img src="play-store/screenshots/phone/03-search.png" width="180" alt="Search: a real match with the found word washed in the translation">
-  <img src="play-store/screenshots/phone/04-saved.png" width="180" alt="Saved ayahs with the notes written on them">
+  <img src="play-store/screenshots/phone/01-reading.png" width="180" alt="Quran reading with Arabic text, English translation, tajweed colors, and the surah and juz above.">
+  <img src="play-store/screenshots/phone/02-recitation.png" width="180" alt="Al-Fatihah with the recitation pill and the word being recited highlighted on the page.">
+  <img src="play-store/screenshots/phone/03-word-meaning.png" width="180" alt="A held Arabic word with its English meaning, root, dictionary form, and pronunciation.">
+  <img src="play-store/screenshots/phone/04-search.png" width="180" alt="Search results for mercy with matching words highlighted in English translations.">
 </p>
 <p align="center">
-  <img src="play-store/screenshots/phone/05-tajweed.png" width="180" alt="Tajweed colors: each rule family explained on a word from the reading">
-  <img src="play-store/screenshots/phone/06-dark-reading.png" width="180" alt="The night page">
-  <img src="play-store/screenshots/phone/07-share-card.png" width="180" alt="An ayah rendered as one shareable card">
-  <img src="play-store/screenshots/phone/08-listen-offer.png" width="180" alt="Recitation playing with the pill at the foot and the recited word washed">
+  <img src="play-store/screenshots/phone/05-tafsir.png" width="180" alt="Ibn Kathir tafsir in English open on Al-Baqarah 2:255.">
+  <img src="play-store/screenshots/phone/06-tajweed.png" width="180" alt="The Tajweed colors page explaining each color family with an Arabic example and its rules.">
+  <img src="play-store/screenshots/phone/07-dark-reading.png" width="180" alt="The same Quran reading in the night theme, with calm text and tajweed colors on a dark page.">
+  <img src="play-store/screenshots/phone/08-share-card.png" width="180" alt="The ayah share sheet with a designed image card, English translation, and Share image action.">
 </p>
 
 The same reading on a 7 inch and a 10 inch tablet:
 
 <p align="center">
   <img src="play-store/screenshots/tablet7/01-reading.png" width="230" alt="The reading on a 7 inch tablet">
-  <img src="play-store/screenshots/tablet10/01-reading.png" width="330" alt="The reading on a 10 inch tablet">
+  <img src="play-store/screenshots/tablet10/01-reading.png" width="230" alt="The reading on a 10 inch tablet standing up">
 </p>
 
 Every screen inside every card is a real capture from an Android system, taken
 by the project's own screenshot test on a phone and on two tablets. The card
 around it, its caption, its gold rule, and its device outline are drawn by the
-project's own tools from the app's own fonts and the theme's own colors. No
-screen is a mockup.
+project's own tools from the app's own fonts and the theme's own colors. The
+capture is scaled uniformly to the card's width and, on most cards, runs past
+the card's foot, so the page is the picture and the paper is its margin. The
+system bar is dropped at paint time, so the card starts at the app's own head;
+the recitation and share cards fit their whole page because their action is at
+the foot. The frame itself is the whole display, unretouched. No screen is a
+mockup.
 
 ## The reading
 
@@ -210,49 +215,42 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**1.6 (versionCode 257).** The King Fahd Complex's permission is recorded, and
-the app now states its terms. The QPC Hafs text and the Hafs font are used
-unmodified and credited to the Complex, and neither is sold or used
-commercially. The About page's content terms and the font credit carry the new
-line. The licenses folder no longer ships: only the SIL Open Font License text
-travels with the six open faces, and the correspondence, the register, and the
-notices stay in the repository. The build now refuses a Hafs font that is not
-the official 2.2 file.
+**1.7 (versionCode 258).** The store set leads with the reading, the voice, and
+the word meanings, and the app itself is unchanged. The eight cards are larger,
+every card begins under the cropped system bar, recitation and share fit their
+whole page, and the ten inch set is a portrait capture. Saved keeps its feature
+and loses its card. All three sets were captured again on the phone and both
+tablets, and the cards are current.
 
 **The numbering.** The name is the reader's number and the code is Play's,
 which never goes back. 1.0 was the first public release, on 251, and the line
-goes 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, and on, up one tenth within the major line.
+goes 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, and on, up one tenth within the major
+line.
 
 **The legs.** The release gate is green on this machine: the whole JVM suite,
 `checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
-`assembleDebug`, every one by exit code. `verify` also passed all 33 datasets,
-including the new font hash check. No store capture was owed: the only visible
-surface is the About page, which is not one of the eight store frames, and
-`storecards --check` says the cards are current. The accessibility leg ran
-because the diff touches `feature-settings/`: `AccessibilityTest` 1,
-`LargeTextTest` 6, `ReadingSemanticsTest` 2, and `KeyboardFocusTest` 1, 10
-tests across the four classes, none failed or ignored. `FontCreditTest` and
-`AboutLanguageTest` ran on `quran_phone` after the clean install: 3 tests,
-green.
+`assembleDebug`, every one by exit code. The store capture ran on
+`quran_phone`, `quran_tablet7`, and `quran_tablet10`; the ten inch leg stood
+the tablet up with `wm user-rotation lock 1`. The accessibility leg was not
+owed: the diff touches `app/src/androidTest`, `tools`, `play-store`, and the
+records, and none of the paths the trigger names.
 
-**The bundle.** The signed bundle comes from `build` run 47128341471, green on
-`main` for the commit `34e7338b`: the gates job passed the whole JVM suite,
-`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
-workflow rendered the feature graphic as evidence. The signed bundle
-`quran-1.6-vc257.aab` has SHA-256
-`43d375596f9e49b7250ed8cb7ddf47f51f175cc2eeef832ca59c3baed004c079`.
-`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
-the upload certificate is the same key every release since 21.4 shipped under,
-SHA-256
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
-The debug APK built from this commit declares versionCode 257 and versionName
-1.6. The content database is untouched at
-`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
-packs are the ones 1.1 shipped.
+**The bundle.** The signed bundle comes from the newest green `build` run on
+`main` for this commit. Its run, SHA-256, and `jarsigner` check are recorded
+here once the artifact is downloaded.
 
 The 1.6 bundle was submitted for Play review on 3 December 2026, and the
 hand-off copy in `play-store/aab/` was deleted once Play had it, so a stale
 bundle can never be uploaded twice.
+
+**What changed in 1.7.** The store's eight frames were drawn again around the
+app's two differences: the recitation that follows every word, and the word
+sheet that explains it. They stand second and third, ahead of search, tafsir,
+tajweed, the night page, and the share card. Every card is 9:16, the app fills
+most of the card, the system bar is dropped at paint time, and the 10 inch set
+is a portrait capture. The app itself did not move: the same Quran text, both
+translations, both tafsirs, the recitations, the word lists, and the content
+database.
 
 **What changed in 1.6.** The app carries the King Fahd Complex's permission of
 3 December 2026. The QPC Hafs text and the Hafs font are used unmodified and

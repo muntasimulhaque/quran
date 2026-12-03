@@ -38,7 +38,7 @@ class StoreCardsTest {
         for (layout in StoreCardSheet.layouts) {
             val folder = File(root, "play-store/frames/${layout.form.folder}")
             for (card in StoreCardSheet.cards) {
-                write(folder, card.frame, layout.form.width, layout.form.height)
+                write(folder, card.frame, layout.form.captureWidth, layout.form.captureHeight)
             }
         }
     }
@@ -70,16 +70,16 @@ class StoreCardsTest {
 
     @Test
     fun `a missing frame fails by name`() {
-        assertTrue(File(root, "play-store/frames/phone/03-search.png").delete())
+        assertTrue(File(root, "play-store/frames/phone/04-search.png").delete())
         val (exit, output) = run(checkOnly = false)
         assertEquals(1, exit)
         assertTrue(output, output.contains("play-store/frames/phone"))
-        assertTrue(output, output.contains("03-search.png"))
+        assertTrue(output, output.contains("04-search.png"))
     }
 
     @Test
     fun `a wrong sized frame is refused`() {
-        write(File(root, "play-store/frames/tablet7"), "04-saved", 999, 999)
+        write(File(root, "play-store/frames/tablet7"), "04-search", 999, 999)
         val (exit, output) = run(checkOnly = false)
         assertEquals(1, exit)
         assertTrue(output, output.contains("999x999"))
@@ -90,13 +90,13 @@ class StoreCardsTest {
     fun `check names a stale card`() {
         assertEquals(0, run(checkOnly = false).first)
         assertEquals(0, run(checkOnly = true).first)
-        val card = File(root, "play-store/screenshots/tablet10/07-share-card.png")
+        val card = File(root, "play-store/screenshots/tablet10/08-share-card.png")
         assertTrue(card.delete())
         val (exit, output) = run(checkOnly = true)
         assertEquals(1, exit)
         assertTrue(
             output,
-            output.contains("play-store/screenshots/tablet10/07-share-card.png"),
+            output.contains("play-store/screenshots/tablet10/08-share-card.png"),
         )
     }
 
@@ -116,6 +116,120 @@ class StoreCardsTest {
         val (exit, output) = run(checkOnly = true)
         assertEquals(1, exit)
         assertTrue(output, output.contains("play-store/screenshots/phone/01-reading.png"))
+    }
+
+    @Test
+    fun `the status bar never reaches a card`() {
+        val type = StoreCardPaint.typefaces(root)
+        for (layout in StoreCardSheet.layouts) {
+            val form = layout.form
+            val card = StoreCardSheet.cards.first()
+            val capture = synthetic(form, bottomBand = null)
+            val image = StoreCardPaint.paint(
+                capture = capture,
+                card = card,
+                face = StoreCardSheet.faceOf(card),
+                layout = layout,
+                type = type,
+            )
+            assertFalse("the system bar reached ${form.folder}", contains(image, 0xFF00FF))
+            val box = StoreCardPaint.frameOf(
+                layout = layout,
+                pageWidth = form.captureWidth,
+                pageHeight = form.captureHeight - StoreCardSheet.statusBarCrop,
+                bleeds = card.bleeds && !form.fitOnly,
+            )
+            assertEquals(
+                "the page does not begin under the crop on ${form.folder}",
+                0x336699,
+                image.getRGB(box.x + box.width / 2, box.y + 8) and 0xFFFFFF,
+            )
+        }
+    }
+
+    @Test
+    fun `a fitted card keeps its foot and its outline inside the canvas`() {
+        val type = StoreCardPaint.typefaces(root)
+        for (layout in StoreCardSheet.layouts) {
+            val form = layout.form
+            for (card in StoreCardSheet.cards) {
+                val fits = !card.bleeds || form.fitOnly
+                if (!fits) continue
+                val capture = synthetic(form, bottomBand = 0x009900)
+                val image = StoreCardPaint.paint(
+                    capture = capture,
+                    card = card,
+                    face = StoreCardSheet.faceOf(card),
+                    layout = layout,
+                    type = type,
+                )
+                assertFalse(
+                    "the system bar reached ${card.frame} on ${form.folder}",
+                    contains(image, 0xFF00FF),
+                )
+                assertTrue(
+                    "${card.frame} lost its foot on ${form.folder}",
+                    contains(image, 0x009900),
+                )
+                val page = StoreCardPaint.frameOf(
+                    layout = layout,
+                    pageWidth = form.captureWidth,
+                    pageHeight = form.captureHeight - StoreCardSheet.statusBarCrop,
+                    bleeds = false,
+                )
+                val outline = StoreCardPaint.outlineBounds(page, layout)
+                assertTrue(
+                    "the outline left the canvas on ${card.frame} ${form.folder}: $outline",
+                    outline.x >= 0.0 && outline.y >= 0.0 &&
+                        outline.maxX <= form.width && outline.maxY <= form.height,
+                )
+            }
+        }
+    }
+
+    /** A raw frame with a system-bar band, a body, and an optional foot band. */
+    private fun synthetic(form: StoreCardSheet.CardForm, bottomBand: Int?): BufferedImage {
+        val image = BufferedImage(form.captureWidth, form.captureHeight, BufferedImage.TYPE_INT_RGB)
+        val graphics = image.createGraphics()
+        try {
+            graphics.color = Color(0xFF, 0x00, 0xFF)
+            graphics.fillRect(0, 0, form.captureWidth, StoreCardSheet.statusBarCrop)
+            graphics.color = Color(0x33, 0x66, 0x99)
+            graphics.fillRect(
+                0,
+                StoreCardSheet.statusBarCrop,
+                form.captureWidth,
+                form.captureHeight - StoreCardSheet.statusBarCrop,
+            )
+            if (bottomBand != null) {
+                graphics.color = Color(
+                    (bottomBand shr 16) and 0xFF,
+                    (bottomBand shr 8) and 0xFF,
+                    bottomBand and 0xFF,
+                )
+                graphics.fillRect(
+                    0,
+                    form.captureHeight - StoreCardSheet.fitMargin,
+                    form.captureWidth,
+                    StoreCardSheet.fitMargin,
+                )
+            }
+        } finally {
+            graphics.dispose()
+        }
+        return image
+    }
+
+    /** Whether any pixel of [image] carries [rgb] in its lower 24 bits. */
+    private fun contains(image: BufferedImage, rgb: Int): Boolean {
+        val row = IntArray(image.width)
+        for (y in 0 until image.height) {
+            image.getRGB(0, y, image.width, 1, row, 0, image.width)
+            for (x in 0 until image.width) {
+                if (row[x] and 0xFFFFFF == rgb) return true
+            }
+        }
+        return false
     }
 
     private fun run(checkOnly: Boolean): Pair<Int, String> {

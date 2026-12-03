@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 1.6 (versionCode 257)
+Version: 1.7 (versionCode 258)
 
 ## Listing
 
@@ -149,25 +149,71 @@ captured again at all three form factors when the mark changed, and
 - App icon: `icon-512.png`
 - Feature graphic: `feature-graphic-1024x500.png`
 - Phone cards: `screenshots/phone/` (1080 x 1920), eight of them
-- 7 inch tablet cards: `screenshots/tablet7/` (1200 x 1920), eight of them
-- 10 inch tablet cards: `screenshots/tablet10/` (2560 x 1800), eight of them
-- The frames the cards are composed from: `frames/phone/`, `frames/tablet7/`,
-  and `frames/tablet10/`, the same eight each
+- 7 inch tablet cards: `screenshots/tablet7/` (1080 x 1920), eight of them
+- 10 inch tablet cards: `screenshots/tablet10/` (1440 x 2560), eight of them
+- The frames the cards are composed from: `frames/phone/` (1080 x 1920),
+  `frames/tablet7/` (1200 x 1920), and `frames/tablet10/` (1800 x 2560), the
+  same eight each
 
 All three sets are current: the frames behind them were captured on
 `quran_phone`, on `quran_tablet7` at 1200 x 1920 and 320 dpi, and on
-`quran_tablet10`, in one session. The seven inch frames are the 600 dp page,
-taken with `wm size 1200x1920` and `wm density 320`. The bar is the demo's on
-every leg: 9:41, a full battery, and no notification icons. This Android 15
-SystemUI build drops the demo network command, so the bar carries no network
-group, and no network glyph is pasted into a frame.
+`quran_tablet10` standing up at 1800 x 2560, in one session. The seven inch
+frames are the 600 dp page, taken with `wm size 1200x1920` and
+`wm density 320`. The ten inch frames are the tablet's own portrait display,
+not a rotated landscape capture. The raw frames carry the demo bar on every
+leg: 9:41, a full battery, no notification icons, and no network group. This
+Android 15 SystemUI build drops the demo network command, so the frame carries
+no network group, and no network glyph is pasted into a frame. The cards drop
+the top 80 pixels at paint time, so no system bar reaches the store.
 
-Play's current rule for preview assets is a JPEG or 24-bit PNG, 320 to 3840
-pixels on each side, and a long side no more than twice the short side. All
-three sets stand inside it: the phone set is the 9:16 shape, the seven inch set
-is 1200 x 1920, and the ten inch set is 2560 x 1800, 1.42:1. The 16:9 and 9:16
-shapes are Play's recommendation for large-screen placements, not a submission
-requirement, so the ten inch set keeps the shape its real screen gives it.
+Every card is 9:16, the shape Play recommends for large-screen placements,
+and the shape is the same on all three forms. Play's rule for preview assets
+is a JPEG or 24-bit PNG, 320 to 3840 pixels on each side, and a long side no
+more than twice the short side. All three sets stand inside it: 1080 x 1920
+on the phone and the seven inch, and 1440 x 2560 on the ten inch.
+
+The capture fills the card rather than sitting inside it. A card's capture is
+uniformly scaled to the card's width, keeps its own aspect ratio, and runs
+past the card's foot, so the page is the picture and the paper is its margin.
+The top 80 pixels, the device's system bar, are dropped at paint time: the
+card begins at the app's own head and never sells the phone's clock, battery,
+or a capture-time status icon as the product. The raw frame in `frames/` stays
+the whole display and is not edited. The card clips the foot; nothing under it
+is retouched, synthesized, or drawn. The phone and the seven inch capture
+stand 1008 pixels wide in a 1080 pixel card. The ten inch page is fitted: it
+stands 1404 pixels wide in a 1440 pixel card, 18 pixels in at each side and
+114 at the foot, because an 1800 x 2560 page is wider than the 9:16 card and
+an edge-to-edge frame would draw its top edge as a straight rule.
+
+Two cards fit their whole page on the phone and the seven inch as well: the
+recitation and the share sheet both carry their one action at the foot of the
+glass, and a bleed would cut the player or the Share buttons. They keep their
+aspect ratio and close on the paper above the card's foot. Every other card on
+those forms bleeds (owner decision, 1.7).
+
+The eight are a reader's path through the app rather than the app's own map:
+the reading, the recitation that follows it, the word meanings under it,
+search, tafsir, the colors that explain the page, the night page, and the card
+the app hands out. Listening and word meaning stand second and third because
+they are the two things this app does that a shelf of Quran apps does not, and
+a shopper rarely reads past the first three frames. Saved keeps its feature
+and loses its card: three identical Remove rows and a half-empty sheet were
+the weakest picture in the set (owner decision, 1.7).
+
+Play Console alt text:
+
+- App icon: "An open Quran on a rehal, drawn in warm paper and old gold on
+deep blue."
+- Feature graphic: "The open Quran mark beside Quran: The Noble Book, above
+Surah Al-'Alaq 96:1 and its English translation on deep blue."
+- 01-reading: "Quran reading with Arabic text, English translation, tajweed colors, and the surah and juz above."
+- 02-recitation: "Al-Fatihah with the recitation pill and the word being recited highlighted on the page."
+- 03-word-meaning: "A held Arabic word with its English meaning, root, dictionary form, and pronunciation."
+- 04-search: "Search results for mercy with matching words highlighted in English translations."
+- 05-tafsir: "Ibn Kathir tafsir in English open on Al-Baqarah 2:255."
+- 06-tajweed: "The Tajweed colors page explaining each color family with an Arabic example and its rules."
+- 07-dark-reading: "The same Quran reading in the night theme, with calm text and tajweed colors on a dark page."
+- 08-share-card: "The ayah share sheet with a designed image card, English translation, and Share image action."
 
 The icon is the app's own mark: an open book on its
 rehal, the owner's own reference drawing, redrawn clean for this app as
@@ -211,19 +257,13 @@ reads the drawing back pixel by pixel to prove it. There is no gradient,
 panel, device, or slogan anywhere. The file is 1024 x 500, 24-bit PNG with
 no alpha.
 
-Play Console alt text:
-
-- App icon: "An open Quran on a rehal, drawn in warm paper and old gold on
-deep blue."
-- Feature graphic: "The open Quran mark beside Quran: The Noble Book, above
-Surah Al-'Alaq 96:1 and its English translation on deep blue."
-
 The cards are current, composed on this machine in one pass from the frames
 behind them: the phone card at 1080 x 1920, the seven inch card at
-1200 x 1920, and the ten inch card at 2560 x 1800, all three lapis, every card
-read. The capture inside a card is the whole display, and the card's own
-drawing is the theme's colors and the app's two faces, so a card can never
-drift from the app it sells.
+1080 x 1920, and the ten inch card at 1440 x 2560, on paper with one night
+card, every card read. The capture inside a card is the whole display under
+the cropped system bar, and
+the card's own drawing is the theme's colors and the app's two faces, so a
+card can never drift from the app it sells.
 
 The eight are a reader's path through the app rather than the app's own map, and
 the first one is the app's face: the surah's name, its juz, and the three doors,
@@ -234,12 +274,12 @@ paper ink is the reading's own 12:1 tone, and the night page's colors sit below
 the ink instead of glowing above it. A verse's number is its head, in the app's
 lapis, with the app's one chevron beside it, and the printed medallion closes a
 verse only on a page that draws the Quran alone: so a verse carries one number,
-and that number is the door. The last frame is the recitation playing: the pill
-names the voice and the place, and the word under the voice is washed on the
-verse. The share card's Share image is the solid accent, the one answer that
-surface exists to ask for.
+and that number is the door. The second frame is the recitation playing: the
+pill names the voice and the place, and the word under the voice is washed on
+the verse. The share card closes the set, and its Share image is the solid
+accent, the one answer that surface exists to ask for.
 
-The fifth frame is the Tajweed page and not the settings hub, which was the
+The sixth frame is the Tajweed page and not the settings hub, which was the
 first choice. The hub's last row carries the version, and a store frame that
 dates itself is wrong the day the next release ships: on a phone the About row
 falls below the fold, on a tablet all ten rows fit, so a frame built on the
@@ -260,23 +300,27 @@ What each set shows, in order:
 1. The reading with its own chrome up: the surah's name, its juz, and the three
    doors. The card says "Built to be read." with "Offline. No ads. No account."
    under it.
-2. The tafsir open on its passage, with the source line above it. The card says
-   "Tafsir, a tap away."
-3. Search reading a real match, with the found word washed in the English
-   translation. The card says "Search in English, Bangla, or Arabic."
-4. Saved: the reader's own notes under the places they were written on. The card
-   says "Save ayahs and take notes."
-5. The Tajweed page: seven color families, each with a word from the reading and
-   its rules. The card says "Tajweed colors with rules."
-6. The reading at night. The card says "The same page, gentle at night."
-7. The share card the app hands out, with Share image as its solid answer. The
-   card says "Share any ayah as an image."
-8. Recitation playing on Al-Fatihah, with the pill at the foot and the word
-   being recited washed on the verse. The card says "Listen and follow every word."
+2. Recitation playing on Al-Fatihah, with the pill at the foot and the word
+   being recited washed on the verse. The card says "Listen and follow."
+3. A word held on 2:7, with its English meaning, root, dictionary form,
+   grammar, and its own speaker. The card says "Understand every word."
+4. Search reading a real match, with the found word washed in the English
+   translation. The card says "Search three languages."
+5. The tafsir open on its passage, with the source line above it. The card says
+   "Tafsir, one tap away."
+6. The Tajweed page: seven color families, each with a word from the reading and
+   its rules. The card says "Tajweed, explained."
+7. The reading at night. The card says "Gentle after dark."
+8. The share card the app hands out, with Share image as its solid answer. The
+   card says "Share ayahs as images."
 
-The last frame is last on purpose. It is the one frame that leaves a player
-running, so every still page is taken before it and the player is stopped after
-the capture.
+The recitation frame is captured last on purpose. It is the one frame that
+leaves a player running, so every still page is taken before it and the player
+is stopped after the capture. Its place in the store set is second, where a
+reader meets the voice before the study tools.
+
+## Release notes (1.7, 403 characters)
+1.7 draws the store's eight frames again: the reading, the voice, and the word meanings lead, then search, tafsir, tajweed, night, and share. The cards are larger, the system bar is gone from them, and the 10 inch set is portrait. Saved keeps its feature and loses its card. The app is unchanged: same text, translations, tafsirs, recitations, word lists, and database. No ads, no trackers, no accounts.
 
 ## Release notes (1.6, 470 characters)
 
@@ -524,9 +568,9 @@ something Play would reject.
 | `icon-512.png` | 512 x 512 | store icon |
 | `feature-graphic-1024x500.png` | 1024 x 500 | feature graphic |
 | `screenshots/phone/*.png` | 1080 x 1920 | phone cards (8) |
-| `screenshots/tablet7/*.png` | 1200 x 1920 | 7 inch tablet cards (8) |
-| `screenshots/tablet10/*.png` | 2560 x 1800 | 10 inch tablet cards (8) |
-| `frames/phone/*.png`, `frames/tablet7/*.png`, `frames/tablet10/*.png` | the canvas each card carries | the captures the cards are composed from |
+| `screenshots/tablet7/*.png` | 1080 x 1920 | 7 inch tablet cards (8) |
+| `screenshots/tablet10/*.png` | 1440 x 2560 | 10 inch tablet cards (8) |
+| `frames/phone/*.png`, `frames/tablet7/*.png`, `frames/tablet10/*.png` | the raw capture each card carries (1080 x 1920, 1200 x 1920, 1800 x 2560) | the captures the cards are composed from |
 
 
 

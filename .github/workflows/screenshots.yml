@@ -58,7 +58,7 @@ jobs:
           - name: tablet7
             profile: Nexus 7 2013   # 1200x1920, 7 inch
           - name: tablet10
-            profile: pixel_c        # 2560x1800, 10 inch
+            profile: pixel_c        # 2560x1800, 10 inch; the capture leg stands it up
     env:
       GH_TOKEN: ${{ github.token }}
       API_LEVEL: "35"
@@ -209,6 +209,13 @@ jobs:
             # and a home that does not exist cannot be pressed by
             # anything that follows.
             adb -s emulator-5554 shell pm uninstall --user 0 com.google.android.apps.nexuslauncher 2>&1 || adb -s emulator-5554 shell pm disable-user --user 0 com.google.android.apps.nexuslauncher 2>&1 || true
+            # The ten inch store set is a portrait capture of the tablet
+            # standing up. WindowManager's own rotation lock turns the display
+            # without setting accelerometer_rotation, whose status-bar icon
+            # would stand in every frame taken after it. The test classes
+            # restore the rotation they found, so the variant class cannot turn
+            # the store capture back to landscape (owner decision, 1.7).
+            if [ "${{ matrix.name }}" = "tablet10" ]; then adb -s emulator-5554 shell wm user-rotation lock 1 ; sleep 5 ; fi ; true
             # One Gradle run: a second connectedAndroidTest invocation would
             # replace the previous additional output, and with it the
             # screenshots, so the capture classes and the word sheet's frame
@@ -259,7 +266,7 @@ jobs:
             # eight the artifact carries, not the tour's whole output. The last
             # line reports the Gradle result, so a red tour is still red while
             # its frames are safe in the artifact.
-            store="" ; for n in 01-reading 02-tafsir 03-search 04-saved 05-tajweed 06-dark-reading 07-share-card 08-listen-offer ; do ls store-shots/*_$n.png >/dev/null 2>&1 || store="$store $n" ; done ; count=$(ls store-shots/*_0[1-8]-*.png 2>/dev/null | wc -l) ; echo "store frames: $count of 8" ; if [ -n "$store" ] || [ "$count" -ne 8 ]; then echo "the store set is not the eight this leg owes; missing:$store" ; exit 1 ; fi ; exit $(cat /tmp/gradle_status 2>/dev/null || echo 1)
+            store="" ; for n in 01-reading 02-recitation 03-word-meaning 04-search 05-tafsir 06-tajweed 07-dark-reading 08-share-card ; do ls store-shots/*_$n.png >/dev/null 2>&1 || store="$store $n" ; done ; count=$(ls store-shots/*_0[1-8]-*.png 2>/dev/null | wc -l) ; echo "store frames: $count of 8" ; if [ -n "$store" ] || [ "$count" -ne 8 ]; then echo "the store set is not the eight this leg owes; missing:$store" ; exit 1 ; fi ; exit $(cat /tmp/gradle_status 2>/dev/null || echo 1)
 
       - name: Upload screenshots
         if: always()

@@ -82,29 +82,11 @@ object StoreCardPaint {
         return lines
     }
 
-    /** The capture fitted into its slot, its aspect kept, centered. */
-    fun fitted(slot: Rectangle, captureWidth: Int, captureHeight: Int): Rectangle {
-        require(captureWidth > 0 && captureHeight > 0) {
-            "a capture has a size: ${captureWidth}x$captureHeight"
-        }
-        val scale = minOf(
-            slot.width.toDouble() / captureWidth,
-            slot.height.toDouble() / captureHeight,
-        )
-        val width = (captureWidth * scale).roundToInt().coerceAtMost(slot.width)
-        val height = (captureHeight * scale).roundToInt().coerceAtMost(slot.height)
-        return Rectangle(
-            slot.x + (slot.width - width) / 2,
-            slot.y + (slot.height - height) / 2,
-            width,
-            height,
-        )
-    }
-
     /**
-     * The outer edge of the drawn outline: the fitted capture grown by the
-     * pad and the stroke. A test keeps this inside the canvas, because an
-     * outline that leaves the glass is a card Play crops.
+     * The outer edge of the drawn outline: the destination grown by the pad
+     * and the stroke. The card intentionally clips this edge at its sides and
+     * foot, so this is the drawn shape, not a promise that the whole of it
+     * stands inside the glass.
      */
     fun outlineBounds(box: Rectangle, layout: StoreCardLayout): Rectangle2D.Double {
         val grow = layout.pad.toDouble() + layout.stroke
@@ -116,7 +98,43 @@ object StoreCardPaint {
         )
     }
 
-    /** The line pitch the sub-line is set on, one step off its size. */
+    /**
+     * Where the cropped page stands on the card.
+     *
+     * A bleeding card uses the layout's rectangle as it is. The recitation and
+     * share cards are fitted into the room under the type band, at their own
+     * aspect ratio, because their action is at the foot of the page and a bleed
+     * would cut it. The ten inch form is fitted on every card for the same
+     * geometry with a different cause: its source page is wider than the card
+     * (owner decision, 1.7).
+     */
+    fun frameOf(
+        layout: StoreCardLayout,
+        pageWidth: Int,
+        pageHeight: Int,
+        bleeds: Boolean,
+    ): Rectangle {
+        if (bleeds) return layout.frame
+        require(pageWidth > 0 && pageHeight > 0) {
+            "a page has a size: ${pageWidth}x$pageHeight"
+        }
+        val room = Rectangle(
+            layout.frame.x,
+            layout.frame.y,
+            layout.frame.width,
+            layout.form.height - layout.frame.y - StoreCardSheet.fitMargin,
+        )
+        val scale = minOf(
+            room.width.toDouble() / pageWidth,
+            room.height.toDouble() / pageHeight,
+        )
+        val width = (pageWidth * scale).roundToInt().coerceAtMost(room.width)
+        val height = (pageHeight * scale).roundToInt().coerceAtMost(room.height)
+        return Rectangle(room.x + (room.width - width) / 2, room.y, width, height)
+    }
+
+    /**
+     * The line pitch the sub-line is set on, one step off its size. */
     fun labelLeading(size: Int): Int = (size * 1.3).roundToInt()
 
     /** One card, at its form's own canvas, with no alpha channel. */
@@ -151,7 +169,7 @@ object StoreCardPaint {
             graphics.color = rgb(face.ground)
             graphics.fillRect(0, 0, image.width, image.height)
             paintType(graphics, card, face, layout, type)
-            paintFrame(graphics, capture, face, layout)
+            paintFrame(graphics, capture, card, face, layout)
         } finally {
             graphics.dispose()
         }
@@ -234,18 +252,29 @@ object StoreCardPaint {
     }
 
     /**
-     * The capture and its outline. The clip rounds the capture's own corners
-     * by [StoreCardLayout.radius], and the outline sits one pad outside it, so
+     * The page and its outline. The destination is the layout's own
+     * rectangle: the capture's system bar is dropped by
+     * [StoreCardSheet.statusBarCrop], and the page under it is resampled once
+     * into the destination, keeps its aspect ratio, and is clipped by the
+     * canvas at the sides and foot. The clip rounds the page's corners by
+     * [StoreCardLayout.radius], and the outline sits one pad outside it, so
      * the drawing reads as the page held over the card rather than as an image
      * pasted on it.
      */
     private fun paintFrame(
         graphics: Graphics2D,
         capture: BufferedImage,
+        card: StoreCardSheet.StoreCard,
         face: StoreCardSheet.CardFace,
         layout: StoreCardLayout,
     ) {
-        val box = fitted(layout.frame, capture.width, capture.height)
+        val inset = StoreCardSheet.statusBarCrop.coerceAtMost(capture.height - 1)
+        val page = if (inset > 0) {
+            capture.getSubimage(0, inset, capture.width, capture.height - inset)
+        } else {
+            capture
+        }
+        val box = frameOf(layout, page.width, page.height, card.bleeds && !layout.form.fitOnly)
         val clip = RoundRectangle2D.Double(
             box.x.toDouble(),
             box.y.toDouble(),
@@ -256,7 +285,7 @@ object StoreCardPaint {
         )
         val previous = graphics.clip
         graphics.clip = clip
-        graphics.drawImage(capture, box.x, box.y, box.width, box.height, null)
+        graphics.drawImage(page, box.x, box.y, box.width, box.height, null)
         graphics.clip = previous
         val grow = layout.pad + layout.stroke / 2.0
         val outline = RoundRectangle2D.Double(

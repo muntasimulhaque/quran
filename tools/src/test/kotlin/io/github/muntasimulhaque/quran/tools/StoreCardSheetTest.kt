@@ -47,6 +47,45 @@ class StoreCardSheetTest {
     }
 
     @Test
+    fun `the ten inch card fits its page`() {
+        assertTrue("the ten inch page is wider than the card", StoreCardSheet.CardForm.Tablet10.fitOnly)
+        assertFalse(StoreCardSheet.CardForm.Phone.fitOnly)
+        assertFalse(StoreCardSheet.CardForm.Tablet7.fitOnly)
+    }
+
+    @Test
+    fun `only the cards with a foot action fit their whole page`() {
+        assertEquals(
+            "a bleed would cut the pill or the share buttons",
+            StoreCardSheet.fitted.sorted(),
+            StoreCardSheet.cards.filter { !it.bleeds }.map { it.frame }.sorted(),
+        )
+        assertEquals(2, StoreCardSheet.fitted.size)
+    }
+
+    @Test
+    fun `every card describes itself for a reader who cannot see it`() {
+        for (card in StoreCardSheet.cards) {
+            val alt = card.alt
+            assertTrue("${card.frame} has no alt text", alt.isNotBlank())
+            assertTrue(
+                "${card.frame}'s alt text is over 140 characters: ${alt.length}",
+                alt.length <= 140,
+            )
+            assertFalse(
+                "${card.frame}'s alt text introduces the picture",
+                alt.startsWith("image of") || alt.startsWith("photo of"),
+            )
+            assertFalse("${card.frame}'s alt text carries an em dash", alt.contains('\u2014'))
+        }
+        assertEquals(
+            "no two cards share an alt text",
+            StoreCardSheet.cards.size,
+            StoreCardSheet.cards.map { it.alt }.toSet().size,
+        )
+    }
+
+    @Test
     fun `the card copy matches the listing`() {
         val listing = File(repositoryRoot(), "play-store/listing.md").readText()
         for (card in StoreCardSheet.cards) {
@@ -57,6 +96,10 @@ class StoreCardSheetTest {
             card.sub?.let { sub ->
                 assertTrue("the listing does not say \"$sub\"", listing.contains(sub))
             }
+            assertTrue(
+                "the listing does not describe ${card.frame} as \"${card.alt}\"",
+                listing.contains(card.alt),
+            )
         }
     }
 
@@ -81,14 +124,15 @@ class StoreCardSheetTest {
     fun `the card geometry fits every canvas`() {
         val type = StoreCardPaint.typefaces(repositoryRoot())
         for (layout in StoreCardSheet.layouts) {
+            val form = layout.form
             val display = type.display.deriveFont(Font.PLAIN, layout.displaySize.toFloat())
             val label = type.label.deriveFont(Font.PLAIN, layout.labelSize.toFloat())
             for (card in StoreCardSheet.cards) {
                 val lines = StoreCardPaint.wrap(card.headline, display, layout.textWidth.toDouble())
-                assertTrue("${card.frame} is empty on ${layout.form}", lines.isNotEmpty())
-                assertTrue(
-                    "${card.headline} needs ${lines.size} lines on ${layout.form}",
-                    lines.size <= layout.displayLines,
+                assertEquals(
+                    "${card.headline} does not stand on one line on $form",
+                    1,
+                    lines.size,
                 )
                 for (line in lines) {
                     assertTrue(
@@ -98,28 +142,73 @@ class StoreCardSheetTest {
                 }
                 card.sub?.let { sub ->
                     val subLines = StoreCardPaint.wrap(sub, label, layout.textWidth.toDouble())
-                    assertEquals("the sub-line is one line on ${layout.form}", 1, subLines.size)
+                    assertEquals("the sub-line is one line on $form", 1, subLines.size)
                 }
             }
             assertTrue(
-                "the headline band touches the sub-line on ${layout.form}",
+                "the headline band touches the sub-line on $form",
                 layout.displayTop + layout.displayHeight <= layout.labelTop,
             )
             assertTrue(
-                "the sub-line touches the rule on ${layout.form}",
+                "the sub-line touches the rule on $form",
                 layout.labelTop + layout.labelHeight <= layout.ruleY,
             )
             assertTrue(
-                "the rule touches the frame on ${layout.form}",
+                "the rule touches the frame on $form",
                 layout.ruleY + layout.ruleHeight <= layout.frame.y - layout.pad - layout.stroke,
             )
-            val box = StoreCardPaint.fitted(layout.frame, layout.form.width, layout.form.height)
-            assertTrue("the frame is outside its slot on ${layout.form}", layout.frame.contains(box))
-            val outline = StoreCardPaint.outlineBounds(box, layout)
+            for (card in StoreCardSheet.cards) {
+                val page = StoreCardPaint.frameOf(
+                    layout = layout,
+                    pageWidth = form.captureWidth,
+                    pageHeight = form.captureHeight - StoreCardSheet.statusBarCrop,
+                    bleeds = card.bleeds && !form.fitOnly,
+                )
+                val bleeds = card.bleeds && !form.fitOnly
+                assertTrue(
+                    "${card.frame} does not fill the card's width on $form",
+                    page.width >= form.width * if (bleeds) 0.9 else 0.78,
+                )
+                if (bleeds) {
+                    assertTrue(
+                        "${card.frame} does not run past the card's foot on $form",
+                        page.y + page.height > form.height,
+                    )
+                } else {
+                    assertTrue(
+                        "${card.frame} does not end above the card's foot on $form",
+                        page.y + page.height <= form.height - StoreCardSheet.fitMargin &&
+                            page.y + page.height >= form.height * 0.9,
+                    )
+                }
+                val pageAspect = page.width.toDouble() / page.height
+                val captureAspect = form.captureWidth.toDouble() /
+                    (form.captureHeight - StoreCardSheet.statusBarCrop)
+                assertTrue(
+                    "the page is stretched on $form: $pageAspect against $captureAspect",
+                    kotlin.math.abs(pageAspect - captureAspect) < 0.001,
+                )
+                val outline = StoreCardPaint.outlineBounds(page, layout)
+                val sideRoom = if (bleeds) 36 else 110
+                assertTrue(
+                    "the outline leaves too much paper at the side on $form: $outline",
+                    outline.x <= sideRoom && outline.maxX >= form.width - sideRoom,
+                )
+                if (bleeds) {
+                    assertTrue(
+                        "the outline stops above the card's foot on $form",
+                        outline.maxY >= form.height,
+                    )
+                } else {
+                    assertTrue(
+                        "the fitted outline leaves the canvas on $form: $outline",
+                        outline.maxY <= form.height,
+                    )
+                }
+            }
             assertTrue(
-                "the outline leaves the canvas on ${layout.form}: $outline",
-                outline.x >= 0 && outline.y >= 0 &&
-                    outline.maxX <= layout.form.width && outline.maxY <= layout.form.height,
+                "the status bar crop is taller than the capture on $form",
+                StoreCardSheet.statusBarCrop < form.captureHeight,
             )
         }
     }
