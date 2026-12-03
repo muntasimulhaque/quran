@@ -7,6 +7,49 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 1.6
+
+**1.6 (versionCode 257).** The King Fahd Complex's permission is recorded, and
+the app now states its terms. The QPC Hafs text and the Hafs font are used
+unmodified and credited to the Complex, and neither is sold or used
+commercially. The About page's content terms and the font credit carry the new
+line. The licenses folder no longer ships: only the SIL Open Font License text
+travels with the six open faces, and the correspondence, the register, and the
+notices stay in the repository. The build now refuses a Hafs font that is not
+the official 2.2 file.
+
+**The numbering.** The name is the reader's number and the code is Play's,
+which never goes back. 1.0 was the first public release, on 251, and the line
+goes 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, and on, up one tenth within the major line.
+
+**The legs.** The release gate is green on this machine: the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
+`assembleDebug`, every one by exit code. `verify` also passed all 33 datasets,
+including the new font hash check. No store capture was owed: the only visible
+surface is the About page, which is not one of the eight store frames, and
+`storecards --check` says the cards are current. The accessibility leg ran
+because the diff touches `feature-settings/`: `AccessibilityTest` 1,
+`LargeTextTest` 6, `ReadingSemanticsTest` 2, and `KeyboardFocusTest` 1, 10
+tests across the four classes, none failed or ignored. `FontCreditTest` and
+`AboutLanguageTest` ran on `quran_phone` after the clean install: 3 tests,
+green.
+
+**The bundle.** The signed bundle comes from the `build` run on `main` for this
+commit; the run, the bundle's SHA-256, and the signer are recorded in the
+follow-up commit once the run is green. The content database is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.1 shipped.
+
+**What changed in 1.6.** The app carries the King Fahd Complex's permission of
+3 December 2026. The QPC Hafs text and the Hafs font are used unmodified and
+credited to the Complex, and neither is sold or used commercially. The About
+page's content terms and the font credit name the Complex, the font's version,
+and the no-sale condition. The README and the store listing state the same
+terms, and the app is free, with no ads, purchases, accounts, or donations.
+Only the SIL Open Font License text ships with the six open faces; the
+correspondence and the rights register stay in the repository, and the build
+now refuses a Hafs font that is not the official 2.2 file.
+
 ## 1.5
 
 **1.5 (versionCode 256).** The daily ayah keeps a morning the phone still owes.

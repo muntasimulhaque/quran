@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -62,6 +63,7 @@ val canSignRelease = keystoreStoreFile != null &&
 // so a release bundle cannot contain them by accident.
 val contentAssets = layout.buildDirectory.dir("generated/contentAssets")
 val devPackAssets = layout.buildDirectory.dir("generated/devPackAssets")
+val licenseAssets = layout.buildDirectory.dir("generated/licenseAssets")
 
 // Captured at configuration time so the task's action never touches the
 // project at execution time: the configuration cache forbids that.
@@ -191,6 +193,22 @@ abstract class PrepareContentAssets : DefaultTask() {
     @get:OutputDirectory
     abstract val devPackAssetsOut: DirectoryProperty
 
+    private val officialHafsSha256 =
+        "aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145"
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(1 shl 16)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+    }
+
     @TaskAction
     fun copyAssets() {
         val out = contentAssetsOut.get().asFile
@@ -269,6 +287,15 @@ abstract class PrepareContentAssets : DefaultTask() {
         val textFont = fontsHafsDir.get().asFile.walkTopDown()
             .firstOrNull { it.isFile && it.name.endsWith(".ttf") }
             ?: throw GradleException("the text font is missing; run ./gradlew :tools:run --args=fetch")
+        // The Complex permits the version used, not a modified one. The
+        // manifest records the official 2.2 hash; this gate keeps the
+        // shipped file identical to it (owner decision, 1.6).
+        val textFontHash = sha256(textFont)
+        if (textFontHash != officialHafsSha256) {
+            throw GradleException(
+                "the text font is not the official KFGQPC 2.2 file: SHA-256 $textFontHash, expected $officialHafsSha256; run ./gradlew :tools:run --args=fetch",
+            )
+        }
         val fonts = File(out, "fonts").apply { mkdirs() }
         textFont.copyTo(File(fonts, textFont.name), overwrite = true)
         val manifest = recitationManifestFile.get().asFile
@@ -346,8 +373,8 @@ android {
         // one tenth within the major line. The code is Play's number, and Play
         // never lowers it: 250 was already uploaded for review, so 251 is
         // the floor the first public release stands on (owner decision, 1.0).
-        versionCode = 256
-        versionName = "1.5"
+        versionCode = 257
+        versionName = "1.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -387,13 +414,13 @@ android {
         }
     }
     sourceSets.getByName("main").assets.directories.add(contentAssets.get().asFile.absolutePath)
-    // The font license travels with the fonts in the package, from the
-    // repository's own copy, so the text a reviewer reads in the tree and the
-    // one the app ships are one file. No screen opens it: the fonts' credits
-    // stand in About, and the license text is the copy that accompanies the
-    // five open font files, the way every library's LICENSE travels in
-    // META-INF (owner decision, 12.5). Keep the directory packaged.
-    sourceSets.getByName("main").assets.directories.add(rootProject.file("licenses").absolutePath)
+    // The one license the package must carry: the SIL Open Font License
+    // text that accompanies the six open faces. It is copied from the
+    // repository's own file, so the text a reviewer reads in the tree and
+    // the one the app ships are one file. The correspondence and the rights
+    // register stay in `licenses/` and never enter the package; a license
+    // screen is not part of reading the Quran (owner decision, 12.5; 1.6).
+    sourceSets.getByName("main").assets.directories.add(licenseAssets.get().asFile.absolutePath)
     // The packs that exist only for development, on the debug variant alone.
     sourceSets.getByName("debug").assets.directories.add(devPackAssets.get().asFile.absolutePath)
     // The development audio sample ships in debug builds only, so the player
@@ -407,8 +434,13 @@ android {
     }
 }
 
+val prepareLicenseAssets = tasks.register<Sync>("prepareLicenseAssets") {
+    from(rootProject.file("licenses/OFL-1.1.txt"))
+    into(licenseAssets)
+}
+
 tasks.named("preBuild") {
-    dependsOn(prepareContentAssets, copyAudioDevAssets)
+    dependsOn(prepareContentAssets, copyAudioDevAssets, prepareLicenseAssets)
 }
 
 // The startup profile, when there is one in the tree.

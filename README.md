@@ -13,7 +13,7 @@ no network beyond the project's own release page.
 
 - **Platform:** Android 7.0 and newer (API 24), phone and tablet, either orientation
 - **Package:** `io.github.muntasimulhaque.quran`, app name `Quran`
-- **Price:** free, no ads, no purchases, no account
+- **Price:** free, no ads, no purchases, no account, no donations
 - **License:** MIT for the code; each content dataset keeps its own, recorded in [`content/manifest.json`](content/manifest.json)
 - **Privacy policy:** [online](https://muntasimulhaque.github.io/quran/privacy.html) · [in this repo](docs/privacy.html)
 
@@ -150,7 +150,7 @@ facts live. The app's About page reads that record and names every source.
 
 | Dataset | Source | Terms, as the source gives them |
 |---|---|---|
-| Quran text and tajweed | King Fahd Glorious Quran Printing Complex, via the Quranic Universal Library | Free for Islamic use |
+| Quran text and tajweed | King Fahd Glorious Quran Printing Complex, via the Quranic Universal Library | Permission, 3 December 2026: the QPC Hafs text and the Hafs font are used unmodified and credited, and are not sold or used commercially |
 | Saheeh International | Noor International Center, via QuranEnc, version 1.1.2 | Republishing terms: unchanged, credited, version shown, footnotes kept |
 | Al-Bayan Simple Translation | Al-Bayan Foundation Bangladesh, via QUL and IslamHouse.com | IslamHouse.com permission, 29 November 2026: text and footnotes unchanged, source named with the material page (https://islamhouse.com/bn/books/263558/), free app |
 | Tafsir Ibn Kathir, English and Bangla | Quranic Universal Library by Tarteel | QUL lists no license; rights unverified |
@@ -210,53 +210,46 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**1.5 (versionCode 256).** The daily ayah keeps a morning the phone still owes.
-An inexact alarm can arrive hours after the reader's hour, and opening the app
-after that hour used to arm tomorrow by sweeping nearby day slots, which
-cancelled today's waiting alarm. The sweep now spares today while tomorrow is
-armed, so a late delivery still reaches the shade. The hour, the batched alarm,
-the notification, and every permission are unchanged.
+**1.6 (versionCode 257).** The King Fahd Complex's permission is recorded, and
+the app now states its terms. The QPC Hafs text and the Hafs font are used
+unmodified and credited to the Complex, and neither is sold or used
+commercially. The About page's content terms and the font credit carry the new
+line. The licenses folder no longer ships: only the SIL Open Font License text
+travels with the six open faces, and the correspondence, the register, and the
+notices stay in the repository. The build now refuses a Hafs font that is not
+the official 2.2 file.
 
 **The numbering.** The name is the reader's number and the code is Play's,
 which never goes back. 1.0 was the first public release, on 251, and the line
-goes 1.1, 1.2, 1.3, 1.4, 1.5, and on, up one tenth within the major line.
+goes 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, and on, up one tenth within the major line.
 
 **The legs.** The release gate is green on this machine: the whole JVM suite,
 `checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
-`assembleDebug`, every one by exit code. No store capture was owed: the diff
-changes the reminder's scheduling and no visible surface, so the three
-committed sets stand and `storecards --check` says the cards are current. The
-accessibility classes were not owed: the diff touches no path the trigger
-names. The affected device class ran on `quran_phone` after a clean install:
-`DailyReminderTest` 5, none failed or ignored, including the new reschedule
-case.
+`assembleDebug`, every one by exit code. `verify` also passed all 33 datasets,
+including the new font hash check. No store capture was owed: the only visible
+surface is the About page, which is not one of the eight store frames, and
+`storecards --check` says the cards are current. The accessibility leg ran
+because the diff touches `feature-settings/`: `AccessibilityTest` 1,
+`LargeTextTest` 6, `ReadingSemanticsTest` 2, and `KeyboardFocusTest` 1, 10
+tests across the four classes, none failed or ignored. `FontCreditTest` and
+`AboutLanguageTest` ran on `quran_phone` after the clean install: 3 tests,
+green.
 
-**The bundle.** The signed bundle comes from `build` run 47050835176, green on
-`main` for the commit `8388f18b`: the gates job passed the whole JVM suite,
-`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
-workflow rendered the feature graphic as evidence. The signed bundle
-`quran-1.5-vc256.aab` has SHA-256
-`66d6a5d285e76d5654cbaaf9a634f98a5d7c730350ac430c1e1f265d11a4e81a`.
-`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
-the upload certificate is the same key every release since 21.4 shipped under,
-SHA-256
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
-The debug APK built from this commit declares versionCode 256 and versionName
-1.5. Nothing about the content moved: `content/quran.db` is untouched at
+**The bundle.** The signed bundle comes from the `build` run on `main` for this
+commit; the run, the bundle's SHA-256, and the signer are recorded in the
+follow-up commit once the run is green. The content database is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 packs are the ones 1.1 shipped.
 
-The 1.5 bundle was submitted for Play review, and the hand-off copy in
-`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
-uploaded twice.
-
-**What changed in 1.5.** The daily ayah no longer cancels a morning it is still
-owed. Android's inexact alarm can be delivered hours after the reader's hour,
-and a launch after that hour armed tomorrow while sweeping two days on either
-side, which took today's waiting alarm with it. The sweep now leaves today's
-slot alone whenever tomorrow is the one being armed, so the phone's late
-delivery still reaches the shade. The hour, the batched alarm, the page's
-"around", the notification, and every permission are unchanged.
+**What changed in 1.6.** The app carries the King Fahd Complex's permission of
+3 December 2026. The QPC Hafs text and the Hafs font are used unmodified and
+credited to the Complex, and neither is sold or used commercially. The About
+page's content terms and the font credit name the Complex, the font's version,
+and the no-sale condition. The README and the store listing state the same
+terms, and the app is free, with no ads, purchases, accounts, or donations.
+Only the SIL Open Font License text ships with the six open faces; the
+correspondence and the rights register stay in the repository, and the build
+now refuses a Hafs font that is not the official 2.2 file.
 
 **What changed in 1.1.** The app icon and the store's feature graphic wear the
 cover's palette, and the mark stands one step larger on the store and legacy
@@ -379,5 +372,12 @@ and shown in the app's About page. Nothing in the MIT grant covers the Quran
 text, the translations, the tafsir, the recitations, or the word lists.
 
 **The typefaces** are the SIL Open Font License 1.1 for six of them, and the
-King Fahd Complex's own terms for the Hafs face, which ships unmodified and is
-never sold. See [licenses/](licenses/).
+King Fahd Glorious Quran Printing Complex's own terms for the Hafs face. The
+Complex's permission of 3 December 2026 covers the QPC Hafs text and the Hafs
+font: both are used unmodified and credited to the Complex, and neither is sold
+or used commercially. See [licenses/](licenses/).
+
+**The KFGQPC content is non-commercial.** The permission forbids any commercial
+purpose or financial income. A fork that sells the app must remove the QPC Hafs
+text and the Hafs font or obtain separate permission from the Complex. The MIT
+grant covers the code and nothing else.

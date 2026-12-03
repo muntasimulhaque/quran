@@ -13,6 +13,10 @@ import java.util.zip.GZIPInputStream
 import javax.xml.stream.XMLInputFactory
 import javax.xml.stream.XMLStreamConstants
 
+/** The official KFGQPC Hafs 2.2 typeface, byte for byte. */
+private const val OFFICIAL_HAFS_SHA256 =
+    "aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145"
+
 /**
  * Verifies every raw source in the manifest: checksum first, then the
  * structural invariants the rest of the pipeline relies on. Any failure is
@@ -609,6 +613,12 @@ class Verify(private val root: File) {
     private fun checkFonts(id: String, dir: File, expected: Int) {
         val fonts = dir.walkTopDown().filter { it.isFile && it.name.endsWith(".ttf") }.toList()
         if (fonts.size != expected) fail(id, "expected $expected font files, found ${fonts.size}")
+        if (id == "quran-font-hafs" && fonts.size == 1) {
+            val actual = sha256(fonts.single())
+            if (actual != OFFICIAL_HAFS_SHA256) {
+                fail(id, "sha256 $actual is not the official KFGQPC 2.2 file")
+            }
+        }
     }
 
     /**

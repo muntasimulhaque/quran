@@ -77,14 +77,15 @@ page only for content: a pack, a surah's recitation, or a surah's word
 pronunciations you ask for, or a quiet refresh of a pack you already have
 when a newer version ships, on Wi-Fi only.
 
-Credits: Quran text by the King Fahd Complex for the Printing of the Holy
-Quran, audited against the QUL QPC text, with Tanzil as the independent
-cross-reference. Translation by Saheeh International via QuranEnc, and the
-Bangla Al-Bayan translation via IslamHouse.com. Tafsir Ibn Kathir and the
-recitations via the Quranic Universal Library by Tarteel, and the recitations'
-word timings by quran-align.
+Credits: Quran text and the Hafs font by the King Fahd Glorious Quran Printing
+Complex, used unmodified with the Complex's permission of 3 December 2026 and
+not for sale or commercial use. The text is audited against the QUL QPC text,
+with Tanzil as the independent cross-reference. Translation by Saheeh
+International via QuranEnc, and the Bangla Al-Bayan translation via
+IslamHouse.com. Tafsir Ibn Kathir and the recitations via the Quranic Universal
+Library by Tarteel, and the recitations' word timings by quran-align.
 The app's About page names each source and records each dataset's licensing
-status from the content manifest. The source code is MIT.
+status from the content manifest. The source code is MIT; the content is not.
 
 ## Classification
 
@@ -93,7 +94,7 @@ status from the content manifest. The source code is MIT.
 - Content rating: Everyone
 - Contains ads: No
 - In-app purchases: No
-- Free: Yes, no account, no sign-in
+- Free: Yes, no account, no sign-in, no donations
 
 ## Data safety
 

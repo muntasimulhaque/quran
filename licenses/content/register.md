@@ -14,7 +14,7 @@ https://github.com/muntasimulhaque/quran.
 
 | Dataset | Rights holder | Contact sent | Reply | Notes |
 |---|---|---|---|---|
-| QPC Hafs text and tajweed, word by word and ayah by ayah | KFGQPC, via QUL | info@qurancomplex.gov.sa | replied 29 Nov; Arabic letter sent 29 Nov, awaiting reply | Covers QUL resources 58, 87, and the Hafs font 245 |
+| QPC Hafs text and tajweed, word by word and ayah by ayah | KFGQPC, via QUL | info@qurancomplex.gov.sa | granted 3 Dec 2026; Arabic letter sent 29 Nov; the reply permits the Complex's electronic publications with the usage policy, no modification, IP rights preserved, the font attributed to KFGQPC, and no commercial use or income | Covers QUL resources 58, 87, and the Hafs font 245; the font is byte-identical to the official hafs-2.2.zip/UthmanicHafs_V22.ttf (SHA-256 aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145). Evidence: licenses/content/permissions/kfgqpc.md |
 | Saheeh International | Noor International Center, via QuranEnc | info@quranenc.com | none yet | Discloses the 3:32 published reading and the missing 7:143 note 403 |
 | Ibn Kathir, English | Dar-us-Salam, via QUL | riyadh@dar-us-salam.com, info@darussalamksa.com | none yet | Asks who the rights holder is if Dar-us-Salam is not |
 | Ibn Kathir, Bangla | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov, awaiting reply | The support inbox auto-replied that it is not monitored |
@@ -26,7 +26,7 @@ https://github.com/muntasimulhaque/quran.
 | Quranic Arabic Corpus morphology | Kais Dukes, maintained by the quran.com team | info@quran.foundation; sckd@leeds.ac.uk (bounced) | combined email 12:18 and focused follow-up 13:34, awaiting reply | info@ is the route; the Leeds address is dead |
 | Tanzil Uthmani reference | Tanzil, CC BY 3.0 | none needed | public license | Attribution and no changes, as the license requires |
 | quran-align timings | cpfair, CC BY 4.0 | none needed | public license | Attribution, as the license requires |
-| Fonts, OFL and KFGQPC | TypeTogether, Google, KFGQPC | KFGQPC copy sent | none yet | The font license files travel in the package |
+| Fonts, OFL and KFGQPC | TypeTogether, Google, KFGQPC | KFGQPC copy sent | granted 3 Dec 2026 for the Hafs face; the OFL faces need no permission | Only the OFL text travels in the package; the KFGQPC terms are in the row above and in licenses/KFGQPC.md |
 
 The QUL public record is issue 1145:
 https://github.com/TarteelAI/quranic-universal-library/issues/1145
@@ -48,6 +48,17 @@ https://github.com/TarteelAI/quranic-universal-library/issues/1145
 - `info@qurancomplex.gov.sa` replied on 29 November asking for an Arabic letter
   addressed to the Secretary-General. The Arabic letter was sent the same day;
   English alone is not the form they ask for.
+- `info@qurancomplex.gov.sa` replied on 3 December 2026. The reply is a
+  conditional permission: use the Complex's electronic publications published
+  on the official site, follow the usage policy, do not modify the version
+  used, preserve the Complex's intellectual property rights, attribute the
+  font to KFGQPC, and do not use them for any commercial purpose or financial
+  income. The text and font are used unmodified: the font is byte-identical to
+  the official 2.2 file, and the text is character-identical to QUL 87 in every
+  ayah. The exact attribution line is in
+  `licenses/content/permissions/kfgqpc.md`. The notification of the
+  attribution line was sent on 3 December 2026; it asks for nothing and is
+  recorded in the same file.
 
 ## If a reply arrives
 
