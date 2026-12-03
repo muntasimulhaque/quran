@@ -235,11 +235,24 @@ tests across the four classes, none failed or ignored. `FontCreditTest` and
 `AboutLanguageTest` ran on `quran_phone` after the clean install: 3 tests,
 green.
 
-**The bundle.** The signed bundle comes from the `build` run on `main` for this
-commit; the run, the bundle's SHA-256, and the signer are recorded in the
-follow-up commit once the run is green. The content database is untouched at
+**The bundle.** The signed bundle comes from `build` run 47128341471, green on
+`main` for the commit `34e7338b`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-1.6-vc257.aab` has SHA-256
+`43d375596f9e49b7250ed8cb7ddf47f51f175cc2eeef832ca59c3baed004c079`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The debug APK built from this commit declares versionCode 257 and versionName
+1.6. The content database is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 packs are the ones 1.1 shipped.
+
+The 1.6 bundle is handed over from the run, and the hand-off copy in
+`play-store/aab/` is deleted once Play has it, so a stale bundle can never be
+uploaded twice.
 
 **What changed in 1.6.** The app carries the King Fahd Complex's permission of
 3 December 2026. The QPC Hafs text and the Hafs font are used unmodified and
