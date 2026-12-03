@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 1.5 (versionCode 256)
+Version: 1.6 (versionCode 257)
 
 ## Listing
 
@@ -277,6 +277,10 @@ What each set shows, in order:
 The last frame is last on purpose. It is the one frame that leaves a player
 running, so every still page is taken before it and the player is stopped after
 the capture.
+
+## Release notes (1.6, 470 characters)
+
+Quran 1.6 records the King Fahd Complex's permission for the QPC Hafs text and the Hafs font. Both are used unmodified and credited to the Complex, and neither is sold or used commercially. The About page carries the terms, and the app remains free, with no ads, purchases, accounts, or donations. The licenses folder no longer ships; only the SIL Open Font License text travels with the six open faces. The reading, translations, tafsirs, and recitations are unchanged.
 
 ## Release notes (1.5, 389 characters)
 1.5 keeps the daily ayah you are still owed. Android can deliver the reminder hours after the hour you chose, and the app no longer cancels that waiting reminder when you open it. It still arrives around your hour, never at an exact minute, and needs no special permission. Text, translations, tafsirs, recitations, and the content database are unchanged. No ads, no trackers, no accounts.
