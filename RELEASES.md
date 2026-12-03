@@ -31,9 +31,20 @@ names. The affected device class ran on `quran_phone` after a clean install:
 case. That case was red on the previous sweep and green on this one, so the
 regression it pins is reproduced, not assumed.
 
-**The bundle.** The signed bundle comes from the `build` run on `main` for this
-release; the hand-off record below is written once that run is green and the
-bundle is in hand.
+**The bundle.** The signed bundle comes from `build` run 47050835176, green on
+`main` for the commit `8388f18b`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-1.5-vc256.aab` has SHA-256
+`66d6a5d285e76d5654cbaaf9a634f98a5d7c730350ac430c1e1f265d11a4e81a`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The debug APK built from this commit declares versionCode 256 and versionName
+1.5. Nothing about the content moved: `content/quran.db` is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.1 shipped.
 
 **What changed in 1.5.** The daily ayah no longer cancels a morning it is still
 owed. Android's inexact alarm can be delivered hours after the reader's hour,
