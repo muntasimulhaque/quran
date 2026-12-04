@@ -78,7 +78,7 @@
     <string name="reader_pack_preparing">Preparing…</string>
     <string name="reader_pack_downloading">Downloading %1$d%% · %2$s</string>
 
-    <string name="playback_offer">%1$s · %2$s</string>
+    <string name="playback_package_size">%1$s · %2$s</string>
 
     <!-- The recitation's mobile-data question. The transfer starts only after
          the reader answers it; Wait for Wi-Fi leaves the offer standing. -->

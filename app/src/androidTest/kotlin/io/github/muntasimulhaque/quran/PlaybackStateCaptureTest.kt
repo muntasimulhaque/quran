@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.muntasimulhaque.quran.data.AppTheme
 import io.github.muntasimulhaque.quran.data.UiLanguage
-import io.github.muntasimulhaque.quran.playback.ListenOffer
+import io.github.muntasimulhaque.quran.playback.ListenFetch
 import io.github.muntasimulhaque.quran.playback.ListenOption
 import io.github.muntasimulhaque.quran.playback.PlaybackUiState
 import io.github.muntasimulhaque.quran.ui.playback.PlaybackBar
@@ -35,7 +35,7 @@ import java.io.File
  * The pill's four states and the reader's largest text, photographed from
  * fixtures rather than from a network transfer.
  *
- * The offer, the transfer, the failure, and the 200 percent reading are real
+ * The fetch, the transfer, the failure, and the 200 percent reading are real
  * compositions of the shipped bar. A device test that waited for a real
  * download would either need the network or would photograph whichever
  * percent the emulator reached. These frames are review evidence, not store
@@ -49,22 +49,22 @@ class PlaybackStateCaptureTest {
     val compose = createComposeRule()
 
     @Test
-    fun captureTheOffer() {
+    fun captureTheFetch() {
         show {
             Pill(
-                offer = ListenOffer(
+                fetch = ListenFetch(
                     reciter = "husary",
                     reciterName = "Husary",
                     surah = 60,
                     surahName = "Al-Mumtahanah",
                     ayah = 1,
                     bytes = 9_395_684L,
-                    options = options(),
+                    progress = 0.42f,
                 ),
-                offerPrice = "9.0 MB",
+                fetchLabel = "Al-Mumtahanah \u00b7 9.0 MB",
             )
         }
-        capture("review-listen-offer")
+        capture("review-listen-fetch")
     }
 
     @Test
@@ -88,17 +88,17 @@ class PlaybackStateCaptureTest {
     fun captureTheFailure() {
         show {
             Pill(
-                offer = ListenOffer(
+                fetch = ListenFetch(
                     reciter = "husary",
                     reciterName = "Husary",
                     surah = 2,
                     surahName = "Al-Baqarah",
                     ayah = 1,
                     bytes = 186L * 1024 * 1024,
-                    options = options(),
+                    progress = null,
                     failed = true,
                 ),
-                offerPrice = "186 MB",
+                fetchLabel = "Al-Baqarah \u00b7 186 MB",
             )
         }
         capture("review-listen-failure")
@@ -182,8 +182,8 @@ class PlaybackStateCaptureTest {
     @Composable
     private fun Pill(
         state: PlaybackUiState = PlaybackUiState(),
-        offer: ListenOffer? = null,
-        offerPrice: String = "",
+        fetch: ListenFetch? = null,
+        fetchLabel: String = "",
         reference: String? = null,
         placeName: String? = null,
         pendingLabel: String? = null,
@@ -191,8 +191,10 @@ class PlaybackStateCaptureTest {
     ) {
         PlaybackBar(
             state = state,
-            offer = offer,
-            offerPrice = offerPrice,
+            fetch = fetch,
+            fetchLabel = fetchLabel,
+            onRetry = {},
+            onCancelFetch = {},
             reciterName = "Husary",
             reciterId = "husary",
             reciterOptions = options(),

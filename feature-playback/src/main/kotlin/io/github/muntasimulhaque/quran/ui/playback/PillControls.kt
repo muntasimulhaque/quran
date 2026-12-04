@@ -60,10 +60,15 @@ internal class WordControl(
  * is chosen, and a pace and an ending over a recitation that is not there are
  * answers before the question (owner decision, 9.5).
  *
+ * Which one is open is the view model's state and not the capsule's, so a
+ * panel outlives the ayah, the surah, the voice, and the end of the
+ * recitation, and closes on an answer, on the page, or when the pill itself
+ * is put away (owner decision, 1.8, overriding 9.7).
+ *
  * The capsule draws both, from one anchor on its own center, so the reader's
  * eye is sent to one place on the control rather than to two (owner report).
  */
-internal enum class PillMenu { Reciters, Listening }
+enum class PillMenu { Reciters, Listening }
 
 /**
  * What the pill offers in the state it is in.
@@ -155,6 +160,10 @@ internal fun pillControls(
         ),
     )
     state.unavailable -> emptyList()
+    // A recitation that has ended while its panel is open leaves the pill on
+    // the page as the panel's anchor, and that pill has nothing left to
+    // control: no Play that would answer nothing (owner decision, 1.8).
+    state.ayahNumber == null -> emptyList()
     // One mark, and the two skips it cannot carry as shapes are the actions it
     // offers beside the tap. Three targets would take 144 dp of the capsule's
     // 328, and the place the pill never cuts needs more than the 148 that are

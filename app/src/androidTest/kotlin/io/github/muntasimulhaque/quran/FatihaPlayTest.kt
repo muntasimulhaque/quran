@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -90,7 +91,7 @@ class FatihaPlayTest {
     val rule: TestRule = RuleChain.outerRule(library).around(compose)
 
     @Test
-    fun playOnTheFirstAyahStartsWithoutAnOffer() {
+    fun playOnTheFirstAyahStartsWithNoFetch() {
         val readingPage = compose.activity.getString(ReadingR.string.reading_page_description)
         compose.waitUntil(timeoutMillis = 90_000) {
             compose.onAllNodesWithContentDescription(readingPage).fetchSemanticsNodes().isNotEmpty()
@@ -105,14 +106,14 @@ class FatihaPlayTest {
             compose.onAllNodesWithTag("playback-bar").fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue(
-            "Al-Fatiha is bundled, so Play must not ask for a download",
-            compose.onAllNodesWithTag("listen-offer-bar").fetchSemanticsNodes().isEmpty(),
+            "Al-Fatiha is bundled, so Play must fetch nothing",
+            compose.onAllNodesWithTag("listen-fetch-bar").fetchSemanticsNodes().isEmpty(),
         )
-        // Give a delayed offer a chance to appear before the assertion stands.
+        // Give a delayed fetch a chance to appear before the assertion stands.
         Thread.sleep(1_000)
         assertTrue(
-            "the offer must stay away after the audio starts",
-            compose.onAllNodesWithTag("listen-offer-bar").fetchSemanticsNodes().isEmpty(),
+            "the fetch must stay away after the audio starts",
+            compose.onAllNodesWithTag("listen-fetch-bar").fetchSemanticsNodes().isEmpty(),
         )
     }
 
@@ -120,13 +121,13 @@ class FatihaPlayTest {
      * The reader's own round: an ayah playing in Husary, then another
      * voice chosen on the playing pill. Every voice's timings ship in the
      * app, but Al-Fatiha's audio rides in the default voice alone, so the
-     * switch is answered with the offer that names the voice's missing
-     * surah, the same offer every other surah makes (owner decision, 22.2,
-     * closing the expectation 20.4 pinned while the bundle still carried
-     * every voice).
+     * switch fetches the voice's Al-Fatiha at once, the same fetch every
+     * other surah makes, with no second tap (owner decision, 1.8,
+     * overriding the offer 22.2 described). The X then stops the transfer
+     * itself.
      */
     @Test
-    fun switchingVoicesMidPlayOffersTheVoiceItsAlFatiha() {
+    fun switchingVoicesMidPlayFetchesTheVoiceItsAlFatiha() {
         val readingPage = compose.activity.getString(ReadingR.string.reading_page_description)
         compose.waitUntil(timeoutMillis = 90_000) {
             compose.onAllNodesWithContentDescription(readingPage).fetchSemanticsNodes().isNotEmpty()
@@ -154,12 +155,21 @@ class FatihaPlayTest {
             compose.onAllNodesWithText(voiceLabel).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodesWithText(voiceLabel).onFirst().performClick()
-        // Give a delayed offer a moment to stand before the assertion reads it.
-        Thread.sleep(1_000)
-        assertTrue(
-            "the voice's timings are here but its Al-Fatiha is not, so the switch must ask for the surah",
-            compose.onAllNodesWithTag("listen-offer-bar").fetchSemanticsNodes().isNotEmpty(),
+        // The voice's timings are here but its Al-Fatiha is not, so the choice
+        // fetches it with no second tap: the bar is the transfer, with its
+        // line (owner decision, 1.8).
+        compose.waitUntil(timeoutMillis = 30_000) {
+            compose.onAllNodesWithTag("listen-fetch-bar").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("download-line").assertExists()
+        // The X stops the transfer itself, and the bar goes with it.
+        val cancel = compose.activity.getString(
+            io.github.muntasimulhaque.quran.feature.playback.R.string.playback_cancel_download,
         )
+        compose.onNodeWithContentDescription(cancel).performClick()
+        compose.waitUntil(timeoutMillis = 30_000) {
+            compose.onAllNodesWithTag("listen-fetch-bar").fetchSemanticsNodes().isEmpty()
+        }
     }
 
     @After

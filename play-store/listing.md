@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 1.7 (versionCode 258)
+Version: 1.8 (versionCode 259)
 
 ## Listing
 
@@ -318,6 +318,9 @@ The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (1.8, 371 characters)
+1.8 makes Play fetch the recitation: one tap brings the reciter's timings and the surah's audio, with the size and progress on the pill, and the X stops the download itself. The listening panel now stays open through the ayah, the surah, and the end of the recitation, and closes when you answer it, tap outside it, or put the pill away. No ads, no trackers, no accounts.
 
 ## Release notes (1.7, 403 characters)
 1.7 draws the store's eight frames again: the reading, the voice, and the word meanings lead, then search, tafsir, tajweed, night, and share. The cards are larger, the system bar is gone from them, and the 10 inch set is portrait. Saved keeps its feature and loses its card. The app is unchanged: same text, translations, tafsirs, recitations, word lists, and database. No ads, no trackers, no accounts.

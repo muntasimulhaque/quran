@@ -44,6 +44,7 @@ import io.github.muntasimulhaque.quran.data.displayName
 import io.github.muntasimulhaque.quran.feature.playback.R
 import io.github.muntasimulhaque.quran.ui.theme.PaperBackground
 import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -512,6 +513,13 @@ class PlaybackController(
         }
         val result = try {
             DownloadCenter.await(id)
+        } catch (cancelled: CancellationException) {
+            // The reader's X cancels the coroutine that waits, and the
+            // transfer itself is the service's: it is cancelled where it
+            // stands and the cancellation is passed on, so a package the
+            // reader put away never lands on its own (owner decision, 1.8).
+            DownloadCenter.cancel(context, id)
+            throw cancelled
         } finally {
             progress.cancel()
         }

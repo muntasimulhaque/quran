@@ -60,7 +60,7 @@
     <string name="reader_pack_preparing">প্রস্তুত হচ্ছে…</string>
     <string name="reader_pack_downloading">ডাউনলোড হচ্ছে %1$d%% · %2$s</string>
 
-    <string name="playback_offer">%1$s · %2$s</string>
+    <string name="playback_package_size">%1$s · %2$s</string>
 
     <string name="download_metered_sheet_name">মোবাইল ডেটায় ডাউনলোড</string>
     <string name="download_metered_title">মোবাইল ডেটায় ডাউনলোড করবেন?</string>

@@ -30,7 +30,7 @@ io.github.muntasimulhaque.quran.core.TextRun
 io.github.muntasimulhaque.quran.core.TextBlock
 io.github.muntasimulhaque.quran.core.SearchQuery
 io.github.muntasimulhaque.quran.playback.PlaybackUiState
-io.github.muntasimulhaque.quran.playback.ListenOffer
+io.github.muntasimulhaque.quran.playback.ListenFetch
 io.github.muntasimulhaque.quran.playback.ListenOption
 io.github.muntasimulhaque.quran.ui.settings.PackSetupState
 io.github.muntasimulhaque.quran.ui.settings.SettingsActions

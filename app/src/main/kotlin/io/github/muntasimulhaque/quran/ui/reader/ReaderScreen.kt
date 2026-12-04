@@ -445,20 +445,20 @@ fun ReaderScreen(
     // the reading. The pill wears no close any more, so this is the one way a
     // raised control is put away (owner decision, 9.4): a paused or
     // failed recitation goes with its state, a package in flight is left to
-    // its own X, and a download offer is answered "not now". The rule lives
+    // its own X, and a fetch that failed is put away. The rule lives
     // in [raisedAnswer] so it can be pinned without a screen.
-    val raised = raisedAnswer(playback, viewModel.listenOffer)
+    val raised = raisedAnswer(playback, viewModel.listenFetch)
     // The answer is read at the moment of the tap and never captured: the
     // reading's paper keeps the first tap handler it was built with, so a
     // value captured here would be the foot's answer from the first
-    // composition and the tap would answer nothing (found by the offer's own
-    // page-tap leg).
+    // composition and the tap would answer nothing (found by the page-tap
+    // leg, pinned in `PageTapTest`).
     val putAwayRaised: () -> Unit = {
-        when (raisedAnswer(viewModel.playbackState.value, viewModel.listenOffer)) {
+        when (raisedAnswer(viewModel.playbackState.value, viewModel.listenFetch)) {
             RaisedAnswer.Nothing -> Unit
             RaisedAnswer.StopRecitation -> viewModel.stopPlayback()
             RaisedAnswer.CancelDownload -> viewModel.cancelDownload()
-            RaisedAnswer.CancelOffer -> viewModel.cancelListen()
+            RaisedAnswer.CancelListen -> viewModel.cancelListen()
         }
     }
 
@@ -847,9 +847,9 @@ fun ReaderScreen(
                             menu = null
                             reveal = null
                             // A tap on the page is how a raised control is put
-                            // away: the paused recitation, a failure, the offer.
-                            // It never silences a playing recitation, and never
-                            // aborts a package on its way
+                            // away: the paused recitation, a failure, a fetch
+                            // that failed. It never silences a playing
+                            // recitation, and never aborts a package on its way
                             // (owner decision, 9.4).
                             putAwayRaised()
                             touch++
@@ -946,8 +946,8 @@ fun ReaderScreen(
         // signifier that has to be taught is not a signifier
         // (owner decision, 13.3).
 
-        val offer = viewModel.listenOffer
-        val showPlayback = playback.isAnything() || offer != null
+        val fetch = viewModel.listenFetch
+        val showPlayback = footIsRaised(playback, fetch, viewModel.pillMenu)
         // The foot belongs to the player and the pack alone. The stack is
         // composed only while one of them is raised, so an idle page pays for
         // no bar at all (owner decision, 16.0).

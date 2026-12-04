@@ -1,7 +1,8 @@
 package io.github.muntasimulhaque.quran.ui.reader
 
-import io.github.muntasimulhaque.quran.playback.ListenOffer
+import io.github.muntasimulhaque.quran.playback.ListenFetch
 import io.github.muntasimulhaque.quran.playback.PlaybackUiState
+import io.github.muntasimulhaque.quran.ui.playback.PillMenu
 
 /**
  * What the reading's page answers when it is tapped, and what the phone's own
@@ -25,8 +26,8 @@ import io.github.muntasimulhaque.quran.playback.PlaybackUiState
  * 3. **Everything else is put away and its state cleared with it.** A paused
  *    recitation carries the reading's own mark, so hiding the capsule alone
  *    would strand that mark with no control left to clear it; a failure and
- *    an unavailable answer are cleared the same way; the offer is answered
- *    "not now" exactly as its own close used to answer it.
+ *    an unavailable answer are cleared the same way; a fetch that failed is
+ *    put away the same way, and a fetch still on its way is left to its own X.
  *
  * A word's own voice is not one of these: it is a sample, not a session, it
  * raises no capsule of its own, and it ends itself. A recitation that waited
@@ -45,23 +46,24 @@ internal enum class RaisedAnswer {
     /** Abort the package on its way, and forget the surah it was for. */
     CancelDownload,
 
-    /** Answer the download offer with its own "not now". */
-    CancelOffer,
+    /** Put a failed fetch away, and forget the surah it was for. */
+    CancelListen,
 }
 
 /**
  * The answer the foot of the page gives, in the order the pill wears its
- * voices: the offer first, because it replaces the capsule while it stands,
- * then the failure, the transfer, the offer the pill carries itself, the
- * unavailable answer, and the transport.
+ * voices: the fetch bar first, because it replaces the capsule while it
+ * stands, then the failure, the transfer, the download the pill carries
+ * itself, the unavailable answer, and the transport.
  */
 internal fun raisedAnswer(
     state: PlaybackUiState,
-    offer: ListenOffer?,
+    fetch: ListenFetch?,
 ): RaisedAnswer = when {
-    // The offer bar speaks for the whole foot while it is up.
-    offer != null -> if (offer.progress == null) {
-        RaisedAnswer.CancelOffer
+    // The fetch bar speaks for the whole foot while it is up: a transfer is
+    // left to its own X, and a failure is put away like any other.
+    fetch != null -> if (fetch.progress == null) {
+        RaisedAnswer.CancelListen
     } else {
         RaisedAnswer.Nothing
     }
@@ -79,3 +81,17 @@ internal fun raisedAnswer(
     state.isPlaying -> RaisedAnswer.Nothing
     else -> RaisedAnswer.StopRecitation
 }
+
+/**
+ * Whether the foot of the page is composed at all: the player has something
+ * to show, a fetch is on its way, or the pill's panel is open. The panel is
+ * the reader's and outlives the player's state, so a recitation that has
+ * ended while its panel is open keeps its pill on the page as the panel's
+ * anchor, wearing the last place it heard and no transport, until the panel
+ * closes (owner decision, 1.8).
+ */
+internal fun footIsRaised(
+    state: PlaybackUiState,
+    fetch: ListenFetch?,
+    menu: PillMenu?,
+): Boolean = state.isAnything() || fetch != null || menu != null

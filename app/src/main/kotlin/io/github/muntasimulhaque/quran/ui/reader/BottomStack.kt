@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.muntasimulhaque.quran.R
 import io.github.muntasimulhaque.quran.data.DownloadError
+import io.github.muntasimulhaque.quran.playback.ListenFetch
 import io.github.muntasimulhaque.quran.playback.ListenOption
 import io.github.muntasimulhaque.quran.playback.PlaybackUiState
 import io.github.muntasimulhaque.quran.ui.ReaderViewModel
@@ -184,28 +185,39 @@ internal fun BottomStack(
                 }
             }
         }
-        val offer = viewModel.listenOffer
+        val fetch = viewModel.listenFetch
         if (showPlayback) {
+            // A recitation that has ended while its panel is open leaves the
+            // pill on the page as the panel's anchor, wearing the last place
+            // it heard: the player's own state is empty then (owner
+            // decision, 1.8).
+            val rested = playback.ayahNumber == null
+            val heard = if (rested) viewModel.heardPlace else null
             PlaybackBar(
                 state = playback,
-                offer = offer,
-                offerPrice = offer?.let { formatBytes(it.bytes) }.orEmpty(),
-                onOfferConfirm = { viewModel.confirmListen() },
+                fetch = fetch,
+                fetchLabel = fetch?.let {
+                    stringResource(R.string.playback_package_size, it.surahName, formatBytes(it.bytes))
+                }.orEmpty(),
+                onRetry = { viewModel.retryListen() },
+                onCancelFetch = { viewModel.cancelListen() },
+                menu = viewModel.pillMenu,
+                onMenu = { viewModel.pillMenu = it },
                 reciterName = reciterName,
                 reciterId = reciterId,
                 reciterOptions = reciterOptions,
-                reference = playback.reference,
-                placeName = playback.placeName,
-                ayahInSurah = playback.ayahInSurah,
+                reference = heard?.reference ?: playback.reference,
+                placeName = heard?.name ?: playback.placeName,
+                ayahInSurah = heard?.ayah ?: playback.ayahInSurah,
                 // The button says Continue; the words name the surah and its
                 // size, so the offer does not say the verb twice (owner
                 // decision). The continuation and the plain offer read the
                 // same way here, which is the point.
                 pendingLabel = pendingSurahName?.let { name ->
-                    stringResource(R.string.playback_offer, name, formatBytes(playback.pendingDownloadBytes))
+                    stringResource(R.string.playback_package_size, name, formatBytes(playback.pendingDownloadBytes))
                 },
                 pendingAudio = pendingSurahName?.let { name ->
-                    stringResource(R.string.playback_offer, name, formatBytes(playback.pendingDownloadBytes))
+                    stringResource(R.string.playback_package_size, name, formatBytes(playback.pendingDownloadBytes))
                 },
                 onToggle = { viewModel.togglePlayback() },
                 onNext = { viewModel.nextAyah() },
@@ -223,7 +235,6 @@ internal fun BottomStack(
                 // stray tap must never throw a package away.
                 onStop = { viewModel.stopPlayback() },
                 onCancelDownload = { viewModel.cancelDownload() },
-                onOfferCancelDownload = { viewModel.cancelListen() },
                 speed = viewModel.settings.playbackSpeed,
                 end = viewModel.settings.endOfAudio,
                 onSpeed = { viewModel.setPlaybackSpeed(it) },

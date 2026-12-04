@@ -13,10 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import io.github.muntasimulhaque.quran.core.EndOfAudio
 import io.github.muntasimulhaque.quran.data.DownloadError
 import io.github.muntasimulhaque.quran.feature.playback.R
-import io.github.muntasimulhaque.quran.playback.ListenOffer
+import io.github.muntasimulhaque.quran.playback.ListenFetch
 import io.github.muntasimulhaque.quran.playback.ListenOption
 import io.github.muntasimulhaque.quran.playback.PlaybackUiState
 import io.github.muntasimulhaque.quran.ui.kit.AppPopup
@@ -42,7 +38,9 @@ import io.github.muntasimulhaque.quran.uikit.R as UiKitR
  * The playback pill. It speaks in five voices: asking to download a surah,
  * reporting progress, reporting a failure, playing, and answering that the
  * recitation is not there. Downloading only ever starts from the reader's own
- * tap on Download, and only for one surah.
+ * tap, on Play or on Continue, and only for one surah: the tap on Play is
+ * the word, and the offer bar that used to ask a second time is gone (owner
+ * decision, 1.8).
  *
  * **The playing pill is one row, and the offer is its sibling** (owner
  * decision, 17.0). A recitation's capsule is one 64 dp row: the words'
@@ -131,16 +129,23 @@ import io.github.muntasimulhaque.quran.uikit.R as UiKitR
  * above the capsule cannot hold it, so the pace and the ending are not hidden
  * behind a scroll the window did not need, and the anchor stands on the
  * capsule's whole measure without ever deciding it.
+ *
+ * **The panel is the reader's, not the pill's** (owner decision, 1.8,
+ * overriding 9.7). It used to belong to the pill that opened it and closed
+ * when the ayah changed, the surah changed, or the recitation ended, which
+ * on a short ayah gave a slow reader a few seconds to choose. Its open state
+ * now lives above the pill, in the view model, and nothing here re-keys it:
+ * the panel stays open through the ayah, the surah, the voice, and the end
+ * of the recitation, and closes on an answer, on the page, or when the pill
+ * itself is put away.
  */
 @Composable
 fun PlaybackBar(
     state: PlaybackUiState,
-    offer: ListenOffer?,
-    /**
-     * The offer's size, already in the reader's words: the one fact the reader
-     * is spending, drawn beside the voice it prices.
-     */
-    offerPrice: String,
+    /** The recitation's package on its way, when the view model is fetching one. */
+    fetch: ListenFetch?,
+    /** The surah's name and its size, in the reader's words, for the fetch bar's line. */
+    fetchLabel: String,
     reciterName: String,
     /**
      * The playing ayah's key, surah:ayah, for the pill's own line. The pill
@@ -189,20 +194,28 @@ fun PlaybackBar(
     speed: Float = 1f,
     /** What happens as the reading moves on, set from the panel's own list. */
     end: EndOfAudio = EndOfAudio.CONTINUE_AYAH,
-    onOfferConfirm: () -> Unit = {},
-    onOfferCancelDownload: () -> Unit = {},
+    /** The reader's Retry after the fetch bar's transfer failed. */
+    onRetry: () -> Unit = {},
+    /** The fetch bar's one X: abort a package on its way. */
+    onCancelFetch: () -> Unit = {},
     /** The pace, and the end of the audio, set from the panel exactly as from
      * settings. */
     onSpeed: (Float) -> Unit = {},
     onEndOfAudio: (EndOfAudio) -> Unit = {},
+    /**
+     * Which of the pill's two popups is open, and the door back to that
+     * state. It is held above the pill because the panel is the reader's and
+     * outlives the pill's own state (owner decision, 1.8).
+     */
+    menu: PillMenu? = null,
+    onMenu: (PillMenu?) -> Unit = {},
 ) {
-    if (offer != null) {
-        ListenOfferBar(
-            offer = offer,
-            price = offerPrice,
-            onConfirm = onOfferConfirm,
-            onCancelDownload = onOfferCancelDownload,
-            onReciter = onReciter,
+    if (fetch != null) {
+        ListenFetchBar(
+            fetch = fetch,
+            label = fetchLabel,
+            onRetry = onRetry,
+            onCancelDownload = onCancelFetch,
             modifier = modifier.padding(horizontal = BarGutter),
         )
         return
@@ -258,27 +271,15 @@ fun PlaybackBar(
     // there is nothing to choose between, and a list with nothing in it is not
     // a door, so the door is closed rather than open and inert.
     val canChooseReciter = !downloading && reciterOptions.isNotEmpty()
-    // The panel belongs to the pill that opened it, so it closes when the pill
-    // becomes a different pill: when its voice changes from playing to an
-    // offer or a download, and when the reading moves to another ayah or
-    // another surah. Keying the remember on those is what closes it, and
-    // leaving pause, speed, and the switches out of the keys means the panel
-    // is not put away by the very state it just changed. The answer itself
-    // closes it below, so one tap both changes the thing and returns the
-    // reader to the reading (owner decision, 9.7).
-    val voice = when {
-        state.error -> PillVoice.Failed
-        state.downloadFailed -> PillVoice.Failed
-        downloading -> PillVoice.Downloading
-        needsDownload -> PillVoice.Offer
-        state.unavailable -> PillVoice.Unavailable
-        else -> PillVoice.Playing
-    }
-    var openMenu by remember(voice, state.ayahNumber, state.surah) {
-        mutableStateOf<PillMenu?>(null)
-    }
+    // The panel is the reader's, not the pill's, so its open state is read
+    // from above and nothing here re-keys it: it stays open through the
+    // ayah, the surah, the voice, and the end of the recitation, and it is
+    // put away by an answer, by the page, or by the pill itself going. The
+    // answer closes it below, so one tap both changes the thing and returns
+    // the reader to the reading (owner decision, 1.8, overriding 9.7).
+    val openMenu = menu
     val openReciters: (() -> Unit)? = if (canChooseReciter) {
-        { openMenu = PillMenu.Reciters }
+        { onMenu(PillMenu.Reciters) }
     } else {
         null
     }
@@ -330,7 +331,7 @@ fun PlaybackBar(
                                 .fillMaxWidth()
                                 .padding(
                                     start = PillEndAir,
-                                    end = PillAir,
+                                    end = if (controls.isEmpty()) PillEndAir else PillAir,
                                     top = PillAir,
                                     bottom = PillAir,
                                 ),
@@ -340,7 +341,7 @@ fun PlaybackBar(
                                 reciter = reciterName,
                                 reference = playbackPlace(reference.orEmpty()),
                                 speed = speed,
-                                onOpen = { openMenu = PillMenu.Listening },
+                                onOpen = { onMenu(PillMenu.Listening) },
                                 expanded = openMenu == PillMenu.Listening,
                                 placeMaxLines = 2,
                                 modifier = Modifier
@@ -365,7 +366,7 @@ fun PlaybackBar(
                                 .fillMaxWidth()
                                 .padding(
                                     start = PillEndAir,
-                                    end = PillAir,
+                                    end = if (controls.isEmpty()) PillEndAir else PillAir,
                                     top = PillAir,
                                     bottom = PillAir,
                                 ),
@@ -380,7 +381,7 @@ fun PlaybackBar(
                                     reciter = reciterName,
                                     reference = playbackPlace(reference.orEmpty()),
                                     speed = speed,
-                                    onOpen = { openMenu = PillMenu.Listening },
+                                    onOpen = { onMenu(PillMenu.Listening) },
                                     expanded = openMenu == PillMenu.Listening,
                                     modifier = Modifier.testTag("playback-words"),
                                 )
@@ -522,7 +523,7 @@ fun PlaybackBar(
                     }
                     if (openMenu != null) AppPopup(
                         anchor = anchor,
-                        onDismiss = { openMenu = null },
+                        onDismiss = { onMenu(null) },
                         alignment = PopupAlignment.Center,
                         // The place is the panel's pane title, spoken and
                         // never drawn: the capsule under the panel already
@@ -535,7 +536,7 @@ fun PlaybackBar(
                             selected = reciterId,
                             speed = speed,
                             end = end,
-                            onDismiss = { openMenu = null },
+                            onDismiss = { onMenu(null) },
                             onReciter = onReciter,
                             onSpeed = onSpeed,
                             onEndOfAudio = onEndOfAudio,
@@ -546,11 +547,3 @@ fun PlaybackBar(
         }
     }
 }
-
-/**
- * The face the pill is wearing, so a menu can tell when it has become another
- * pill. Playing is the reading itself; the rest are the states a pill takes
- * while a package is offered, fetched, or refused, each with its own words and
- * its own controls.
- */
-private enum class PillVoice { Playing, Offer, Downloading, Failed, Unavailable }

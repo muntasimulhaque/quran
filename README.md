@@ -101,7 +101,7 @@ ask for it:
 | Tafsir Ibn Kathir | When you open the ayah card and ask for it, in the language you read | 30 MB English, 56 MB Bangla |
 | Word meanings | With the switch that turns word by word on | 11 MB English, 13 MB Bangla, plus 3 MB of roots |
 | Word pronunciation | The surah being read, when you press a word's speaker or turn the feature on | 352 MB for the Book, one surah at a time |
-| Recitation | One surah, after you see its size and tap Download (Al-Fatiha is already here in Husary's voice) | Under 1 MB to 186 MB for Al-Baqarah |
+| Recitation | One surah, fetched when you tap Play, with its size and progress on the pill (Al-Fatiha is already here in Husary's voice) | Under 1 MB to 186 MB for Al-Baqarah |
 
 A pack you already hold refreshes quietly when a newer version of the app ships,
 on an unmetered connection only, and only after the first page is readable.
@@ -215,45 +215,50 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**1.7 (versionCode 258).** The store set leads with the reading, the voice, and
-the word meanings, and the app itself is unchanged. The eight cards are larger,
-every card begins under the cropped system bar, recitation and share fit their
-whole page, and the ten inch set is a portrait capture. Saved keeps its feature
-and loses its card. All three sets were captured again on the phone and both
-tablets, and the cards are current.
+**1.8 (versionCode 259).** Play fetches the recitation. The download offer is
+gone: one tap on Play brings the reciter's word timings and the surah's audio
+at once, the pill names the surah and its size while they land, and the X stops
+the transfer itself. The listening panel stays open through the ayah, the
+surah, and the end of the recitation, and closes on an answer, on a tap outside
+it, or when the pill is put away.
 
 **The numbering.** The name is the reader's number and the code is Play's,
 which never goes back. 1.0 was the first public release, on 251, and the line
-goes 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, and on, up one tenth within the major
-line.
+goes 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, and on, up one tenth within the
+major line.
 
 **The legs.** The release gate is green on this machine: the whole JVM suite,
 `checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
-`assembleDebug`, every one by exit code. The store capture ran on
-`quran_phone`, `quran_tablet7`, and `quran_tablet10`; the ten inch leg stood
-the tablet up with `wm user-rotation lock 1`. The accessibility leg was not
-owed: the diff touches `app/src/androidTest`, `tools`, `play-store`, and the
-records, and none of the paths the trigger names.
+`assembleDebug`, every one by exit code. The accessibility leg is owed and
+green: `quran_phone` took a clean install and the four classes counted 10
+tests, none failed or ignored. `PlaybackPillTest`, `PlaybackStateCaptureTest`,
+and `FatihaPlayTest` ran on `quran_phone` as an audit. Its first pass was red
+on legs whose state meant a playing pill but carried no ayah, on one assertion
+that named a size the app formats differently, and on one capture the emulator
+was too busy to settle after the accessibility leg; each was read, fixed, and
+re-run green. The store capture is not owed: the changed surfaces, the fetch
+bar and the pill a panel keeps after the recitation ends, are in none of the
+eight scenes, and the recitation card's playing pill is unchanged.
 
-**The bundle.** The signed bundle comes from `build` run 47195240972, green on
-`main` for the commit `37c8e276`: the gates job passed the whole JVM suite,
-`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
-workflow rendered the feature graphic as evidence. The signed bundle
-`quran-1.7-vc258.aab` has SHA-256
-`b3ba8cdd6e0ed9fb8406242c940443ffde7dc19d9025aaab185729c943e51872`.
-`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
-the upload certificate is the same key every release since 21.4 shipped under,
-SHA-256
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
-The debug APK built from this commit declares versionCode 258 and versionName
-1.7. The content database is untouched at
-`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
-packs are the ones 1.1 shipped.
+**The bundle.** The signed bundle comes from the newest green `build` run on
+`main` for this commit. Its run, SHA-256, and `jarsigner` check are recorded
+here once the artifact is downloaded.
 
-The 1.7 bundle was submitted for Play review on 4 December 2026, and the
-hand-off copy in `play-store/aab/` was deleted once Play had it, so a stale
-bundle can never be uploaded twice. The 1.6 bundle was submitted for Play
-review on 3 December 2026 and its copy is already gone.
+The 1.8 hand-off copy stands in `play-store/aab/` until Play has it, and is
+deleted once it does, so a stale bundle can never be uploaded twice. The 1.7
+bundle was submitted for Play review on 4 December 2026 and its copy is already
+gone.
+
+**What changed in 1.8.** A reader going from surah to surah tapped Play and
+then Download every time, because a surah whose audio was not on the device was
+offered rather than fetched. Play is now the word: the timings and the surah's
+audio come at once, on whatever network the phone is on, under the pill's one
+line with the surah, the size, and the percent, and the X stops the download
+itself. The listening panel used to close when the ayah changed, the surah
+changed, or the recitation ended, so a slow reader had a few seconds to choose
+a reciter or a pace; it now stays until it is answered or put away, and after
+the last ayah the pill stays as its anchor. The carry-on into the next surah
+still asks on mobile data, because nobody tapped.
 
 **What changed in 1.7.** The store's eight frames were drawn again around the
 app's two differences: the recitation that follows every word, and the word

@@ -7,6 +7,33 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 1.8
+
+**1.8 (versionCode 259).** Play fetches the recitation, and the listening panel
+stays until the reader has answered it.
+
+**Play is the word.** The recitation's download offer is gone. A reader who
+tapped Play on a surah whose audio was not on the device was asked a second
+time, with a Download button and the package's size, so a reader going from
+surah to surah tapped two buttons for every one. The tap on Play now fetches
+the reciter's word timings and the surah's audio at once, on whatever network
+the phone is on, which is the word the word sheet's speaker has always taken
+(owner decision, 1.8, overriding 16.1, 16.2, and 17.2). The pill names what is
+on its way, the surah, its size, and the percent, and the X is the way out;
+cancelling now stops the transfer itself, where it used to stop only the
+waiting. A failed transfer takes two lines, so the app's one failure sentence
+is never cut to "check yo...". The carry-on into the next surah still asks on
+mobile data, because nobody tapped.
+
+**The panel stays.** The listening panel used to belong to the pill that opened
+it and closed when the ayah changed, when the surah changed, or when the
+recitation ended, which on a short ayah gave a slow reader a few seconds to
+choose. It now stays open through all three and closes on an answer, on a tap
+outside it or Back, or when the pill itself is put away (owner decision, 1.8,
+overriding 9.7). After the recitation ends, the pill stays on the page as the
+panel's anchor, wearing the last place it heard and no transport, until the
+panel closes, so the reader is never left with a Play that answers nothing.
+
 ## 1.7
 
 **1.7 (versionCode 258).** The store's eight frames lead with the reading, the

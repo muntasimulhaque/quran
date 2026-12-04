@@ -47,9 +47,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.muntasimulhaque.quran.core.EndOfAudio
 import io.github.muntasimulhaque.quran.data.AppTheme
 import io.github.muntasimulhaque.quran.data.UiLanguage
-import io.github.muntasimulhaque.quran.playback.ListenOffer
+import io.github.muntasimulhaque.quran.playback.ListenFetch
 import io.github.muntasimulhaque.quran.playback.ListenOption
 import io.github.muntasimulhaque.quran.playback.PlaybackUiState
+import io.github.muntasimulhaque.quran.ui.playback.PillMenu
 import io.github.muntasimulhaque.quran.ui.playback.PlaybackBar
 import io.github.muntasimulhaque.quran.ui.kit.GlyphPress
 import io.github.muntasimulhaque.quran.ui.kit.GlyphTarget
@@ -125,10 +126,9 @@ import java.util.Locale
  *     offer centers its door line and its pair; the transfer keeps the words
  *     and the X at its ends. The place's line is whole at the app's text
  *     sizes, and the ayah's key is whole at every one.
- * 11. The offer prints the surah's own name whole on the place line, and the
- *     voice's size whole beside the voice, in either language: the size is
- *     the voice's value, so the voice is the only part that gives way (owner
- *     report, 18.4).
+ * 11. The fetch bar prints the surah's own name and its size whole on its
+ *     line, with the percent after them: the line says what is on its way
+ *     (owner report, 9.3; owner decision, 1.8).
  * 12. The transfer's X keeps the capsule's air at its end, and the block and
  *     the transport stand the app's row air apart, measured between the shapes
  *     the reader sees (owner decision).
@@ -140,12 +140,14 @@ import java.util.Locale
  *     the page must never end (owner decision, 9.4).
  * 15. The answer is the app's one round control: a 40 dp press circle inside
  *     its 48 dp target (owner decision, 17.0).
- * 16. The offer is one row, 64 dp tall: the whole two-line block is the door
- *     to the voice list, the reciter's name and its size over the surah, and
- *     Download is the only answer. The size stands with the voice it prices,
- *     so a change of voice explains a change of price, and the place is whole
- *     at both languages' longest. An offer with no voice to offer keeps the
- *     block as a notice and draws no chevron (owner report, 18.4).
+ * 16. The fetch bar is one row, 64 dp tall: the reciter over the surah, its
+ *     size, and the percent, with the X at the end and the line under it.
+ *     Play is the word that fetches it, and nothing asks a second time
+ *     (owner decision, 1.8, overriding 17.2).
+ * 16a. The panel is the reader's: it stays open when the reading moves to
+ *     another ayah, when the pill becomes a download, and when the
+ *     recitation ends, and it closes on an answer, on the page, or when the
+ *     pill is put away (owner decision, 1.8, overriding 9.7).
  * 17. Every door says its state: the pill's three doors speak Expanded and
  *     Collapsed the way the ayah's door and every disclosure row do, and
  *     their chevron turns up while the popup they opened is on the glass
@@ -168,7 +170,11 @@ class PlaybackPillTest {
         onPrevious: () -> Unit = {},
         onNext: () -> Unit = {},
         onCancelDownload: () -> Unit = {},
-        state: PlaybackUiState = PlaybackUiState(),
+        // A pill with no ayah is the one a panel keeps after the recitation
+        // ends: it wears the last place and no transport (owner decision,
+        // 1.8). The harness's own default is a recitation being heard, which
+        // is the pill every other leg measures.
+        state: PlaybackUiState = PlaybackUiState(ayahNumber = 255, ayahInSurah = 255),
         reference: String? = "2:255",
         placeName: String? = "Al-Baqarah",
         /** The system text scale, for the legs that test the largest step. */
@@ -183,13 +189,10 @@ class PlaybackPillTest {
         speed: Float = 1f,
         end: EndOfAudio = EndOfAudio.CONTINUE_AYAH,
         /** The offer state, when the leg is about the offer bar. */
-        offer: ListenOffer? = null,
-        /**
-         * The offer's own size, where a leg needs the real words in the
-         * reader's language: the harness builds an English one by default,
-         * and the test process's own strings are always English.
-         */
-        offerPrice: String? = null,
+        /** The fetch state, when the leg is about the fetch bar. */
+        fetch: ListenFetch? = null,
+        /** The pill's open popup, held by the leg the way the view model holds it. */
+        menu: MutableState<PillMenu?> = mutableStateOf(null),
         /** The reader's language, which is the voice and the digits. */
         language: UiLanguage = UiLanguage.English,
     ) {
@@ -198,10 +201,14 @@ class PlaybackPillTest {
                 val pill: @Composable () -> Unit = {
                     PlaybackBar(
                         state = state,
-                        offer = offer,
-                        offerPrice = offerPrice ?: offer?.let { pending ->
-                            formatBytes(pending.bytes, Locale.US, "KB", "MB")
+                        fetch = fetch,
+                        fetchLabel = fetch?.let { pending ->
+                            pending.surahName + " \u00b7 " + formatBytes(pending.bytes, Locale.US, "KB", "MB")
                         }.orEmpty(),
+                        onRetry = {},
+                        onCancelFetch = {},
+                        menu = menu.value,
+                        onMenu = { menu.value = it },
                         reciterName = "Husary",
                         reciterId = "husary",
                         reciterOptions = listOf(
@@ -252,6 +259,7 @@ class PlaybackPillTest {
     private fun showMutablePill(
         state: MutableState<PlaybackUiState>,
         pillWidth: Modifier = Modifier,
+        menu: MutableState<PillMenu?> = mutableStateOf(null),
     ) {
         compose.setContent {
             QuranTheme(theme = AppTheme.Light) {
@@ -261,8 +269,12 @@ class PlaybackPillTest {
                 ) {
                     PlaybackBar(
                         state = state.value,
-                        offer = null,
-                        offerPrice = "",
+                        fetch = null,
+                        fetchLabel = "",
+                        onRetry = {},
+                        onCancelFetch = {},
+                        menu = menu.value,
+                        onMenu = { menu.value = it },
                         reciterName = "Husary",
                         reciterId = "husary",
                         reciterOptions = listOf(ListenOption("husary", "Husary", 0L)),
@@ -794,8 +806,8 @@ class PlaybackPillTest {
                                 reference = "60:13",
                                 placeName = "Al-Mumtahanah",
                             ),
-                            offer = null,
-                            offerPrice = "",
+                            fetch = null,
+                            fetchLabel = "",
                             reciterName = "Husary",
                             reciterId = "husary",
                             reciterOptions = emptyList(),
@@ -905,8 +917,8 @@ class PlaybackPillTest {
                                 reference = "83:36",
                                 placeName = "আল-মুতাফফিফীন",
                             ),
-                            offer = null,
-                            offerPrice = "",
+                            fetch = null,
+                            fetchLabel = "",
                             reciterName = "Husary",
                             reciterId = "husary",
                             reciterOptions = emptyList(),
@@ -1115,293 +1127,8 @@ class PlaybackPillTest {
         compose.onNodeWithContentDescription("Stop").assertDoesNotExist()
     }
 
-    /**
-     * The offer is one row (owner decision, 17.2): the words' lockup
-     * at the leading end and the one answer at the trailing one. Its 64 dp is
-     * the playing pill's own height, 8 + 48 + 8; the 96 dp of the two-row
-     * capsule went with Not now, and the place line keeps the surah and its
-     * size whole.
-     */
     @Test
-    fun theOfferIsOneRow() {
-        showPill(
-            offer = ListenOffer(
-                reciter = "husary",
-                reciterName = "Husary",
-                surah = 19,
-                surahName = "Maryam",
-                ayah = 1,
-                bytes = 22L * 1024 * 1024,
-                options = offerOptions(),
-            ),
-        )
-        val bar = compose.onNodeWithTag("listen-offer-bar").getUnclippedBoundsInRoot()
-        val words = compose.onNodeWithTag("offer-words").getUnclippedBoundsInRoot()
-        val answer = compose.onNodeWithTag("offer-answer", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val centerY = (bar.top + bar.bottom) / 2
-        assertEquals(
-            "the ask is the 64 dp capsule",
-            64f,
-            (bar.bottom - bar.top).value,
-            1f,
-        )
-        assertEquals(
-            "the offer stands at the pill's one measure",
-            328f,
-            (bar.right - bar.left).value,
-            1f,
-        )
-        assertEquals(
-            "the words are the finger's 48 dp row",
-            48f,
-            (words.bottom - words.top).value,
-            1f,
-        )
-        assertEquals(
-            "the words keep the capsule's shoulder",
-            Space.Block.value + Space.Tight.value,
-            (words.left - bar.left).value,
-            1f,
-        )
-        assertEquals(
-            "the answer keeps the capsule's air at its end",
-            Space.Line.value,
-            (bar.right - answer.right).value,
-            1f,
-        )
-        assertEquals(
-            "the words and the answer keep the app's row air",
-            Space.Row.value,
-            (answer.left - words.right).value,
-            1.5f,
-        )
-        assertEquals(
-            "the words stand on the capsule's middle",
-            centerY.value,
-            ((words.top + words.bottom) / 2).value,
-            1f,
-        )
-        assertEquals(
-            "the answer stands on the capsule's middle",
-            centerY.value,
-            ((answer.top + answer.bottom) / 2).value,
-            1f,
-        )
-        compose.onNodeWithTag("offer-not-now", useUnmergedTree = true).assertDoesNotExist()
-    }
-
-    /**
-     * The offer's two facts on the voice's line stand apart by the app's own
-     * middot, as "Makki · 44 ayahs" and the Continue pill's own line do
-     * (owner decision, 18.5). The mark is a separator, not a fact, so
-     * the door still speaks the two values and never the dot, and the turn
-     * keeps the block's foot where the playing pill wears it.
-     */
-    @Test
-    fun theOfferPutsTheAppsMiddotBetweenTheVoiceAndItsSize() {
-        showPill(
-            offer = ListenOffer(
-                reciter = "husary",
-                reciterName = "Husary",
-                surah = 19,
-                surahName = "Maryam",
-                ayah = 1,
-                bytes = 22L * 1024 * 1024,
-                options = offerOptions(),
-            ),
-        )
-        val voice = compose.onNodeWithText("Husary", useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-        val dot = compose.onNodeWithTag("offer-price-dot", useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-        val size = compose.onNodeWithText(
-            formatBytes(22L * 1024 * 1024, Locale.US, "KB", "MB"),
-            useUnmergedTree = true,
-        ).getUnclippedBoundsInRoot()
-        assertTrue(
-            "the middot stands after the voice it follows: voice $voice, dot $dot",
-            dot.left.value >= voice.right.value - 0.5f,
-        )
-        assertTrue(
-            "the middot stands before the size it leads: dot $dot, size $size",
-            dot.right.value <= size.left.value + 0.5f,
-        )
-        val spoken = compose.onNodeWithTag("offer-words")
-            .fetchSemanticsNode()
-            .config
-            .getOrNull(SemanticsProperties.Text)
-            ?.joinToString(" ") { it.text }
-            .orEmpty()
-        assertFalse("the door must not speak the separator aloud: $spoken", spoken.contains("·"))
-        assertTrue(
-            "the door still reads both facts: $spoken",
-            spoken.contains("Husary") && spoken.contains(formatBytes(22L * 1024 * 1024, Locale.US, "KB", "MB")),
-        )
-    }
-
-    /**
-     * The offer's line is the door to its own voice list (owner decision,
-     * 16.2): the same reciter rows the playing pill carries, with what each
-     * voice would still need for the offer's surah. A chosen voice reaches the
-     * pill's one setter, which re-asks the offer with its name and size.
-     */
-    @Test
-    fun theOfferLineOpensTheVoiceListForItsOwnSurah() {
-        var chosen: String? = null
-        showPill(
-            offer = ListenOffer(
-                reciter = "husary",
-                reciterName = "Husary",
-                surah = 19,
-                surahName = "Maryam",
-                ayah = 1,
-                bytes = 22L * 1024 * 1024,
-                options = offerOptions(),
-            ),
-            onReciter = { chosen = it },
-        )
-        compose.onNodeWithTag("offer-words").performClick()
-        compose.onNodeWithTag("app-popup").assertExists()
-        compose.onNodeWithText("Minshawi").assertIsDisplayed()
-        compose.onNodeWithText(
-            formatBytes(177_000_000L, Locale.US, "KB", "MB"),
-        ).assertIsDisplayed()
-        compose.onNodeWithText("Minshawi").performClick()
-        assertEquals("the offer's own list must reach the pill's setter", "minshawi", chosen)
-        compose.onNodeWithTag("app-popup").assertDoesNotExist()
-    }
-
-    /** The two voices the offer's own chooser lists in these legs. */
-    private fun offerOptions(): List<ListenOption> = listOf(
-        ListenOption("husary", "Husary", 22L * 1024 * 1024),
-        ListenOption("minshawi", "Minshawi", 177_000_000L),
-    )
-
-    /**
-     * The offer prints the surah's own name whole on its place line, and the
-     * voice's own size whole beside the voice, in the reader's own language
-     * (owner report, 18.4). The size is a fact about the voice: the
-     * bytes are that reciter's timings plus that reciter's audio for the
-     * surah, the list the block opens prices every voice, and choosing a voice
-     * asks the offer again with that voice's size. The size used to share the
-     * place line with the surah, where the longest name made it the first
-     * thing an ellipsis took.
-     *
-     * The two names are the content's own longest in each language, and the
-     * sizes are the packages' real bytes: `Al-Mumtahanah` at 9.0 MB, and
-     * `আল-মুতাফফিফীন` at ৫.৮ এমবি. The pill is measured at the 360 dp
-     * phone's own width, the tightest glass the app draws an offer on.
-     */
-    /**
-     * At 200 percent the offer's words take the first row and Download the
-     * second, so the reader's larger type does not cut the answer. The size
-     * stays whole beside the voice it prices (owner decision, 23.0).
-     */
-    @Test
-    fun theOfferKeepsItsAnswerAtTwoHundredPercent() {
-        showPill(
-            pillWidth = Modifier.width(360.dp),
-            fontScale = 2f,
-            offer = ListenOffer(
-                reciter = "husary",
-                reciterName = "Husary",
-                surah = 60,
-                surahName = "Al-Mumtahanah",
-                ayah = 1,
-                bytes = 9_395_684L,
-                options = offerOptions(),
-            ),
-            offerPrice = "9.0 MB",
-        )
-        compose.onNodeWithText("Download").assertIsDisplayed()
-        assertFalse(
-            "the offer's place must stay whole: ${layoutOf("Al-Mumtahanah")}",
-            layoutOf("Al-Mumtahanah").isLineEllipsized(0),
-        )
-        assertFalse(
-            "the size must stay whole: ${layoutOf("9.0 MB")}",
-            layoutOf("9.0 MB").isLineEllipsized(0),
-        )
-    }
-
-    @Test
-    fun theOfferPrintsTheLongestEnglishNameWhole() {
-        showPill(
-            pillWidth = Modifier.width(360.dp),
-            offer = ListenOffer(
-                reciter = "husary",
-                reciterName = "Husary",
-                surah = 60,
-                surahName = "Al-Mumtahanah",
-                ayah = 1,
-                bytes = 9_395_684L,
-                options = offerOptions(),
-            ),
-            offerPrice = "9.0 MB",
-        )
-        assertTheOfferPrintsThePlaceAndSizeWhole(
-            place = "Al-Mumtahanah",
-            size = "9.0 MB",
-        )
-    }
-
-    @Test
-    fun theOfferPrintsTheLongestBanglaNameWhole() {
-        showPill(
-            pillWidth = Modifier.width(360.dp),
-            language = UiLanguage.Bangla,
-            offer = ListenOffer(
-                reciter = "husary",
-                reciterName = "Husary",
-                surah = 83,
-                surahName = "আল-মুতাফফিফীন",
-                ayah = 1,
-                bytes = 6_077_998L,
-                options = offerOptions(),
-            ),
-            offerPrice = "৫.৮ এমবি",
-        )
-        assertTheOfferPrintsThePlaceAndSizeWhole(
-            place = "আল-মুতাফফিফীন",
-            size = "৫.৮ এমবি",
-        )
-    }
-
-    /**
-     * The size is never the part the line cuts (owner report, 18.4).
-     * The voice gives way, because the size stands after the name and before
-     * it there is only the name: at a name longer than any the two shipped
-     * reciters carry, the credit the app's own catalog prints,
-     * `Muhammad Siddiq Al-Minshawi`, the size is still whole and the name is
-     * the one an ellipsis takes.
-     */
-    @Test
-    fun theOfferNeverCutsTheSize() {
-        showPill(
-            pillWidth = Modifier.width(360.dp),
-            offer = ListenOffer(
-                reciter = "minshawi-full",
-                reciterName = "Muhammad Siddiq Al-Minshawi",
-                surah = 2,
-                surahName = "Al-Baqarah",
-                ayah = 1,
-                bytes = 177L * 1024 * 1024,
-                options = offerOptions(),
-            ),
-            offerPrice = "177 MB",
-        )
-        assertFalse(
-            "the size must be whole: ${layoutOf("177 MB")}",
-            layoutOf("177 MB").isLineEllipsized(0),
-        )
-        assertTrue(
-            "the voice must be the part that gives way",
-            layoutOf("Muhammad Siddiq Al-Minshawi").isLineEllipsized(0),
-        )
-    }
-
-    @Test
-    fun theMenuClosesWhenThePillBecomesTheContinuationOffer() {
+    fun theMenuStaysWhenThePillBecomesTheContinuationOffer() {
         val state = mutableStateOf(
             PlaybackUiState(
                 connected = true,
@@ -1413,8 +1140,9 @@ class PlaybackPillTest {
         showMutablePill(state)
         compose.onNodeWithTag("playback-words").performClick()
         compose.onNodeWithText("Continue to the next surah").assertExists()
-        // The surah ended and the next package is offered: the pill underneath
-        // is another pill, so the menu it belonged to goes with the old one.
+        // The surah ended and the next package is on its way: the pill
+        // underneath is another voice, and the panel is the reader's, so it
+        // stays (owner decision, 1.8).
         compose.runOnUiThread {
             state.value = PlaybackUiState(
                 connected = true,
@@ -1424,11 +1152,11 @@ class PlaybackPillTest {
                 pendingIsContinuation = true,
             )
         }
-        compose.onNodeWithText("Continue to the next surah").assertDoesNotExist()
+        compose.onNodeWithText("Continue to the next surah").assertExists()
     }
 
     @Test
-    fun theMenuClosesWhenTheReadingMovesToAnotherAyah() {
+    fun theMenuStaysWhenTheReadingMovesToAnotherAyah() {
         val state = mutableStateOf(
             PlaybackUiState(
                 connected = true,
@@ -1443,7 +1171,112 @@ class PlaybackPillTest {
         compose.runOnUiThread {
             state.value = state.value.copy(ayahNumber = 3, reference = "Al-Fatihah 1:3")
         }
+        compose.onNodeWithText("Continue to the next surah").assertExists()
+    }
+
+    @Test
+    fun theMenuStaysAfterTheRecitationEndsAndThePillHasNoTransport() {
+        val state = mutableStateOf(
+            PlaybackUiState(
+                connected = true,
+                isPlaying = true,
+                ayahNumber = 7,
+                surah = 1,
+                reference = "Al-Fatihah 1:7",
+                placeName = "Al-Fatihah",
+            ),
+        )
+        showMutablePill(state)
+        compose.onNodeWithTag("playback-words").performClick()
+        compose.onNodeWithText("Continue to the next surah").assertExists()
+        // The player cleared its state when the recitation ended: the panel
+        // stays, the pill stays as its anchor, and the pill offers no Play
+        // that would answer nothing (owner decision, 1.8).
+        compose.runOnUiThread {
+            state.value = PlaybackUiState(connected = true)
+        }
+        compose.onNodeWithText("Continue to the next surah").assertExists()
+        compose.onNodeWithTag("playback-words").assertExists()
+        compose.onNodeWithContentDescription("Play or pause").assertDoesNotExist()
+    }
+
+    @Test
+    fun theMenuClosesWhenThePillIsPutAway() {
+        val state = mutableStateOf(
+            PlaybackUiState(
+                connected = true,
+                isPlaying = true,
+                ayahNumber = 2,
+                surah = 1,
+                reference = "Al-Fatihah 1:2",
+            ),
+        )
+        val menu = mutableStateOf<PillMenu?>(null)
+        showMutablePill(state, menu = menu)
+        compose.onNodeWithTag("playback-words").performClick()
+        compose.onNodeWithText("Continue to the next surah").assertExists()
+        // The view model clears the menu when the pill is put away; the pill
+        // reads that state and composes nothing (owner decision, 1.8).
+        compose.runOnUiThread { menu.value = null }
         compose.onNodeWithText("Continue to the next surah").assertDoesNotExist()
+    }
+
+    @Test
+    fun theFetchSaysWhatItIsFetching() {
+        showPill(
+            fetch = ListenFetch(
+                reciter = "husary",
+                reciterName = "Husary",
+                surah = 2,
+                surahName = "Al-Baqarah",
+                ayah = 1,
+                bytes = 186L * 1024 * 1024,
+                progress = 0.45f,
+            ),
+        )
+        // The reader no longer sees the size before spending it, so the
+        // transfer's line names the surah, its size, and the percent, and the
+        // X is the way out (owner decision, 1.8).
+        compose.onNodeWithTag("listen-fetch-bar").assertExists()
+        // The line reads the surah, the size the app itself formats, and the
+        // percent: the reader no longer sees the size before spending it, so
+        // the transfer says what it is fetching (owner decision, 1.8).
+        val size = formatBytes(186L * 1024 * 1024, Locale.US, "KB", "MB")
+        compose.onNodeWithText("Al-Baqarah \u00b7 $size \u00b7 45%").assertIsDisplayed()
+        compose.onNodeWithTag("download-line").assertExists()
+        compose.onNodeWithContentDescription("Cancel download").assertExists()
+        compose.onNodeWithText("Retry").assertDoesNotExist()
+    }
+
+    @Test
+    fun aFailedFetchSaysSoAndOffersRetry() {
+        showPill(
+            fetch = ListenFetch(
+                reciter = "husary",
+                reciterName = "Husary",
+                surah = 2,
+                surahName = "Al-Baqarah",
+                ayah = 1,
+                bytes = 186L * 1024 * 1024,
+                progress = null,
+                failed = true,
+            ),
+        )
+        compose.onNodeWithTag("listen-fetch-bar").assertExists()
+        // The sentence is the app's one failure line, and it is longer than
+        // the capsule's room for one: it takes a second line rather than be
+        // cut to "check yo..." (owner decision, 1.8).
+        val sentence = "Could not download. Check your connection."
+        compose.onNodeWithText(sentence).assertIsDisplayed()
+        val layout = layoutOf(sentence)
+        assertTrue("the failure takes more than one line: $layout", layout.lineCount >= 2)
+        assertFalse(
+            "the failure sentence is never cut: $layout",
+            layout.isLineEllipsized(layout.lineCount - 1),
+        )
+        compose.onNodeWithText("Retry").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Cancel download").assertDoesNotExist()
+        compose.onNodeWithTag("download-line").assertDoesNotExist()
     }
 
     @Test
@@ -1524,44 +1357,6 @@ class PlaybackPillTest {
         )
     }
 
-    /**
-     * The offer's line is a door too, so it says the same two words. It is the
-     * first pill the reader meets on an undownloaded surah, which makes its
-     * silent state the one a reader is most likely to meet first.
-     */
-    @Test
-    fun theOffersDoorSaysWhenItsChooserIsOpen() {
-        showPill(
-            offer = ListenOffer(
-                reciter = "husary",
-                reciterName = "Husary",
-                surah = 19,
-                surahName = "Maryam",
-                ayah = 1,
-                bytes = 22L * 1024 * 1024,
-                options = offerOptions(),
-            ),
-        )
-        assertEquals(
-            "the door starts closed",
-            "Collapsed",
-            doorState("offer-words"),
-        )
-        compose.onNodeWithTag("offer-words").performClick()
-        compose.onNodeWithTag("app-popup").assertExists()
-        assertEquals(
-            "the door says its chooser is open",
-            "Expanded",
-            doorState("offer-words"),
-        )
-        compose.onNodeWithText("Minshawi").performClick()
-        compose.onNodeWithTag("app-popup").assertDoesNotExist()
-        assertEquals(
-            "the door is closed once its choice puts the chooser away",
-            "Collapsed",
-            doorState("offer-words"),
-        )
-    }
 
     /**
      * The one-row voices keep the same door: the reciter's name opens the
@@ -1743,35 +1538,6 @@ class PlaybackPillTest {
             // land a pixel apart on a profile the ATD phone never drew (owner
             // report, 4.3). The promise is one center, not one integer.
             1f,
-        )
-    }
-
-    /**
-     * The offer must print the place and the size whole, and the size must
-     * stand on the voice's line above the place (owner report, 18.4).
-     * The claim is read from the text's own layout through the semantics
-     * action Compose gives every `Text`: `isLineEllipsized` is true where the
-     * line gave something up, and the bounds are what the eye sees.
-     */
-    private fun assertTheOfferPrintsThePlaceAndSizeWhole(place: String, size: String) {
-        val placeLayout = layoutOf(place)
-        assertFalse(
-            "the offer must print the place whole: $placeLayout",
-            placeLayout.isLineEllipsized(0),
-        )
-        val sizeLayout = layoutOf(size)
-        assertFalse(
-            "the offer must print the size whole: $sizeLayout",
-            sizeLayout.isLineEllipsized(0),
-        )
-        val placeBounds = compose.onNodeWithText(place, useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-        val sizeBounds = compose.onNodeWithText(size, useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
-        assertTrue(
-            "the size must stand with the voice, above the place: size $sizeBounds, " +
-                "place $placeBounds",
-            (sizeBounds.bottom - placeBounds.top).value <= 1f,
         )
     }
 }

@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -58,6 +57,8 @@ internal fun TransferWordsBlock(
     modifier: Modifier = Modifier,
     /** The state's line allowance: one compact, two above 1.2. */
     titleMaxLines: Int = 1,
+    /** True while the title is a failure the reader has to hear. */
+    announce: Boolean = false,
 ) {
     Column(
         modifier = modifier.padding(horizontal = Space.Tight, vertical = 2.dp),
@@ -78,6 +79,13 @@ internal fun TransferWordsBlock(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = titleMaxLines,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.then(
+                if (announce) {
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                } else {
+                    Modifier
+                },
+            ),
         )
     }
 }
@@ -110,37 +118,13 @@ internal fun TransferWordsBlock(
  * **The block is the transfer's own lockup** (owner decision, 17.0).
  * The transfer's words are a name over a state at a 2 dp inset, and this is
  * the same block with the place under the voice, in the same capsule: the
- * offer, the transfer, and the recitation are one shape in three states. The
+ * transfer and the recitation are one shape in two states. The
  * 2 dp lets the two lines keep their own leading as the air between them, and
  * the block stands inside a 48 dp target that the finger gets whole.
  *
- * **The two facts on the voice's line stand apart by the app's middot**
- * (owner decision, 18.5). The size is not a quiet value of the
- * voice, which is what the pace is: it is the second fact of the request,
- * the way "Makki · 44 ayahs" and the Continue pill's own "Al-Baqarah ·
- * 8.9 MB" already read. The mark is drawn between two texts rather than
- * inside one string, so the voice is still the part that gives way and the
- * size still never does, and it says nothing to a screen reader.
- *
- * **The turn stands at the block's foot, not beside the size** (owner
- * report, 18.5). The block is the door in both of its homes, and
- * its mark closes the block: the playing pill wears it at the foot of the
- * place's line, and moving it beside the size would give one block two
- * places for one mark. Beside a number it also reads as a picker for that
- * number, and the offer's list is a choice of voice, not a size editor.
- *
- * **The offer borrows the block, and its size is the voice's** (owner
- * report, 18.4). The surah stands on the place line with no key, the
- * size stands beside the reciter as the voice's own value, and the whole
- * block is the door to the offer's voice list, so the offer, the transfer,
- * and the recitation are one two-line lockup and the offer is the playing
- * pill's own height. The size is the fact the reader is spending, and it is
- * a fact about the voice: it changes with the reciter, the list this block
- * opens prices every voice, and the offer is asked again with the size of the
- * voice chosen there. On the place line it shared the line with the longest
- * surah's name and was the first thing an ellipsis took; beside the voice the
- * size is never cut, the voice is, and a change of price stands beside the
- * name that explains it.
+ * **The turn closes the block** (owner report, 18.5). The block is the door,
+ * and its mark stands at the foot of the place's line: one block, one place
+ * for one mark.
  *
  * **The door says its state** (owner decision, 16.5). The chevron is
  * [AppChevron]'s [ChevronRole.Expand], so it points down while the listening
@@ -155,19 +139,12 @@ internal fun PlayingWordsBlock(
     /** The reciter's name. */
     reciter: String,
     /**
-     * The ayah's reference, already in the reader's digits. Empty on the
-     * offer, whose place line is the surah and closes with the turn alone.
+     * The ayah's reference, already in the reader's digits. The pill's own
+     * line closes with the ayah's key.
      */
     reference: String,
     /** The reader's pace, drawn only when it is not the app's own 1x. */
     speed: Float,
-    /**
-     * The voice's own price, drawn beside its name: the size the app has
-     * already put in the reader's words for the package this voice would
-     * still need. The offer's line alone, because a recitation has nothing
-     * left to spend.
-     */
-    price: String? = null,
     /** The door the block is, or null where there is nothing to open. */
     onOpen: (() -> Unit)?,
     /** True while the listening panel is on the glass. */
@@ -244,38 +221,9 @@ internal fun PlayingWordsBlock(
                     modifier = Modifier.padding(start = Space.Line),
                 )
             }
-            if (!price.isNullOrBlank()) {
-                // The two facts of the request stand apart by the
-                // interface's own middot, in the quiet tone it already
-                // wears between two facts ("Makki · 44 ayahs"). It is a
-                // separator, not a fact: the door does not speak it.
-                Text(
-                    text = VoiceSizeDot,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .padding(start = Space.Tight)
-                        .testTag("offer-price-dot")
-                        .clearAndSetSemantics { },
-                )
-                Text(
-                    text = price,
-                    // The offer's size is the voice's own value, drawn
-                    // after the name and its dot, so the voice gives way
-                    // and the size never does (owner report, 18.5).
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = Space.Tight),
-                )
-            }
         }
         // The place's line: the surah at the card's 14 Medium, its key,
         // and the turn. The place is never the thing an ellipsis takes.
-        // The offer borrows this line with no key, and its size stands
-        // with the voice, so the block is the same two-line lockup in
-        // both of its homes.
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!placeName.isNullOrBlank()) {
                 Text(
@@ -319,16 +267,6 @@ internal fun PlayingWordsBlock(
         }
     }
 }
-
-/**
- * The interface's middot between the voice and the size it prices.
- *
- * It is a constant rather than a string resource for the same reason the
- * word sheet's grammar phrase and the tajweed legend keep theirs: it is the
- * separator the interface owns, and every language writes it with the same
- * mark.
- */
-private const val VoiceSizeDot = "·"
 
 /**
  * The pill's words on one line, for the voices that are not a recitation: who

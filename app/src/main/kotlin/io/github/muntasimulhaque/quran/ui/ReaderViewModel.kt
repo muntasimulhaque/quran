@@ -42,10 +42,11 @@ import io.github.muntasimulhaque.quran.data.withLanguage
 import io.github.muntasimulhaque.quran.R
 import io.github.muntasimulhaque.quran.daily.DailyAyahScheduler
 import io.github.muntasimulhaque.quran.playback.PlaybackController
-import io.github.muntasimulhaque.quran.playback.ListenOffer
+import io.github.muntasimulhaque.quran.playback.ListenFetch
 import io.github.muntasimulhaque.quran.playback.ListenOption
 import io.github.muntasimulhaque.quran.playback.PlaybackUiState
 import io.github.muntasimulhaque.quran.playback.reciterTarget
+import io.github.muntasimulhaque.quran.ui.playback.PillMenu
 import io.github.muntasimulhaque.quran.uikit.R as UiKitR
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,6 +56,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -88,7 +90,8 @@ data class ReaderMessage(
  * rebuilds every ayah on the glass (owner decision, 19.8). The promise the
  * annotation makes is that every property a composition reads is Compose
  * state. `settings`, the library's own fields, `wordVoice`, `pillReciters`,
- * `listenOffer`, and `startAtSurahOpening` are all `mutableStateOf`. A plain
+ * `listenFetch`, `pillMenu`, `heardPlace`, and `startAtSurahOpening` are all
+ * `mutableStateOf`. A plain
  * `var` added here and read from a composable would be read once and never
  * again, so a value a surface draws belongs in state.
  */
@@ -315,6 +318,19 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     private var listenTarget by mutableIntStateOf(0)
 
     /**
+     * The last place the recitation was heard, kept for the pill to wear
+     * while its panel stands open after the sound has stopped. The player
+     * clears its own state when a recitation ends, and the panel that
+     * outlives it still needs a pill to hang from that says where it was
+     * (owner decision, 1.8).
+     */
+    var heardPlace by mutableStateOf<HeardPlace?>(null)
+        private set
+
+    /** The place the pill wears when the player's own state is empty. */
+    data class HeardPlace(val name: String?, val reference: String?, val ayah: Int?)
+
+    /**
      * What the pill's chooser offers, read for one surah and one reciter. A
      * surah or a reciter the app cannot name is the same answer as a surah
      * with no package published for anyone: nothing to offer, and an empty
@@ -395,6 +411,16 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 .map { PillScope(it.recitation, it.surah ?: it.pendingDownloadSurah) }
                 .distinctUntilChanged()
                 .collect { scope -> readPillReciters(scope) }
+        }
+        // The last place the recitation was heard is kept for the pill to
+        // wear while its panel stands open after the sound has stopped
+        // (owner decision, 1.8).
+        viewModelScope.launch {
+            playback.state
+                .filter { it.ayahNumber != null }
+                .map { HeardPlace(it.placeName, it.reference, it.ayahInSurah) }
+                .distinctUntilChanged()
+                .collect { heardPlace = it }
         }
     }
 
@@ -677,7 +703,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     fun retryPlayback() = playback.retryPlayback()
 
     /**
-     * A download offer belongs to the surah it was asked for. Moving to
+     * A recitation's fetch belongs to the surah it was asked for. Moving to
      * another surah takes it away: a request for one surah's audio must never
      * sit over a different surah, waiting for a tap that no longer means what
      * its own text said. The surah is read from the in-memory index, so a
@@ -685,7 +711,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
      */
     private fun leaveSurah(surah: Int?) {
         if (surah == null) return
-        listenOffer?.takeIf { it.surah != surah }?.let { cancelListen() }
+        listenFetch?.takeIf { it.surah != surah }?.let { cancelListen() }
         playback.state.value.pendingDownloadSurah?.takeIf { it != surah }?.let {
             playback.cancelDownload()
         }
@@ -1275,17 +1301,20 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 playback.play(recitation, ayahNumber)
                 return@launch
             }
-            listenOffer = offerFor(recitation, ayah, missing)
+            // The tap on Play is the reader's word: the package is fetched at
+            // once, under the pill's one line, and nothing asks a second time
+            // (owner decision, 1.8).
+            fetchForListen(fetchFor(recitation, ayah, missing))
         }
     }
 
     /**
      * Listening needs two things that may both be missing: the reciter's word
-     * timings, and the surah's own audio. They are asked for once, named in
-     * full, with the reciter already chosen and the offer naming that voice.
-     * Nothing is fetched until the reader says so. A surah whose audio is
-     * already in the app's assets, whole, is not missing anything (owner
-     * decision, 16.1).
+     * timings, and the surah's own audio. The reader's Play is the word that
+     * fetches them, at once and on whatever network the phone is on, and the
+     * pill names what is on its way with its size: nothing asks a second time
+     * (owner decision, 1.8, overriding 16.1). A surah whose audio is already
+     * in the app's assets, whole, is not missing anything.
      */
     private suspend fun missingForListen(recitation: String, ayah: Ayah): Long? {
         val timingsId = ContentDatabase.reciterPack(recitation)
@@ -1294,42 +1323,31 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         val audioBytes = library.packageFor(recitation, ayah.surah)?.bytes
         if (!timingsMissing && !audioMissing) return null
         // A surah with no published package is not a download, it is an
-        // answer: playback says so itself, and the offer stays out of it.
+        // answer: playback says so itself, and no fetch stands in for it.
         if (audioMissing && audioBytes == null) return null
         val bytes = (if (timingsMissing) library.pack(timingsId)?.bytes ?: 0L else 0L) +
             (if (audioMissing) audioBytes ?: 0L else 0L)
         return bytes.takeIf { it > 0 }
     }
 
-    private suspend fun offerFor(recitation: String, ayah: Ayah, bytes: Long): ListenOffer {
+    private suspend fun fetchFor(recitation: String, ayah: Ayah, bytes: Long): ListenFetch {
         // The name is the catalog's, not the timing pack's own row: the
         // content names the voice in full ("Mishari Rashid al-Afasy,
         // murattal"), and the reader has always been offered the short name
         // the catalog carries. The row's name is the answer only when the
         // catalog has no pack for this voice (owner decision, 20.2).
         val pack = library.pack(ContentDatabase.reciterPack(recitation))
-        return ListenOffer(
+        return ListenFetch(
             reciter = recitation,
             reciterName = pack?.name
                 ?: library.recitations.firstOrNull { it.id == recitation }?.name
                 ?: recitation,
             reciterNameBn = pack?.nameBn.orEmpty(),
-            reciterNameFull = pack?.nameFull.orEmpty(),
-            reciterNameFullBn = pack?.nameFullBn.orEmpty(),
-            reciterStyle = pack?.style.orEmpty(),
-            reciterStyleBn = pack?.styleBn.orEmpty(),
             surah = ayah.surah,
             surahName = library.surahs.firstOrNull { it.number == ayah.surah }?.nameSimple
                 ?: getApplication<Application>().getString(R.string.surah_fallback_name, ayah.surah),
             ayah = ayah.number,
             bytes = bytes,
-            // The offer's own chooser names every voice with what it would
-            // still need for this surah. It is read here, for this request,
-            // not borrowed from the playing pill: the offer may be about a
-            // surah the player has never seen, and the reader who is about
-            // to spend a megabyte chooses with its price in view (owner
-            // decision, 16.2).
-            options = listenOptions(ayah.surah),
         )
     }
 
@@ -1364,75 +1382,89 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
 
-    /** The reader approved the offer: fetch the timings and the audio, then play. */
-    fun confirmListen() {
-        val offer = listenOffer ?: return
-        if (offer.progress != null) return
+    /** The reader's Retry after the transfer failed: the same package, through the same door. */
+    fun retryListen() {
+        val fetch = listenFetch ?: return
+        if (fetch.progress != null) return
         listenJob?.cancel()
-        listenJob = viewModelScope.launch { fetchForListen(offer) }
+        listenJob = viewModelScope.launch { fetchForListen(fetch) }
     }
 
-    private suspend fun fetchForListen(offer: ListenOffer) {
-        val timingsId = ContentDatabase.reciterPack(offer.reciter)
+    private suspend fun fetchForListen(fetch: ListenFetch) {
+        val timingsId = ContentDatabase.reciterPack(fetch.reciter)
         val timings = library.pack(timingsId)
         val timingsBytes = if (library.isInstalled(timingsId)) 0L else timings?.bytes ?: 0L
-        val audioBytes = if (library.hasSurahAudio(offer.reciter, offer.surah)) {
+        val audioBytes = if (library.hasSurahAudio(fetch.reciter, fetch.surah)) {
             0L
         } else {
-            library.packageFor(offer.reciter, offer.surah)?.bytes ?: 0L
+            library.packageFor(fetch.reciter, fetch.surah)?.bytes ?: 0L
         }
         val total = (timingsBytes + audioBytes).coerceAtLeast(1L)
-        listenOffer = offer.copy(progress = 0f, failed = false, failure = null)
+        listenFetch = fetch.copy(progress = 0f, failed = false, failure = null)
         if (timingsBytes > 0L && timings != null) {
             val timingsError = library.installFromAssetsOrNetwork(timings) { fraction ->
                 setListenProgress(timingsBytes * fraction / total)
             }
             if (timingsError != null) {
-                listenOffer = listenOffer?.copy(progress = null, failed = true, failure = timingsError)
+                listenFetch = listenFetch?.copy(progress = null, failed = true, failure = timingsError)
                 return
             }
             library.refresh()
-            setRecitation(offer.reciter)
+            setRecitation(fetch.reciter)
         }
         if (audioBytes > 0L) {
-            val audioError = playback.fetchSurahAudio(offer.reciter, offer.surah) { fraction ->
+            val audioError = playback.fetchSurahAudio(fetch.reciter, fetch.surah) { fraction ->
                 setListenProgress((timingsBytes + audioBytes * fraction) / total)
             }
             if (audioError != null) {
-                listenOffer = listenOffer?.copy(progress = null, failed = true, failure = audioError)
+                listenFetch = listenFetch?.copy(progress = null, failed = true, failure = audioError)
                 return
             }
         }
-        listenOffer = null
-        playback.play(offer.reciter, offer.ayah)
+        listenFetch = null
+        playback.play(fetch.reciter, fetch.ayah)
     }
 
     private fun setListenProgress(value: Float) {
-        listenOffer = listenOffer?.copy(progress = value.coerceIn(0f, 1f))
+        listenFetch = listenFetch?.copy(progress = value.coerceIn(0f, 1f))
     }
 
 
     fun cancelListen() {
         listenJob?.cancel()
         listenJob = null
-        listenOffer = null
+        listenFetch = null
     }
 
     /**
-     * An audio request waiting for the reader's word. It lives in the view
-     * model rather than in the player because it may cover a pack as well as
-     * a surah, and the reader should see one offer, not two.
+     * A recitation's package on its way. It lives in the view model rather
+     * than in the player because it may cover a pack as well as a surah, and
+     * the reader should see one transfer, not two. It is born already on its
+     * way: the tap on Play is the reader's word, on whatever network the
+     * phone is on, the word the word sheet's speaker has always taken, and
+     * the offer that used to ask a second time is gone (owner decision, 1.8,
+     * overriding 16.1 and 16.2).
      */
-    var listenOffer by mutableStateOf<ListenOffer?>(null)
+    var listenFetch by mutableStateOf<ListenFetch?>(null)
         private set
     private var listenJob: Job? = null
+
+    /**
+     * Which of the pill's two popups is open: the listening panel or the
+     * voice list. It lives here, and not in the pill's own composition,
+     * because the panel is the reader's and outlives the pill's state: it
+     * stays open through the ayah, the surah, the voice, and the end of the
+     * recitation, and closes on an answer, on the page, or when the pill
+     * itself is put away (owner decision, 1.8, overriding 9.7).
+     */
+    var pillMenu by mutableStateOf<PillMenu?>(null)
 
     /**
      * The reader chose a reciter on the pill rather than in the settings:
      * it becomes their reciter, and the ayah they are hearing moves to it
      * through the same door Play uses, so a reciter whose audio is not on
-     * the device is offered with its size instead of reported as
-     * unavailable (owner decision).
+     * the device is fetched under the pill's own line instead of reported as
+     * unavailable (owner decision, 1.8).
      *
      * The ayah is the one being heard now, and the one Play was pressed on
      * only when nothing is playing yet: [listenTarget] is a snapshot and the
@@ -1458,11 +1490,14 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
             val ayah = library.database?.ayah(target) ?: return@launch
             val bytes = listenBytes(reciter, ayah.surah)
             if (bytes <= 0L) {
-                listenOffer = null
+                listenFetch = null
                 playback.play(reciter, target)
                 return@launch
             }
-            listenOffer = offerFor(reciter, ayah, bytes)
+            // The choice is a request now, so the chosen voice's package is
+            // fetched at once, the same way Play fetches it (owner decision,
+            // 1.8).
+            fetchForListen(fetchFor(reciter, ayah, bytes))
         }
     }
 
@@ -1556,7 +1591,13 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
 
     fun previousAyah() = playback.previous()
 
-    fun stopPlayback() = playback.stop()
+    fun stopPlayback() {
+        // The pill is put away, so its panel and the place it wore go with it
+        // (owner decision, 1.8).
+        pillMenu = null
+        heardPlace = null
+        playback.stop()
+    }
 
     fun confirmDownload() = playback.confirmDownload()
 
@@ -1566,7 +1607,12 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     /** The reader answered the mobile-data question with "Wait for Wi-Fi". */
     fun waitForWifi() = playback.waitForWifi()
 
-    fun cancelDownload() = playback.cancelDownload()
+    fun cancelDownload() {
+        // The pill's own download is put away, so its panel goes with it
+        // (owner decision, 1.8).
+        pillMenu = null
+        playback.cancelDownload()
+    }
 
     override fun onCleared() {
         // The controller is a live connection to the playback service, and a

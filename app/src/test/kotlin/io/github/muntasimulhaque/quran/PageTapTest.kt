@@ -1,9 +1,11 @@
 package io.github.muntasimulhaque.quran
 
-import io.github.muntasimulhaque.quran.playback.ListenOffer
+import io.github.muntasimulhaque.quran.playback.ListenFetch
 import io.github.muntasimulhaque.quran.playback.PlaybackUiState
 import io.github.muntasimulhaque.quran.playback.WordSample
+import io.github.muntasimulhaque.quran.ui.playback.PillMenu
 import io.github.muntasimulhaque.quran.ui.reader.RaisedAnswer
+import io.github.muntasimulhaque.quran.ui.reader.footIsRaised
 import io.github.muntasimulhaque.quran.ui.reader.isAnything
 import io.github.muntasimulhaque.quran.ui.reader.raisedAnswer
 import org.junit.Assert.assertEquals
@@ -50,7 +52,7 @@ class PageTapTest {
         sample = sample,
     )
 
-    private fun offer(progress: Float?, failed: Boolean = false) = ListenOffer(
+    private fun fetch(progress: Float?, failed: Boolean = false) = ListenFetch(
         reciter = "husary",
         reciterName = "Husary",
         surah = 2,
@@ -126,20 +128,44 @@ class PageTapTest {
     }
 
     @Test
-    fun theOfferBarIsAnsweredNotNow() {
-        assertEquals(RaisedAnswer.CancelOffer, raisedAnswer(PlaybackUiState(), offer(null)))
+    fun aFailedFetchIsPutAway() {
+        assertEquals(RaisedAnswer.CancelListen, raisedAnswer(PlaybackUiState(), fetch(null)))
         assertEquals(
-            RaisedAnswer.CancelOffer,
-            raisedAnswer(PlaybackUiState(), offer(null, failed = true)),
+            RaisedAnswer.CancelListen,
+            raisedAnswer(PlaybackUiState(), fetch(null, failed = true)),
         )
     }
 
     @Test
-    fun theOfferBarsOwnTransferIsLeftToItsOwnX() {
+    fun theFetchSOwnTransferIsLeftToItsOwnX() {
         assertEquals(
             RaisedAnswer.Nothing,
-            raisedAnswer(PlaybackUiState(), offer(0.42f)),
+            raisedAnswer(PlaybackUiState(), fetch(0.42f)),
         )
+        assertEquals(
+            RaisedAnswer.Nothing,
+            raisedAnswer(state(isPlaying = true, ayahNumber = 3), fetch(0.42f)),
+        )
+    }
+
+    @Test
+    fun nothingRaisedComposesNoFoot() {
+        assertFalse(footIsRaised(PlaybackUiState(), null, null))
+        assertFalse(footIsRaised(PlaybackUiState(connected = true), null, null))
+    }
+
+    @Test
+    fun aFetchRaisesTheFoot() {
+        assertTrue(footIsRaised(PlaybackUiState(), fetch(0f), null))
+    }
+
+    @Test
+    fun thePanelKeepsTheFootAfterTheRecitationEnds() {
+        // The player clears its state when a recitation ends; a panel that is
+        // still open keeps the pill on the page as its anchor (owner
+        // decision, 1.8).
+        assertTrue(footIsRaised(PlaybackUiState(connected = true), null, PillMenu.Listening))
+        assertTrue(footIsRaised(PlaybackUiState(connected = true), null, PillMenu.Reciters))
     }
 
     @Test
