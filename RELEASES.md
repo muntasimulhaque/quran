@@ -34,6 +34,31 @@ overriding 9.7). After the recitation ends, the pill stays on the page as the
 panel's anchor, wearing the last place it heard and no transport, until the
 panel closes, so the reader is never left with a Play that answers nothing.
 
+**The legs.** The release gate is green on this machine: the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, lint, and
+`assembleDebug`, every one by exit code. The accessibility leg ran on
+`quran_phone` with its clean install, and its four classes counted 10 tests,
+none failed or ignored. `PlaybackPillTest`, `PlaybackStateCaptureTest`, and
+`FatihaPlayTest` ran on `quran_phone` as an audit. The store capture was not
+owed: the changed surfaces, the fetch bar and the rested pill, are in none of
+the eight scenes, and the recitation card's playing pill is unchanged.
+
+**The bundle.** The signed bundle comes from `build` run 47410591555, green on
+`main` for the commit `6fb28684`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-1.8-vc259.aab` has SHA-256
+`4a9a652a5b8d463dce76997843c2a7c2f7e7bd007dcd66cef599b873cfee7e96`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The debug APK built from this commit declares versionCode 259 and versionName
+1.8. The content database is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+packs are the ones 1.1 shipped. The 1.8 hand-off copy stands in
+`play-store/aab/` until Play has it.
+
 ## 1.7
 
 **1.7 (versionCode 258).** The store's eight frames lead with the reading, the
