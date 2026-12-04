@@ -250,10 +250,10 @@ The debug APK built from this commit declares versionCode 258 and versionName
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 packs are the ones 1.1 shipped.
 
-The 1.7 hand-off copy stands in `play-store/aab/` until Play has it, and is
-deleted once it does, so a stale bundle can never be uploaded twice. The 1.6
-bundle was submitted for Play review on 3 December 2026 and its copy is already
-gone.
+The 1.7 bundle was submitted for Play review on 4 December 2026, and the
+hand-off copy in `play-store/aab/` was deleted once Play had it, so a stale
+bundle can never be uploaded twice. The 1.6 bundle was submitted for Play
+review on 3 December 2026 and its copy is already gone.
 
 **What changed in 1.7.** The store's eight frames were drawn again around the
 app's two differences: the recitation that follows every word, and the word
