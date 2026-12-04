@@ -56,8 +56,9 @@ SHA-256
 The debug APK built from this commit declares versionCode 259 and versionName
 1.8. The content database is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
-packs are the ones 1.1 shipped. The 1.8 hand-off copy stands in
-`play-store/aab/` until Play has it.
+packs are the ones 1.1 shipped. The 1.8 bundle was submitted for Play review on
+5 December 2026, and the hand-off copy in `play-store/aab/` was deleted once
+Play had it.
 
 ## 1.7
 
