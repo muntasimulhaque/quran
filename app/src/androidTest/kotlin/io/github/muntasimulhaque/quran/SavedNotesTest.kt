@@ -116,8 +116,8 @@ class SavedNotesTest {
      * own bar says the surah's name: a reader on Al-Baqarah with Saved raised
      * has two nodes that say "Al-Baqarah", and the first is the title band
      * behind the sheet. The selectors are scoped to the list's own subtree so
-     * the row's lines are the only ones a measure can land on (owner report,
-     * the red leg of 23.9).
+     * the row's lines are the only ones a measure can land on (owner report, 23.9:
+     * the red leg).
      */
     @Test
     fun theAyahStandsUnderItsNameOnTheBrowsRowGap() {
@@ -149,8 +149,7 @@ class SavedNotesTest {
      * One line of the Saved list, addressed inside the list's own subtree.
      *
      * The reading behind the sheet says the surah's name as well, so a line is
-     * only unambiguous under `browse-saved` (owner report, the red leg of
-     * 23.9).
+     * only unambiguous under `browse-saved` (owner report, 23.9: the red leg).
      */
     private fun savedLine(text: String) = compose
         .onNode(

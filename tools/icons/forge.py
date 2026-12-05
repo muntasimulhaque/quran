@@ -102,14 +102,14 @@ CROSS     = (85.5, 128.9)   # where the two planks cross
 # the closing sweep at (28.5, 149.0): 1.2 trace units apart, which is half
 # the line's own width, so each round cap poked a small beak past the joint
 # and the mark grew a spur at both feet. Both strokes now stop where their
-# centerlines cross, and the corner stays (owner report, the feet session).
+# centerlines cross, and the corner stays (owner report, 11.6: the feet session).
 FOOT_TIP  = (28.354, 148.406)
 PLANK_END = (2 * AX_X - FOOT_TIP[0], FOOT_TIP[1])   # the mirrored foot's corner
 # The foot's air. The closing sweep used to leave the plank at (54.15,
 # 118.25), and the narrow opening read as one joined gold mass at the
 # smallest tiles. Moving the origin and the first control point 6.0 units
 # along the plank opens that space; the foot tip, the crossing, and the
-# overall silhouette stay put, and the book is untouched (owner decision).
+# overall silhouette stay put, and the book is untouched (owner decision, 1.2).
 WEDGE_O   = (54.15 - 6.0, 118.25 - 6.0 / 2.93)
 # the closing sweep lands on the plank's own tip, so each foot is one clean
 # tapered face with no open mouth: the sliver between arc and leg was the
@@ -707,7 +707,7 @@ DENS = [('mdpi', 48, 48), ('hdpi', 72, 72), ('xhdpi', 96, 96),
 # two smallest tiles take more weight and more air; 96 and up are the base
 # weight, and the geometry never moves. The launcher's vector and the store icon
 # keep one weight because the vector is rasterized at 72 dp and up and cannot
-# change weight per density (owner decision, the any-size session).
+# change weight per density (owner decision, 11.6: the any-size session).
 OPTICAL = {48: (4.6, 2.3), 72: (3.8, 1.9)}
 
 
@@ -892,7 +892,7 @@ def emit():
     # The shortcut door: the launcher foreground is a 108 dp canvas with the
     # mark at 41.5 percent, which is right under a mask and too small in a 48 dp
     # shortcut tile. The door gets the same drawing at 86 percent of a 48 dp
-    # canvas, so the mark stands at the tile's own size (owner report, the
+    # canvas, so the mark stands at the tile's own size (owner report, 11.6: the
     # surfaces session).
     door = 48.0
     door_scale = 0.86 * door / 115.0

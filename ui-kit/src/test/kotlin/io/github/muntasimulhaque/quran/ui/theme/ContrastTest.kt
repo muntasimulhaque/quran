@@ -578,7 +578,7 @@ class ContrastTest {
     /**
      * The opened surah introduction, at the content grade on both grounds.
      *
-     * It is prose, the longest beside the tafsir on its page (owner decision
+     * It is prose, the longest beside the tafsir on its page (owner decision,
      * 13.3), so it owes the content grade rather than a caption's licence. It
      * measured -56.7 at night until 20.8, when the day ground's base tone was
      * found to differ from the night's: one base and one alpha put it at 83.9

@@ -63,10 +63,16 @@ class DecisionTagTest {
 
         val TEXT_EXTENSIONS = setOf(
             "kt", "kts", "md", "xml", "json", "yml", "yaml", "html", "css", "js", "toml",
+            "py", "sh",
             "properties", "txt", "prof", "pro", "gradle", "gitignore", "gitattributes",
         )
 
-        val tag = Regex("""\(\s*owner[\s*/]+(?:decision|report)s?\b[^()]*?\)""")
-        val version = Regex("""\d+\.\d+""")
+        val tag = Regex("""\(\s*owner[\s*/#]+(?:decision|report)s?\b[^()]*?\)""")
+        /**
+         * The number right after the kind and its comma: `owner decision, 19.6`.
+         * A version mentioned later in the prose does not date the tag, since
+         * a decision can name the version it supersedes.
+         */
+        val version = Regex("""owner[\s*/#]+(?:decision|report)s?\s*,[\s*/#]+\d+\.\d+""")
     }
 }

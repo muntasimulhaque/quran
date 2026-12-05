@@ -238,7 +238,7 @@ internal fun AyahShareCardContent(card: ShareCard, modifier: Modifier = Modifier
                 // the translation at the voice's 16 and 1.5 line, and the
                 // inline Arabic at 24, the reading's one stand for Arabic
                 // beside prose. The card's ratio is the page's 1.625, not a
-                // third one (owner decision, this version: 24/16 had drifted
+                // third one (owner decision, 14.2: 24/16 had drifted
                 // from the reading when 13.7 raised the verse to 26).
                 style = arabicStyle(
                     hafs,

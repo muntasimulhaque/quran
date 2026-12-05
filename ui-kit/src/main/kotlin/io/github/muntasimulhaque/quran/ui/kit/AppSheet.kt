@@ -29,7 +29,7 @@ import io.github.muntasimulhaque.quran.ui.theme.Radii
  * focus layer painted a gray square behind the hand-drawn bar in every sheet
  * (found in the store frames after the upgrade). The app's handle is a drag
  * mark, not a button, and its tap never took the sheet away (owner decision,
- * the 9.1 session); drawn here it stays outside Material's clickable, so it
+ * 9.1: the session); drawn here it stays outside Material's clickable, so it
  * has no stock state layer to show, and the surface still drags under it
  * because Material's draggable belongs to the whole sheet.
  *
