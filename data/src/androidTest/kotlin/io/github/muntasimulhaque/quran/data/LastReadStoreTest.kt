@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Last Read is the history around the reader's place, one row per reading
+ * Last read is the history around the reader's place, one row per reading
  * rather than one row per ayah, so its behavior is pinned: reading on moves
  * the reading the reader is in, a deliberate jump joins a reading it lands in
  * or beside and starts one anywhere else, the row shows the latest ayah

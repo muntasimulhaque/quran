@@ -157,7 +157,7 @@ fun PackChoiceRow(
         bottomPadding = bottomPadding,
         // An installed pack is a choice, and Remove is its one supplementary
         // action at the trailing end of the row (the same member of the
-        // multi-action list that Saved and Last Read already use).
+        // multi-action list that Saved and Last read already use).
         trailing = {
             PackTrailing(pack, setupHere, onInstall, onRemove)
         },

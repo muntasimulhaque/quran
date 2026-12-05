@@ -91,14 +91,14 @@ fun DailyPage(
         // the daily ayah on first, and a time that is set is a time that is
         // shown, whether or not it will arrive.
         ToggleRow(
-            title = stringResource(R.string.settings_daily_title),
+            title = stringResource(R.string.settings_title_daily),
             subtitle = if (settings.dailyAyah) null else stringResource(R.string.settings_daily_off),
             checked = settings.dailyAyah,
             onChange = onDailyAyah,
             switchTag = "switch-daily-page",
         )
         PageRow(
-            title = stringResource(R.string.settings_daily_time_title),
+            title = stringResource(R.string.settings_title_daily_time),
             summary = hourOfDay(settings.dailyAyahMinute),
             onClick = { choosing = true },
         )

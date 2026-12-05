@@ -151,7 +151,7 @@ class AccessibilityTest {
         compose.onNodeWithTag("browse-sheet").assertExists()
         compose.onAllNodesWithText("Juz").onFirst().performClick()
         waitForTag("browse-juz")
-        compose.onAllNodesWithText("Last Read").onFirst().performClick()
+        compose.onAllNodesWithText("Last read").onFirst().performClick()
         waitForTag("browse-last-read")
         compose.onAllNodesWithText("Saved").onFirst().performClick()
         waitForTag("browse-saved")

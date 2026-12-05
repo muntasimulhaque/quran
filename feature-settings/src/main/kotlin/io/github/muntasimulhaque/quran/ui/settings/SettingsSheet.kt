@@ -170,7 +170,7 @@ fun SettingsSheet(
                             HeadToggle(
                                 checked = settings.tajweed,
                                 onChange = actions.onTajweed,
-                                description = stringResource(R.string.settings_tajweed_title),
+                                description = stringResource(R.string.settings_title_tajweed),
                             )
                         }
                     } else {

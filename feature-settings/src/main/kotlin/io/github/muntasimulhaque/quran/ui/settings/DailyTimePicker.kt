@@ -159,7 +159,7 @@ internal fun DailyTimeDialog(
     }
     val hourValue = if (twentyFour) hour else ((hour + 11) % 12) + 1
     val evening = hour >= 12
-    val title = stringResource(R.string.settings_daily_picker_title)
+    val title = stringResource(R.string.settings_title_daily_picker)
     val hourName = stringResource(R.string.settings_daily_picker_hour)
     val around = stringResource(R.string.settings_daily_picker_around)
     val focusManager = LocalFocusManager.current

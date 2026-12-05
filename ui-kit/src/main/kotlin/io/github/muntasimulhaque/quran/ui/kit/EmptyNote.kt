@@ -19,7 +19,7 @@ import io.github.muntasimulhaque.quran.ui.theme.screenSubtitle
  * page is for, and one sentence that says what will stand there and what puts
  * it there.
  *
- * Browse's Saved and Last Read lists and the search sheet before a query draw
+ * Browse's Saved and Last read lists and the search sheet before a query draw
  * the same note, because they are the same moment: the reader has already
  * chosen the surface and is only owed the truth about it. So it is two lines
  * of type, the title in the page's ink and its sentence under it in the quiet

@@ -50,7 +50,7 @@ fun RecitersPage(
         // describing the feature in the value slot was the one shape no other
         // switch row in the sheet wore (owner report, 12.5).
         ToggleRow(
-            title = stringResource(R.string.settings_follow_title),
+            title = stringResource(R.string.settings_title_follow),
             subtitle = null,
             checked = settings.followReciter,
             onChange = actions.onFollowReciter,

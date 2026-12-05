@@ -208,7 +208,7 @@ class LargeTextTest {
                             horizontalArrangement = Arrangement.spacedBy(Space.Line),
                             verticalArrangement = Arrangement.spacedBy(chip.rowGap),
                         ) {
-                            listOf("Surahs", "Juz", "Last Read", "Saved").forEach { label ->
+                            listOf("Surahs", "Juz", "Last read", "Saved").forEach { label ->
                                 AppChip(
                                     label = label,
                                     selected = label == "Surahs",
@@ -222,7 +222,7 @@ class LargeTextTest {
                 }
             }
         }
-        val nodes = listOf("Surahs", "Juz", "Last Read", "Saved").map { label ->
+        val nodes = listOf("Surahs", "Juz", "Last read", "Saved").map { label ->
             compose.onNodeWithText(label).getUnclippedBoundsInRoot()
         }
         nodes.forEach { node ->

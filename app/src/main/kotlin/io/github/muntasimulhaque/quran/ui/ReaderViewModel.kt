@@ -1200,7 +1200,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    /** A reading the reader is done with, dropped from Last Read. */
+    /** A reading the reader is done with, dropped from Last read. */
     fun forgetPlace(ayahNumber: Int) {
         viewModelScope.launch {
             val removed = lastRead.value.firstOrNull { it.ayahNumber == ayahNumber }

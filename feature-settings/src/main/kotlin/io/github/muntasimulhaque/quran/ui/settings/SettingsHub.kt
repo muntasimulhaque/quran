@@ -34,7 +34,7 @@ fun SettingsPage.title(): String = stringResource(
         SettingsPage.Theme -> R.string.settings_title_appearance
         SettingsPage.FontSize -> R.string.settings_title_text
         SettingsPage.Reciters -> R.string.settings_title_reciters
-        SettingsPage.Daily -> R.string.settings_daily_title
+        SettingsPage.Daily -> R.string.settings_title_daily
         SettingsPage.Translations -> R.string.settings_title_translations
         SettingsPage.Tafsirs -> R.string.settings_title_tafsirs
         SettingsPage.Words -> R.string.settings_title_words
@@ -110,7 +110,7 @@ fun SettingsHub(
         // where the reader changes it: the hub is an index, and an index carries
         // no second way to act (owner decision, 15.2).
         PageRow(
-            title = stringResource(R.string.settings_tajweed_title),
+            title = stringResource(R.string.settings_title_tajweed),
             summary = onOff(settings.tajweed),
             modifier = Modifier.testTag("row-tajweed"),
         ) { onOpen(SettingsPage.Tajweed) }
@@ -143,7 +143,7 @@ fun SettingsHub(
         // is the row's value, and the page behind it is where the reminder is
         // turned on and the hour set.
         PageRow(
-            title = stringResource(R.string.settings_daily_title),
+            title = stringResource(R.string.settings_title_daily),
             summary = dailySubtitle(settings, notificationsBlocked),
             modifier = Modifier.testTag("row-daily"),
         ) { onOpen(SettingsPage.Daily) }

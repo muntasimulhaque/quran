@@ -69,7 +69,7 @@ import kotlinx.coroutines.withContext
  * surahs the sheet needs (owner decision, 3.4).
  *
  * Four tabs, and every tab was asked for: Surahs and Juz are the Book's own
- * divisions, Saved is the reader's own work, and Last Read is the way back to a
+ * divisions, Saved is the reader's own work, and Last read is the way back to a
  * place they left. A note is written on a kept ayah, so it lives in Saved with
  * the note previewed under its place, and there is no second list for the same
  * work (owner decision, 3.4).

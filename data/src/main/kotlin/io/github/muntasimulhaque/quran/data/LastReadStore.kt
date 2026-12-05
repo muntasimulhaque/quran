@@ -268,7 +268,7 @@ class LastReadStore internal constructor(
             // No later version may drop the table: a schema change adds a
             // column and carries the rows (owner decision, 19.7). The
             // comment that stood here said the app had not shipped; it has,
-            // and a reader's Last Read is their work.
+            // and a reader's Last read is their work.
             if (oldVersion < 3) {
                 db.execSQL("DROP TABLE IF EXISTS $TABLE")
                 onCreate(db)

@@ -57,7 +57,7 @@ fun TranslationsPage(
         val installed = hasInstalledTranslation(settings, packs)
         val chosen = hasChosenTranslation(settings, packs)
         ToggleRow(
-            title = stringResource(R.string.settings_show_translation_title),
+            title = stringResource(R.string.settings_title_show_translation),
             subtitle = translationName(settings, packs),
             checked = settings.showTranslation && chosen,
             onChange = actions.onShowTranslation,

@@ -81,7 +81,7 @@ class TajweedLegendTest {
         Family(
             TajweedFamily.SILENT,
             "Silent letters",
-            listOf("Hamzat ul Wasl", "Lam Shamsiyyah", "Silent"),
+            listOf("Hamzat ul Wasl", "Lam Shamsiyah", "Silent"),
         ),
         Family(TajweedFamily.GHUNNAH, "Ghunnah", listOf("Ghunnah")),
         Family(TajweedFamily.QALAQAH, "Qalqalah", listOf("Qalqalah")),
@@ -104,8 +104,8 @@ class TajweedLegendTest {
             listOf(
                 "Madd Normal",
                 "Madd Permissible",
-                "Madd Munfasil",
-                "Madd Muttasil",
+                "Madd Munfasil (obligatory)",
+                "Madd Muttasil (obligatory)",
                 "Madd Necessary",
             ),
         ),

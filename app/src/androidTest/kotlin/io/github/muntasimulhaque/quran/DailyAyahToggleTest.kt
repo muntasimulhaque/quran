@@ -109,7 +109,7 @@ class DailyAyahToggleTest {
     @Test
     fun theRowIsTheDoorAndThePageCarriesTheSwitch() {
         openSettings()
-        val title = compose.activity.getString(SettingsR.string.settings_daily_title)
+        val title = compose.activity.getString(SettingsR.string.settings_title_daily)
 
         // The row is a door: it opens the page and it does not toggle. The
         // hub is an index and carries no switch at all, so a reader who came
@@ -134,12 +134,12 @@ class DailyAyahToggleTest {
         // The page carries the moment, in the reader's own time format. The
         // digits are the interface's, so the assertion is on the numbers and
         // not on a 12 or 24 hour choice the emulator may have made.
-        compose.onNodeWithText(compose.activity.getString(SettingsR.string.settings_daily_time_title))
+        compose.onNodeWithText(compose.activity.getString(SettingsR.string.settings_title_daily_time))
             .performScrollTo()
             .performClick()
         compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithText(
-                compose.activity.getString(SettingsR.string.settings_daily_picker_title),
+                compose.activity.getString(SettingsR.string.settings_title_daily_picker),
             ).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(compose.activity.getString(SettingsR.string.settings_set))
@@ -154,7 +154,7 @@ class DailyAyahToggleTest {
     @Test
     fun theHubRowSaysTheMomentItWillArrive() {
         openSettings()
-        val title = compose.activity.getString(SettingsR.string.settings_daily_title)
+        val title = compose.activity.getString(SettingsR.string.settings_title_daily)
         // The reminder is set on its page, and the index row reads the moment
         // back, so the reader can see when it arrives without opening the page
         // again. The digits are the interface's, so the assertion is on the
@@ -186,7 +186,7 @@ class DailyAyahToggleTest {
     @Test
     fun thePageSwitchIsTheSameReminder() {
         openSettings()
-        val title = compose.activity.getString(SettingsR.string.settings_daily_title)
+        val title = compose.activity.getString(SettingsR.string.settings_title_daily)
         // The row is a door, so this opens the page rather than flipping it.
         compose.onNodeWithText(title).performClick()
         compose.waitUntil(timeoutMillis = 15_000) {
@@ -226,13 +226,13 @@ class DailyAyahToggleTest {
     @Test
     fun theHourTapeSetsTheHour() {
         openSettings()
-        val pageTitle = compose.activity.getString(SettingsR.string.settings_daily_title)
+        val pageTitle = compose.activity.getString(SettingsR.string.settings_title_daily)
         compose.onNodeWithText(pageTitle).performClick()
         compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithTag("daily-page", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText(compose.activity.getString(SettingsR.string.settings_daily_time_title))
+        compose.onNodeWithText(compose.activity.getString(SettingsR.string.settings_title_daily_time))
             .performScrollTo()
             .performClick()
         compose.waitUntil(timeoutMillis = 15_000) {
