@@ -340,8 +340,8 @@ object TypeLadder {
      * it; the ratio to the 16 translation, 1.625, is the reading's own at the
      * step it ships on. It stood at 24 from 13.4, when the reading stood at 24
      * too, and 13.7 raised the reading and left the card behind (owner report,
-     * this version: the card and the page were two ratios). Read from
-     * [TextSize] so the two cannot drift again (owner decision, this version).
+     * 14.2: the card and the page were two ratios). Read from [TextSize] so
+     * the two cannot drift again (owner decision, 14.2).
      */
     val SHARE_ARABIC_SP: Float = TextSize.sp(TypeRole.Arabic, TextSize.DEFAULT)
 
@@ -911,11 +911,11 @@ val BengaliReading = TextStyle(
  * the local forms of the script. The theme sets it once from the reader's
  * language; every reading surface takes it from here.
  *
- * It carried the face's measured average advance for as long as the app
- * capped a column at 65 characters. The column is the page now, and the page
- * is a width in dp rather than a count of characters, so nothing here is
- * asked how wide a character is (owner decision: the character measure stays
- * gone, and the page is `Space.Measure`).
+ * It carried the face's measured average advance for as long as the app capped
+ * a column at 65 characters. The column is the page now, and the page is a
+ * width in dp rather than a count of characters, so nothing here is asked how
+ * wide a character is (owner decision, 13.1: the character measure stays gone,
+ * and the page is `Space.Measure`).
  */
 class ReadingVoice(
     val style: TextStyle,

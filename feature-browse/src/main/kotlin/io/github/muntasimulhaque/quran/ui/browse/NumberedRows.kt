@@ -99,12 +99,12 @@ internal fun NumberCell(
 }
 
 /**
- * One surah's names, in the one type both surfaces draw them in: the Browse
- * row and the ayah grid's header ask the reader to know which surah they are
- * about to open, so the name, the place, and the Arabic name read at one
- * size wherever the surah is named. The grid header used a larger name than
- * the row that opened it, which made the same surah look like two different
- * things one tap apart (owner report).
+ * One surah's names, in the one type both surfaces draw them in: the Browse row
+ * and the ayah grid's header ask the reader to know which surah they are about
+ * to open, so the name, the place, and the Arabic name read at one size
+ * wherever the surah is named. The grid header used a larger name than the row
+ * that opened it, which made the same surah look like two different things one
+ * tap apart (owner report, 3.4).
  *
  * The list's name is [bookRowName], the row name's 15 in the Book's face; a
  * page's head (the ayah grid) keeps the Book's 16, because it names the page

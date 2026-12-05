@@ -9,8 +9,8 @@ import androidx.compose.ui.graphics.Color
  *
  * A hairline is a divider and may sit a shade off its ground. A control's
  * boundary is not a divider: it is the thing that says a swatch is a swatch,
- * and it owes the eye the same 3:1 non-text contrast WCAG asks of every
- * control boundary (owner decision, the consistency audit).
+ * and it owes the eye the same 3:1 non-text contrast WCAG asks of every control
+ * boundary (owner decision, 16.4).
  *
  * The tone is the theme's own ink at [Control]. It is not another gray: the
  * ink already turns over with the ground, and half of it measures 3.05:1 on

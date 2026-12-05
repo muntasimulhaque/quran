@@ -487,12 +487,11 @@ fun aMissingWordPackStillSuggestsASurahName() = runBlocking {
     }
 
     /**
-     * The kinds run from the verse outward, each still in Quran order
-     * inside itself (owner decision, 28). The exact ordering is
-     * pinned by `SearchOrderTest` in the JVM suite, which does not depend on
-     * how many of one kind a query happens to return; what this checks is
-     * that a real query against the shipped database comes back in that
-     * order.
+     * The kinds run from the verse outward, each still in Quran order inside
+     * itself (owner decision, 3.4). The exact ordering is pinned by
+     * `SearchOrderTest` in the JVM suite, which does not depend on how many of
+     * one kind a query happens to return; what this checks is that a real query
+     * against the shipped database comes back in that order.
      */
     @Test
     fun resultsRunFromTheVerseOutward() = runBlocking {
@@ -558,7 +557,7 @@ fun aMissingWordPackStillSuggestsASurahName() = runBlocking {
      *
      * The word list's first eight hundred rows for "the" reached only 178
      * ayahs, so a page of two hundred was underfilled before the reader
-     * scrolled (owner report). A page of the query now asks the ayahs.
+     * scrolled (owner report, 24.4). A page of the query now asks the ayahs.
      */
     @Test
     fun aBroadGlossQueryFillsItsPage() = runBlocking {

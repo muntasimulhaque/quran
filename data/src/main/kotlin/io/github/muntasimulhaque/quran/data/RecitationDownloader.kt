@@ -155,10 +155,10 @@ class RecitationDownloader(private val context: Context) {
         if (unpacking.listFiles().orEmpty().isEmpty()) {
             throw IllegalStateException("the package held no ayah files")
         }
-        // The reciter's folder holds every surah of that voice, so the
-        // commit moves this surah's files into it; it never renames the
-        // folder over the reciter's own, which deleted every surah already
-        // downloaded (owner report, the audit).
+        // The reciter's folder holds every surah of that voice, so the commit
+        // moves this surah's files into it; it never renames the folder over
+        // the reciter's own, which deleted every surah already downloaded
+        // (owner report, 19.6).
         RecitationCommit.commit(imported, folder, unpacking)
         staging.delete()
         Unit

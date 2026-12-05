@@ -6,8 +6,8 @@ plugins {
     application
 }
 
-// The same rule as :core: bytecode for Java 17, compiled by the JDK that
-// runs Gradle, with no toolchain pin to satisfy (owner decision).
+// The same rule as :core: bytecode for Java 17, compiled by the JDK that runs
+// Gradle, with no toolchain pin to satisfy (owner decision, 3.4).
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17

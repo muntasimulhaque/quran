@@ -50,8 +50,8 @@ private val AyahMenuMeasure = 216.dp
  * last, so the four fixed actions never move.
  *
  * The two marked actions say their state. The note mark is lit by a note and
- * the bookmark by a Save, never the one by the other, so a lit glyph is not
- * the only way a reader learns that an ayah is kept or noted (owner report).
+ * the bookmark by a Save, never the one by the other, so a lit glyph is not the
+ * only way a reader learns that an ayah is kept or noted (owner report, 17.7).
  *
  * The Save row says the keep in its own word while the ayah is kept: the page
  * used to carry a bookmark beside the ayah's number, so the row could name

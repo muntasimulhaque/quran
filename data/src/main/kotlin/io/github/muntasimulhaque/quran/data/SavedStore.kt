@@ -43,12 +43,12 @@ data class SavedAyah(
      */
     val saved: Boolean = true,
     /**
-     * True when the reader pressed Save. A note keeps the ayah, and the keep
-     * it makes is not the Save mark: the pill lights the note the reader
-     * wrote and the bookmark the reader asked for, and one tap of a note
-     * never claims to be the other (owner report). It is this mark, and not
-     * [saved], that says the ayah may be unsaved: a note alone is the
-     * reader's own writing and only their own hand takes it away.
+     * True when the reader pressed Save. A note keeps the ayah, and the keep it
+     * makes is not the Save mark: the pill lights the note the reader wrote and
+     * the bookmark the reader asked for, and one tap of a note never claims to
+     * be the other (owner report, 3.6). It is this mark, and not [saved], that
+     * says the ayah may be unsaved: a note alone is the reader's own writing
+     * and only their own hand takes it away.
      */
     val marked: Boolean = false,
 )
@@ -90,8 +90,8 @@ class SavedStore(context: Context) {
      * The reader's own Save: the mark is made on an unmarked ayah, and taken
      * back off a marked one. An ayah that only a note brought into Saved is
      * unmarked, so one tap of Save marks it rather than asking to take away a
-     * keep the reader never made, and the question is asked only where there
-     * is a mark of their own to remove (owner report).
+     * keep the reader never made, and the question is asked only where there is
+     * a mark of their own to remove (owner report, 3.6).
      */
     suspend fun toggle(ayahNumber: Int): Boolean = withContext(Dispatchers.IO) {
         guarded("toggle") {
@@ -141,7 +141,8 @@ class SavedStore(context: Context) {
             if (clean != null) {
                 val now = System.currentTimeMillis()
                 // One insert, both moments, and no mark: the note is what
-                // brought the ayah in, and the pill says so (owner report).
+                // brought the ayah in, and the pill says so (owner report,
+                // 3.6).
                 write(
                     ayahNumber = ayahNumber,
                     note = clean,
@@ -396,16 +397,16 @@ class SavedStore(context: Context) {
                         "WHERE $COLUMN_NOTE IS NOT NULL AND $COLUMN_SAVED = 0",
                 )
             }
-            // Version 6 kept Save and Note as two marks. A note brings its
-            // ayah into Saved, and until now that keep could not be told from
-            // the reader's own Save, so the pill lit both on a note written
-            // alone (owner report). The mark the reader made is the one whose
+            // Version 6 kept Save and Note as two marks. A note brings its ayah
+            // into Saved, and until now that keep could not be told from the
+            // reader's own Save, so the pill lit both on a note written alone
+            // (owner report, 3.6). The mark the reader made is the one whose
             // keep is older than the note on it, and a row with no note at all
             // was only ever saved by hand: those two are the rows the column
             // can honestly say yes to. A keep that is not older than its note
-            // was written in the same moment as it, or dated by the
-            // migrations above, so it stays unmarked rather than claim a tap
-            // the app cannot prove.
+            // was written in the same moment as it, or dated by the migrations
+            // above, so it stays unmarked rather than claim a tap the app
+            // cannot prove.
             if (oldVersion < 6) {
                 db.execSQL("ALTER TABLE $TABLE ADD COLUMN $COLUMN_MARKED INTEGER NOT NULL DEFAULT 0")
                 db.execSQL(

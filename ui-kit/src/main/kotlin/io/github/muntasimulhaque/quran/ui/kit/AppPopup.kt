@@ -48,13 +48,13 @@ import io.github.muntasimulhaque.quran.ui.theme.Radii
  * The measure of the app's panels, and of the anchor the pill hangs one from.
  *
  * A popup takes its own edge from the anchor it was given, so an anchor of
- * another measure would stand the menu beside the control's middle rather
- * than on it. The pill's anchor is this wide and centered, and the menu is
- * this wide, so the two land on one center whatever the pill's own width is
- * (owner report). It is the reciter menu's old maximum and the listening
- * menu's own need: the five paces at their 48 dp target with the padding
- * around them, which is the measure the listener has to get and the widest
- * the two ever were.
+ * another measure would stand the menu beside the control's middle rather than
+ * on it. The pill's anchor is this wide and centered, and the menu is this
+ * wide, so the two land on one center whatever the pill's own width is (owner
+ * report, 13.2). It is the reciter menu's old maximum and the listening menu's
+ * own need: the five paces at their 48 dp target with the padding around them,
+ * which is the measure the listener has to get and the widest the two ever
+ * were.
  *
  * It is the default width, not the only one. The reading's ayah menu takes a
  * narrower measure of its own: five one-word rows do not need the panel's
@@ -68,9 +68,9 @@ val PopupMeasure = 288.dp
 /**
  * The room a popup keeps from its own edge at the top and the foot.
  *
- * The popup's corner is 20 dp, so content left at its edge sat hard against
- * the curve and the first and last highlights read as touching the menu they
- * hang in (owner report). Ten dp keeps the first and last rows off the curve
+ * The popup's corner is 20 dp, so content left at its edge sat hard against the
+ * curve and the first and last highlights read as touching the menu they hang
+ * in (owner report, 13.2). Ten dp keeps the first and last rows off the curve
  * above and below them; the rows keep their ring on the app's gutter at the
  * sides, so a menu's list stands on the same line as the sheet it opened from.
  */
@@ -81,11 +81,11 @@ val PopupGutter = 10.dp
  *
  * The popup wears the floating family's own paper, the same
  * `surfaceContainerHigh` the pill, the offer, and the snackbar wear, and its
- * own lift as well (owner decision, 17.2). It used to wear the
- * reading page's tone, so a menu over the page was held by a hairline and a
- * 10% shadow rather than by a surface of its own; in the night theme the
- * shadow is invisible and the menu read as a hole in the page while the pill
- * above it stood a full step away (owner report).
+ * own lift as well (owner decision, 17.2). It used to wear the reading page's
+ * tone, so a menu over the page was held by a hairline and a 10% shadow rather
+ * than by a surface of its own; in the night theme the shadow is invisible and
+ * the menu read as a hole in the page while the pill above it stood a full step
+ * away (owner report, 17.2).
  *
  * A menu is never raised over the plain page: the ayah whose menu is open
  * paints its own block in [PagePalette.selected], the accent's own chosen
@@ -143,11 +143,11 @@ enum class PopupAlignment { Center, Start }
  *
  * Material's own dropdown takes the left edge of the box it is given and puts
  * itself where that box's left edge stands, so on the pill the reciter chooser
- * stood at one end of the capsule and the listening answers at the other, and
- * a reader's eye went to two ends of one control for two questions (owner
- * report). The placement is therefore the app's own, and it is arithmetic:
- * [AppPopupPosition] is the one rule, and a JVM test pins it because a
- * popup's place on the glass cannot be read back through a compose test.
+ * stood at one end of the capsule and the listening answers at the other, and a
+ * reader's eye went to two ends of one control for two questions (owner report,
+ * 13.2). The placement is therefore the app's own, and it is arithmetic:
+ * [AppPopupPosition] is the one rule, and a JVM test pins it because a popup's
+ * place on the glass cannot be read back through a compose test.
  *
  * **It prefers the side with more room, but the whole safe band is the
  * limit** (owner decision, 13.6). A pill at the foot of the page has

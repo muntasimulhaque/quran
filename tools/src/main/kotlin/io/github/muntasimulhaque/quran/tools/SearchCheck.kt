@@ -255,12 +255,12 @@ class SearchCheck(private val root: File) {
      * A query that is not Arabic is made of Latin letters and digits alone
      * (`Search.parse`), so a Latin query cannot match a row of a column that
      * holds no Latin letter and no digit, and the app skips that scan on every
-     * keystroke (owner report). This gate is where that fact about the
+     * keystroke (owner report, 3.4). This gate is where that fact about the
      * content is held rather than assumed: a Latin letter or a digit in this
      * column would make the app's own short cut quietly wrong, and the only
-     * place it can be caught is before the content is committed. The same
-     * pass proves the column is already folded, so a mark, a page sign, or a
-     * letter form the query would fold cannot hide inside a token.
+     * place it can be caught is before the content is committed. The same pass
+     * proves the column is already folded, so a mark, a page sign, or a letter
+     * form the query would fold cannot hide inside a token.
      */
     private fun auditArabicColumns() {
         openSqlite(File(root, "content/quran.db")).use { connection ->

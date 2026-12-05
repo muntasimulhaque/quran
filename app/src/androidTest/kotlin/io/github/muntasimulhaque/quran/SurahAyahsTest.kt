@@ -29,10 +29,10 @@ import org.junit.runner.RunWith
 
 /**
  * A surah row is the door to its own ayahs. Browse holds one list of surahs,
- * and a tap on one opens its numbers with the reader's own place marked and
- * in view, so a jump inside a long surah is a tap on a number instead of a
- * scroll (owner decision). The test opens Al-Baqarah, jumps to 2:12,
- * and comes back to the list through the grid's own back mark.
+ * and a tap on one opens its numbers with the reader's own place marked and in
+ * view, so a jump inside a long surah is a tap on a number instead of a scroll
+ * (owner decision, 3.4). The test opens Al-Baqarah, jumps to 2:12, and comes
+ * back to the list through the grid's own back mark.
  *
  * The library is prepared before the activity starts, the order a reader
  * creates it in, and the jump is the only thing the test touches.

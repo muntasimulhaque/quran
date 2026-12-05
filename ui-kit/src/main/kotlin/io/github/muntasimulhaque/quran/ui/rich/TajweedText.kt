@@ -55,14 +55,14 @@ fun tajweedColorRuns(
 /**
  * Draws the reading's tajweed colors over a line that was shaped once.
  *
- * A color span is not a paint decision to Android's text engine: a
- * `SpanStyle` boundary makes the line shape the run again. A fathah that
- * starts the new run loses the letter it belongs to and is drawn at the
- * bottom of the line; a lam-alef ligature is split; and the whole line
- * reflows when the Tajweed switch moves. The reading therefore shapes the
- * line once, draws it once in ink, and paints each family color here, over
- * the already shaped layout, clipped to the characters the code names (owner
- * decision, the QPC rendering audit).
+ * A color span is not a paint decision to Android's text engine: a `SpanStyle`
+ * boundary makes the line shape the run again. A fathah that starts the new run
+ * loses the letter it belongs to and is drawn at the bottom of the line; a
+ * lam-alef ligature is split; and the whole line reflows when the Tajweed
+ * switch moves. The reading therefore shapes the line once, draws it once in
+ * ink, and paints each family color here, over the already shaped layout,
+ * clipped to the characters the code names (owner decision, 10.5: the QPC
+ * rendering audit).
  *
  * The clip is the character's own box. A rule that falls entirely inside a
  * shaped ligature has no box of its own, so it paints the ligature's box:
@@ -214,8 +214,8 @@ class TajweedPainter {
  *
  * A background span is a `CharacterStyle`, so it re-shapes the line the same
  * way a color span does, and a match can change the width of the result under
- * the reader as they type. The wash is geometry from the layout instead, so
- * the words never move (owner decision, the QPC rendering audit).
+ * the reader as they type. The wash is geometry from the layout instead, so the
+ * words never move (owner decision, 10.5: the QPC rendering audit).
  *
  * The box is the reading's own word mark: a pad wider each side, half a pad
  * shorter above and below, and a corner at a share of the ink box's height.
@@ -307,7 +307,7 @@ private fun DrawScope.drawWashBox(box: Rect, color: Color) {
  * The line is shaped once. The wash is drawn behind it, the text in its own
  * ink, and the colors over it, so the letters, the joins, the ligatures, the
  * marks, the line breaks, and the reader's place are the same whether the
- * Tajweed switch is on or off (owner decision, the QPC rendering audit).
+ * Tajweed switch is on or off (owner decision, 10.5: the QPC rendering audit).
  *
  * The caller passes the text as it wants it drawn. The only span this view
  * expects is the ayah number's own ornament span, which sits after the ayah

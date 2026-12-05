@@ -175,7 +175,7 @@ internal fun ListenFetchBar(
             }
         }
         // The same drawn line the playing pill wears, so a download is one
-        // shape whatever pill carries it (owner decision).
+        // shape whatever pill carries it (owner decision, 1.8).
         if (progress != null) {
             Box(Modifier.matchParentSize()) {
                 DownloadLine(

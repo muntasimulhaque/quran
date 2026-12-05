@@ -1183,8 +1183,8 @@ class ContentDatabase private constructor(
      * The old read took the first `limit * 4` matching rows, which is not the
      * same thing as the first `limit` ayahs: for `the`, the 800 rows it read
      * reached only 178 ayahs, so a page of two hundred was underfilled before
-     * the reader scrolled (owner report). A reader's page is a page of ayahs,
-     * so the query asks for ayahs.
+     * the reader scrolled (owner report, 24.4). A reader's page is a page of
+     * ayahs, so the query asks for ayahs.
      */
     private fun wordMeaningAyahs(
         query: SearchQuery,
@@ -1556,8 +1556,8 @@ class ContentDatabase private constructor(
      * whole pass over eighty thousand rows: a search for a common word asked
      * the database a hundred and forty times for a hundred and forty ayahs and
      * spent three seconds doing it, which is the search the owner reported as
-     * slow (owner report). One read for all of them, filtered back to
-     * the exact ayah and position pairs in memory, is one pass instead.
+     * slow (owner report, 3.4). One read for all of them, filtered back to the
+     * exact ayah and position pairs in memory, is one pass instead.
      */
     private fun matchedWords(wanted: Map<Int, Set<Int>>): Map<Int, List<String>> {
         if (wanted.isEmpty()) return emptyMap()
@@ -1586,10 +1586,10 @@ class ContentDatabase private constructor(
     /**
      * The translations of every ayah one search matched, one read per pack.
      *
-     * A pack's ayahs are read together rather than one at a time: a common
-     * word matched a hundred and forty ayahs, and a hundred and forty
-     * statements is a hundred and forty round trips into the database for
-     * what one statement answers (owner report).
+     * A pack's ayahs are read together rather than one at a time: a common word
+     * matched a hundred and forty ayahs, and a hundred and forty statements is
+     * a hundred and forty round trips into the database for what one statement
+     * answers (owner report, 3.4).
      */
     private fun translationTexts(byPack: Map<Int, String>): Map<String, Map<Int, TranslationText>> {
         if (byPack.isEmpty()) return emptyMap()
@@ -1717,8 +1717,8 @@ class ContentDatabase private constructor(
          * Each pack is scanned on its own entries. They used to be scanned as
          * one list and then split, which meant every pack paid for every other
          * pack's prose and the second tafsir a reader had installed was shown
-         * only what was left of the limit after the first had filled it
-         * (owner report).
+         * only what was left of the limit after the first had filled it (owner
+         * report, 3.4).
          */
         fun matches(pack: String, terms: List<String>, limit: Int): List<TafsirEntry> {
             val entries = byPack[pack] ?: return emptyList()
@@ -1747,11 +1747,11 @@ class ContentDatabase private constructor(
      *
      * The index is the only part of a search that reads tens of megabytes, and
      * it is read once and kept, so the moment to pay for it is the moment the
-     * reader says they are going to search: the search sheet asks for this
-     * when it opens, and the first query they type finds it already built
-     * (owner report, "the search takes time"). Nothing here touches
-     * the screen, and a reader who opens the sheet and types nothing has paid
-     * for a read of prose and nothing else.
+     * reader says they are going to search: the search sheet asks for this when
+     * it opens, and the first query they type finds it already built (owner
+     * report, 3.4: "the search takes time"). Nothing here touches the screen,
+     * and a reader who opens the sheet and types nothing has paid for a read of
+     * prose and nothing else.
      */
     suspend fun warmTafsir(packs: Collection<String>) = withContext(Dispatchers.IO) {
         val withoutIndex = packs.filterNot { hasTable(it, "tafsir_passage_fts") }.toSet()

@@ -15,9 +15,9 @@ package io.github.muntasimulhaque.quran.data
  * Before this, one Quran-order list mixed the kinds: a translation match for
  * 2:2 sat above an Arabic match for 2:255. The Book's own order is still kept,
  * it just no longer mixes what kind of thing a reader found (owner decision,
- * 28). A surah name leads a typed reference (owner decision): a bare number
- * is the only query that yields both, and the surah card is the better landing
- * there than an arbitrary first ayah.
+ * 2.0). A surah name leads a typed reference (owner decision, 24.4): a bare
+ * number is the only query that yields both, and the surah card is the better
+ * landing there than an arbitrary first ayah.
  *
  * An ayah that matched in more than one source ranks by its strongest one and
  * still draws every source it matched, so a row never loses material.

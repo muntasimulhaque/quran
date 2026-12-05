@@ -164,7 +164,7 @@ fun SettingsSheet(
                     onBack = back,
                     // The page whose switch is its subject carries the switch
                     // in its own head, so the page's name is not repeated as
-                    // its first row (owner decision, this build).
+                    // its first row (owner decision, 16.6).
                     trailing = if (open == SettingsPage.Tajweed) {
                         {
                             HeadToggle(

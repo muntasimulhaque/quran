@@ -73,14 +73,14 @@ import io.github.muntasimulhaque.quran.ui.theme.TypeLadder
  * sentence for the family above them, which said the same thing twice for the
  * four families that hold a single rule; it then went to the seven families
  * with their rule names joined on one line, which was a third of the page and
- * explained none of the words (owner report). What stands here is the
+ * explained none of the words (owner report, 12.6). What stands here is the
  * explanation back, without the second reading of it.
  *
  * The sample word is drawn by the reading's own painter, in the reading's own
- * palette, so the legend and the page cannot disagree. It is capped at a
- * fixed size of its own: at the reader's largest Arabic step the sample stood
- * taller than the family's own name and the legend read as a second reading
- * (owner report).
+ * palette, so the legend and the page cannot disagree. It is capped at a fixed
+ * size of its own: at the reader's largest Arabic step the sample stood taller
+ * than the family's own name and the legend read as a second reading (owner
+ * report, 12.5).
  *
  * The words are not typed here. [sample] reads an ayah whose words carry all
  * seven families, and [TajweedSamples] cuts one word per family out of it,
@@ -96,8 +96,8 @@ import io.github.muntasimulhaque.quran.ui.theme.TypeLadder
  * the page it governs. The host draws the head and the switch; the page below
  * begins with the sentence that says what the colors are, where the reader who
  * wants to know what they are looking at reads it. That sentence says the
- * page's own grammar too, because the word beside a family is a sample from
- * the reading and not decoration (owner decision, this build).
+ * page's own grammar too, because the word beside a family is a sample from the
+ * reading and not decoration (owner decision, 16.6).
  *
  * The page is a list, and a family's head stays at the top of the glass while
  * the reader is inside that family's rules: the page is eighteen sentences
@@ -244,7 +244,7 @@ private fun FamilyHead(
  * The rules that wear one color, each named and explained. The family is one
  * head over them and says nothing of its own: four of the seven hold a single
  * rule, and a sentence above them was that rule's own sentence said twice
- * (owner report).
+ * (owner report, 12.5).
  */
 @Composable
 private fun FamilyRules(family: TajweedFamily) {

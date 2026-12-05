@@ -204,9 +204,9 @@ class ContentLibraryTest {
         val store = PackStore(context)
         val settings = SettingsStore(context)
         val original = settings.settings.first()
-        // The state a reader who turned the aid on before the root existed
-        // is in: the list is here, the root is not, and the aid is on. The
-        // app has to bring the root without another tap (owner report).
+        // The state a reader who turned the aid on before the root existed is
+        // in: the list is here, the root is not, and the aid is on. The app has
+        // to bring the root without another tap (owner report, 17.8).
         settings.setUiLanguage("en")
         store.install("words-en")
         store.remove("word-root")

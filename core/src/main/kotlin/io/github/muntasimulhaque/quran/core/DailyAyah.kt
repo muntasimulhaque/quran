@@ -12,9 +12,9 @@ import java.util.TimeZone
  * walk through the Book in its own order is not that: a reader who keeps the
  * reminder can tell what tomorrow brings without reading it, and one verse a
  * day in the order it is printed is a verse the app is counting through. What
- * the walk gave was coverage, and coverage is what the day brings now. The
- * day deals a different ayah every morning, and every ayah in the Book still
- * comes exactly once before the deck is filled again (owner decision).
+ * the walk gave was coverage, and coverage is what the day brings now. The day
+ * deals a different ayah every morning, and every ayah in the Book still comes
+ * exactly once before the deck is filled again (owner decision, 3.7).
  *
  * The deck is the Book's 6,236 ayahs shuffled, one card a day, and a fresh
  * shuffle for every pass through it: `day mod 6,236` is the slot dealt and
@@ -26,10 +26,10 @@ import java.util.TimeZone
  * readers on the same morning are reading the same verse.
  *
  * The cost is a deck in memory, 6,236 cards shuffled on the ask, which is a
- * fraction of a millisecond and happens once a morning in the receiver
- * rather than on the main thread. The two passes are drawn independently, so
- * the last card of one pass and the first of the next can be the same verse,
- * once in some thousands of boundaries (owner decision).
+ * fraction of a millisecond and happens once a morning in the receiver rather
+ * than on the main thread. The two passes are drawn independently, so the last
+ * card of one pass and the first of the next can be the same verse, once in
+ * some thousands of boundaries (owner decision, 3.7).
  *
  * The day number is the local epoch day, floored: `floorDiv` rather than `/`
  * so a pre-epoch instant still counts whole days, and the timezone's own

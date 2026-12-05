@@ -9,8 +9,8 @@ import androidx.compose.ui.unit.dp
  * ([Radii]). These are the numbers inside a control: the finger's floor, the
  * circle a round control lights, the room a pill's word keeps above and below
  * it, and the gap between a door's words and its chevron. They were typed at
- * each call site and had drifted: 34, 36, and 32 dp pills were all called
- * "the chip's measure" (owner decision, the consistency audit).
+ * each call site and had drifted: 34, 36, and 32 dp pills were all called "the
+ * chip's measure" (owner decision, 16.4).
  *
  * A pill follows its own line, so [PillPad] is the inset that gives a 36 dp
  * capsule at the default type and grows with the system font scale. A height

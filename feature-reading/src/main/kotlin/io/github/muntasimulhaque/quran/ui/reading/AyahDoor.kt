@@ -156,9 +156,9 @@ internal fun AyahDoor(
 ) {
     val bounds = remember { mutableStateOf(IntRect.Zero) }
     val press = remember { MutableInteractionSource() }
-    // The door belongs to the reading's line, but it is still a control, so
-    // it wears the app's one action color. Gold stays the page's ornament
-    // (owner decision, the consistency audit).
+    // The door belongs to the reading's line, but it is still a control, so it
+    // wears the app's one action color. Gold stays the page's ornament (owner
+    // decision, 16.7).
     val ink = MaterialTheme.colorScheme.primary
     // The pill's two grounds: the quiet tone it rests in, and the chosen
     // chip's own tone while its menu is open (owner decision, 19.5).

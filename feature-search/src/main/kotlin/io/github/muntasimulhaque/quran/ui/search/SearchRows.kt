@@ -81,9 +81,9 @@ internal fun AyahRow(
         // instead of with a page of text that never matched (owner report,
         // 2.3, and the rule is pure, in `data`, with its own tests).
         //
-        // The wash is geometry from the shaped line, not a background span:
-        // a span re-shapes the matched run and can move the letters under the
-        // reader as they type (owner decision, the QPC rendering audit).
+        // The wash is geometry from the shaped line, not a background span: a
+        // span re-shapes the matched run and can move the letters under the
+        // reader as they type (owner decision, 10.5: the QPC rendering audit).
         val arabicText = hit.ayah.text
         val matches = remember(arabicText, terms) {
             Search.matchRanges(arabicText, terms, arabic = true)
@@ -179,13 +179,13 @@ internal fun AyahRow(
                 modifier = Modifier.padding(top = Space.Tight),
             )
         }
-        // The word meaning is drawn only when it is the row's only evidence
-        // of the match; the rule is pure and tested in `data` beside the
-        // result ordering. When the translation above already carries the
-        // wash, the meaning is a second copy of the same fact and the owner
-        // read it as noise (owner report). A row that matched only a
-        // meaning keeps it, named: an unlabelled line under the ayah would be
-        // read as a translation, and it is not one.
+        // The word meaning is drawn only when it is the row's only evidence of
+        // the match; the rule is pure and tested in `data` beside the result
+        // ordering. When the translation above already carries the wash, the
+        // meaning is a second copy of the same fact and the owner read it as
+        // noise (owner report, 6.6). A row that matched only a meaning keeps
+        // it, named: an unlabelled line under the ayah would be read as a
+        // translation, and it is not one.
         hit.wordMeaning?.takeIf { shouldShowWordMeaning(hit) }?.let { meaning ->
             Text(
                 text = stringResource(R.string.search_word_meaning_label),

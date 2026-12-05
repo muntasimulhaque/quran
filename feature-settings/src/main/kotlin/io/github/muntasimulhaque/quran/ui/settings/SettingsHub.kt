@@ -45,9 +45,9 @@ fun SettingsPage.title(): String = stringResource(
 
 /**
  * Where the theme stands, in one line: the stored choice, Light, Dark, or
- * System, exactly as the reader chose it. The ring on the appearance page
- * says the same, so the hub never contradicts it by naming the page the
- * phone happens to be showing (owner decision).
+ * System, exactly as the reader chose it. The ring on the appearance page says
+ * the same, so the hub never contradicts it by naming the page the phone
+ * happens to be showing (owner decision, 6.1).
  */
 @Composable
 private fun themeSummary(settings: AppSettings): String = settings.theme.name()
@@ -56,15 +56,14 @@ private fun themeSummary(settings: AppSettings): String = settings.theme.name()
  * The hub: one row per setting, each carrying where it stands, so a reader
  * can see their own setup at a glance and open only what they came to change.
  *
- * The ten rows read as one list, ordered by what a reader comes to change:
- * the size of the text first, because that is the row this list is opened
- * for most, then the ground and the language, then the reading's own choices,
- * the voice, the reminder, and the app. It used to lead with the app's own
- * surfaces on the reasoning that they are the words everything else is read
- * in; that is a designer's reason and not a reader's (owner decision, this
- * build). About is the list's last row like any other. Every row keeps the
- * same room above and below it, so the list has no gap that reads as a
- * section break.
+ * The ten rows read as one list, ordered by what a reader comes to change: the
+ * size of the text first, because that is the row this list is opened for most,
+ * then the ground and the language, then the reading's own choices, the voice,
+ * the reminder, and the app. It used to lead with the app's own surfaces on the
+ * reasoning that they are the words everything else is read in; that is a
+ * designer's reason and not a reader's (owner decision, 16.6). About is the
+ * list's last row like any other. Every row keeps the same room above and below
+ * it, so the list has no gap that reads as a section break.
  *
  * **The hub carries no leading icons** (owner decision, 18.2). The
  * value under each name is the row's sign: Aa is the text size, System is
@@ -87,9 +86,9 @@ fun SettingsHub(
 ) {
     Column(modifier.fillMaxWidth().testTag("settings-hub")) {
         // The row a reader opens this list for, and it opens with the size
-        // itself: the sample is drawn at the reader's own reading size, so
-        // the row answers how big the text is without a word that describes
-        // it (owner decision, this build).
+        // itself: the sample is drawn at the reader's own reading size, so the
+        // row answers how big the text is without a word that describes it
+        // (owner decision, 16.6).
         PageRow(
             title = stringResource(R.string.settings_title_text),
             summary = null,
@@ -162,8 +161,8 @@ fun SettingsHub(
  * the reader had moved a rail, never what the page looks like. The sample is
  * the reading's own body at the reader's step, in the Book's face, so the row
  * shows the thing it names. It takes the translation's step rather than the
- * Quran's because this is the interface's own list, and the translation is
- * the reading's body (owner decision, this build).
+ * Quran's because this is the interface's own list, and the translation is the
+ * reading's body (owner decision, 16.6).
  */
 @Composable
 private fun FontSizeSample(settings: AppSettings) {

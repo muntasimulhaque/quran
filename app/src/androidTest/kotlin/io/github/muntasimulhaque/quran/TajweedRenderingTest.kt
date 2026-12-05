@@ -34,7 +34,7 @@ import kotlin.math.min
  * requires the two layouts to be identical down to every character's box. It
  * then requires the ink masks to match, which is what proves a fathah is still
  * on top of its letter and a lam-alef is still one ligature (owner decision,
- * the QPC rendering audit).
+ * 10.5: the QPC rendering audit).
  */
 class TajweedRenderingTest {
 

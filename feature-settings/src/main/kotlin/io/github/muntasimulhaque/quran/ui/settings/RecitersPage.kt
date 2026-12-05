@@ -43,12 +43,12 @@ fun RecitersPage(
     actions: SettingsActions,
 ) {
     Column(Modifier.fillMaxWidth().sheetVerticalScroll(rememberScrollState())) {
-        // Following the recitation is a choice about the reciter, not about
-        // the page: it sits here, above the list of voices, and turns the
-        // reading into one that moves with the one being heard. The row
-        // carries no line under it: its value is what the switch says, and a
-        // sentence describing the feature in the value slot was the one
-        // shape no other switch row in the sheet wore (owner report).
+        // Following the recitation is a choice about the reciter, not about the
+        // page: it sits here, above the list of voices, and turns the reading
+        // into one that moves with the one being heard. The row carries no line
+        // under it: its value is what the switch says, and a sentence
+        // describing the feature in the value slot was the one shape no other
+        // switch row in the sheet wore (owner report, 12.5).
         ToggleRow(
             title = stringResource(R.string.settings_follow_title),
             subtitle = null,

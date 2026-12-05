@@ -40,12 +40,12 @@ import io.github.muntasimulhaque.quran.core.SheetDragPolicy
  *
  * Browse and Search both keep their results in a sheet, and every sheet whose
  * content scrolls needs the same gate: the ayah card and the settings pages
- * scroll in a column rather than a list, and a scroll back to the top of a
- * long tafsir closed the card the same way it once closed Browse. The gate is
- * worn the same way everywhere, so one gesture behaves the same in all of
- * them. Upward leftovers never reach any sheet: every sheet opens fully
- * expanded, so upward energy only ever bounced it on its top anchor (owner
- * report), while downward from the top still closes.
+ * scroll in a column rather than a list, and a scroll back to the top of a long
+ * tafsir closed the card the same way it once closed Browse. The gate is worn
+ * the same way everywhere, so one gesture behaves the same in all of them.
+ * Upward leftovers never reach any sheet: every sheet opens fully expanded, so
+ * upward energy only ever bounced it on its top anchor (owner report, 6.1),
+ * while downward from the top still closes.
  */
 class SheetDragGate(
     private val atTop: () -> Boolean,

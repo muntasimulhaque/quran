@@ -109,7 +109,7 @@ class ReadingSemanticsTest {
      * reader's own digits even though the page's printed medallion is the
      * print's own. A Bangla reader hears ১:১ where an English one hears 1:1,
      * and the language choice recreates the Activity exactly as the app does
-     * (owner decision, this build).
+     * (owner decision, 16.6).
      */
     @Test
     fun theSpokenReferenceWearsTheLanguagesDigits() {

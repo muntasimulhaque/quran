@@ -187,11 +187,11 @@ fun ReadingTitle(
             ?.takeIf { name.width + gap + it.width + 2 * padX <= constraints.maxWidth }
         // The name and its part are one unit, and the unit is the shape: the
         // box reports what the words measure plus the gap around them rather
-        // than the bar's whole center, so the capsule the reader sees on a
-        // tap is exactly the control they tapped. The unit is a control when
-        // it answers a tap, and a control owes the finger 48 dp: the type is
-        // shorter and narrower than that, so the box is grown to the floor
-        // and the lines are centered in it (owner report, the accessibility
+        // than the bar's whole center, so the capsule the reader sees on a tap
+        // is exactly the control they tapped. The unit is a control when it
+        // answers a tap, and a control owes the finger 48 dp: the type is
+        // shorter and narrower than that, so the box is grown to the floor and
+        // the lines are centered in it (owner report, 6.9: the accessibility
         // test). The row that holds the title centers the unit, so the name
         // stays where the eye expects it whether it is wide or narrow.
         val contentWidth = name.width + (label?.let { gap + it.width } ?: 0)

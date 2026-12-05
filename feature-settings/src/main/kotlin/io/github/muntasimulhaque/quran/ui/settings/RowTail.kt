@@ -62,7 +62,7 @@ fun PageHeader(
  * The switch is a drawing (see [AppSwitch]); the target is this box, the same
  * 48 dp every control owes the finger, and the box is named because the page's
  * title beside it is a name and not a label for the switch. A round press, not
- * the sheet's row card: a head is not a row (owner decision, this build).
+ * the sheet's row card: a head is not a row (owner decision, 16.6).
  */
 @Composable
 fun HeadToggle(
@@ -103,8 +103,8 @@ fun HeadToggle(
  *
  * The slot is 48 dp wide and a width and not a height: a square tail is taller
  * than the line of text beside it, and a Row takes the height of its tallest
- * child, so a square stretched every plain row and turned the hub into a
- * ladder (owner report). The row owes the finger its 48 dp from its own target.
+ * child, so a square stretched every plain row and turned the hub into a ladder
+ * (owner report, 15.1). The row owes the finger its 48 dp from its own target.
  *
  * The mark stands at the end of its slot, so its right edge is the row's own
  * margin: that is exactly where a switch's right edge stands in the row below
@@ -117,9 +117,9 @@ internal fun RowTail(chevron: Boolean) {
         modifier = Modifier
             .width(ControlMetrics.Target)
             // The slot, not the mark: a mark is centered in its slot, so the
-            // slot's edges are what a row's alignment is about. The tag is on
-            // a row that draws a chevron only, so a count of them is a count
-            // of the rows that have a door (owner report).
+            // slot's edges are what a row's alignment is about. The tag is on a
+            // row that draws a chevron only, so a count of them is a count of
+            // the rows that have a door (owner report, 9.9).
             .testTag("chevron-slot"),
         contentAlignment = Alignment.CenterEnd,
     ) {

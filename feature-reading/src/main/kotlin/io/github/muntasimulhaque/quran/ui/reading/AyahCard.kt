@@ -222,7 +222,7 @@ fun AyahCard(
                 // frame photographs a card missing its translation. The tag
                 // says when the card is whole, and the tour waits on it: the
                 // reader never sees the gap (the sheet is animating open), but
-                // a still frame does (owner report).
+                // a still frame does (owner report, 3.4).
                 .testTag("ayah-card"),
         ) {
             // The card is the tafsir it was opened for: the reader tapped the
@@ -500,8 +500,7 @@ private fun TafsirOffer(
         Text(
             text = contentPackName(pack),
             // The same pack name the card and the settings list draw: a row's
-            // name, not a page's Book line (owner decision, the consistency
-            // audit).
+            // name, not a page's Book line (owner decision, 16.4).
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = Space.Tight),

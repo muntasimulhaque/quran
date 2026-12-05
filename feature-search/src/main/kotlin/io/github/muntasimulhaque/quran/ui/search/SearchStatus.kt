@@ -44,9 +44,9 @@ import io.github.muntasimulhaque.quran.ui.theme.Space
  *
  * Nothing is said while the field is empty. The line carried a prompt that
  * began with the field's own words ("Search the Quran, or type 2:255 to go
- * there"), so the same sentence stood twice on one sheet (owner report). The
- * status line is the results' line, and an empty query draws nothing at all:
- * the sheet is the field, the filter door, and the results, and the first
+ * there"), so the same sentence stood twice on one sheet (owner report, 15.0).
+ * The status line is the results' line, and an empty query draws nothing at
+ * all: the sheet is the field, the filter door, and the results, and the first
  * match arrives in a place no row has to move out of.
  */
 @Composable

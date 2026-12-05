@@ -53,8 +53,8 @@ private const val SEPARATOR = " · "
  * The page has no door at all. It used to end the Fonts group with a row that
  * opened the full SIL Open Font License, and the reader tapped a license page
  * that repeated the six credits above it before printing the text (owner
- * report). The faces are credited here, each by the hand that made it; the
- * license texts travel with the files in the package, where every library's
+ * report, 12.6). The faces are credited here, each by the hand that made it;
+ * the license texts travel with the files in the package, where every library's
  * license already travels, and the manifest records each dataset's terms. A
  * license screen is not part of reading the Quran, and the app does not teach
  * one.

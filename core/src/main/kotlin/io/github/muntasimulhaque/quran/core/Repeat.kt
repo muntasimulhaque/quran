@@ -5,10 +5,10 @@ package io.github.muntasimulhaque.quran.core
  * further, the ayah again, the surah again, or the next surah.
  *
  * These are five answers to one question, so they are one value and not five
- * controls (owner decision). Two of them on at once is a promise the player
- * cannot keep: a surah that repeats never ends, so "continue to the next
- * surah" would never come. One reader has one answer, and the list that
- * carries it shows that answer with one mark.
+ * controls (owner decision, 4.5). Two of them on at once is a promise the
+ * player cannot keep: a surah that repeats never ends, so "continue to the next
+ * surah" would never come. One reader has one answer, and the list that carries
+ * it shows that answer with one mark.
  *
  * [STOP_AFTER_AYAH] is an answer like the rest: the reading stops when the
  * current ayah ends, and it has its own row in the list, so the reader never

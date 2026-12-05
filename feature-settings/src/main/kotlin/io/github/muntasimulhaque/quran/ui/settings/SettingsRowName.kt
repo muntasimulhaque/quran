@@ -12,12 +12,12 @@ import androidx.compose.ui.text.style.TextOverflow
  * stands. One shape, for every row in the sheet.
  *
  * The value is under the name and never beside it, and that is the answer to a
- * question the hub used to ask twice (owner decision). A row with no
- * switch printed its value in a column at the right ("Paper", "Husary",
- * "Arabic 25, translation 14"), and a row with a switch printed the same gray
- * line under its name ("Saheeh International", "Ibn Kathir"), so one list
- * read as two grammars and the eye had to change its reading half way down
- * (owner report, 3.4).
+ * question the hub used to ask twice (owner decision, 3.4). A row with no
+ * switch printed its value in a column at the right ("Paper", "Husary", "Arabic
+ * 25, translation 14"), and a row with a switch printed the same gray line
+ * under its name ("Saheeh International", "Ibn Kathir"), so one list read as
+ * two grammars and the eye had to change its reading half way down (owner
+ * report, 3.4).
  *
  * Below is where it belongs, for reasons that are about the reading and not
  * about taste:

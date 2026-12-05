@@ -105,7 +105,7 @@ internal fun SurahRow(surah: Surah, onSurah: (Surah) -> Unit) {
                 text = stringResource(R.string.search_label_surah),
                 // The label names the kind of result; it is not an action, so
                 // it wears the group label's voice and the quiet ink (owner
-                // decision, the consistency audit).
+                // decision, 16.4).
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

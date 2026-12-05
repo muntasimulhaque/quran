@@ -69,7 +69,7 @@ import java.util.Locale
  * The pill's own promises, pinned without a device reading behind it:
  *
  * 1. It keeps a gutter from the glass whatever the label says, so a long
- *    offer cannot grow into the screen's edge (owner report).
+ *    offer cannot grow into the screen's edge (owner report, 3.4).
  * 2. The playing words are one block and one door, and the door opens the
  *    whole listening panel: the voices, the pace, and what happens at the end
  *    of the audio, and all of them call the pill's one setter, so there is one
@@ -78,7 +78,7 @@ import java.util.Locale
  *    it, so one question is answered by one tap
  *    (owner decision, 9.7). 
  * 3. The automatic download says what it is fetching: the name and the size
- *    are on the pill even when no offer preceded it (owner decision).
+ *    are on the pill even when no offer preceded it (owner decision, 3.4).
  * 4. The playing pill is one row, and the offer is its sibling (owner
  *    decision, 17.0): a 64 dp capsule with the words' lockup at the
  *    leading end and one answer at the trailing one. The offer is the pill's
@@ -96,19 +96,19 @@ import java.util.Locale
  * 6. The reciter is chosen on the playing pill, in the settings, and on the
  *    offer's own line, each with what every voice would still cost for the
  *    surah at hand, so the choice is made with the number in view (owner
- *    report). The offer's list is read for the offer's surah, not the playing
- *    pill's (owner decision, 16.2).
+ *    report, 16.2). The offer's list is read for the offer's surah, not the
+ *    playing pill's (owner decision, 16.2).
  * 7. The pill says who is reading, where, and how fast: the voice and the pace
  *    when it is not 1x over the place and its key. The place, the key, and the
  *    pace never give way; the voice does, and it is the only part of the
  *    lockup that can (owner decision, 17.0). The pace is read back from
  *    the listening panel, where it is set. It does not say what happens at the
  *    end of the audio: the switch that carries the answer says its own state
- *    where the reader turned it (owner report).
+ *    where the reader turned it (owner report, 16.2).
  * 8. The popup stands on the capsule's own center, on the phone and on the
  *    wide glass alike. A menu is placed from the box it hangs on, and an
  *    anchor on the word the reader touched put the reciter chooser at one
- *    end of the pill and the listening menu at the other (owner report).
+ *    end of the pill and the listening menu at the other (owner report, 9.4).
  * 9. The panel's rows wear the app's own choice row: one leading mark, one
  *    16 dp gap, and one 48 dp target, the same the settings lists draw, so an
  * answer cannot change its shape from one door to the other (owner decision,
@@ -131,7 +131,7 @@ import java.util.Locale
  *     (owner report, 9.3; owner decision, 1.8).
  * 12. The transfer's X keeps the capsule's air at its end, and the block and
  *     the transport stand the app's row air apart, measured between the shapes
- *     the reader sees (owner decision).
+ *     the reader sees (owner decision, 9.6).
  * 13. The recitation's stop has no shape on the glass and is still reachable:
  *     it is the action TalkBack offers on Play or pause, so the close's own
  *     act is not lost with the close's mark (owner decision, 9.4).
@@ -1432,7 +1432,7 @@ class PlaybackPillTest {
     /**
      * The reciter is chosen on the pill and not in the settings, and the panel
      * that chooses carries every voice with what it would still cost for the
-     * surah at hand (owner report).
+     * surah at hand (owner report, 9.4).
      */
     @Test
     fun thePillChoosesTheReciterAndNotTheSettings() {
@@ -1443,7 +1443,7 @@ class PlaybackPillTest {
         // choice is made with the number in view. The number is 177,000,000
         // bytes, which is the megabyte the app's own formatter prints, and the
         // two were written as if they were the same figure, which is why this
-        // leg had been red for nobody (owner report).
+        // leg had been red for nobody (owner report, 3.6).
         compose.onNodeWithText("Minshawi").assertIsDisplayed()
         compose.onNodeWithText(formatBytes(177_000_000L, Locale.US, "KB", "MB"))
             .assertIsDisplayed()
@@ -1456,7 +1456,7 @@ class PlaybackPillTest {
     fun thePillDoesNotCarryTheEndOfTheAudio() {
         // The repeat is a switch the reader turned on, and that switch says so
         // where it is turned. The pill is a control over the page, and the
-        // sentence does not fit the line it has (owner report).
+        // sentence does not fit the line it has (owner report, 3.5).
         showPill(end = EndOfAudio.REPEAT_SURAH)
         compose.onNodeWithText("Al-Baqarah").assertIsDisplayed()
         assertEquals(

@@ -30,16 +30,16 @@ import kotlin.math.abs
 
 /**
  * The grid opens on the place the reader is being shown, in the middle of the
- * viewport, not at the top of the surah. Landing it at the top edge answers
- * "go to" with a screenful of the surah's first ayahs: the one number the
- * reader came for sits in the same corner as every row above it, so the place
- * has to be centered to be read as the place (owner report).
+ * viewport, not at the top of the surah. Landing it at the top edge answers "go
+ * to" with a screenful of the surah's first ayahs: the one number the reader
+ * came for sits in the same corner as every row above it, so the place has to
+ * be centered to be read as the place (owner report, 3.4).
  *
  * The place itself comes from two sources, and both are pinned here: the
  * reader's own ayah when the surah they open is the one they are in, and the
- * newest place they left in that surah when it is not (owner report).
- * The reader is standing at Al-Baqarah 2:84 and has a history place at
- * Al-Fatihah 1:5.
+ * newest place they left in that surah when it is not (owner report, 3.4). The
+ * reader is standing at Al-Baqarah 2:84 and has a history place at Al-Fatihah
+ * 1:5.
  */
 @RunWith(AndroidJUnit4::class)
 class SurahAyahsScrollTest {
@@ -111,7 +111,7 @@ class SurahAyahsScrollTest {
         waitForTag("surah-ayahs")
         // Al-Fatihah's own place is the history entry, not the current ayah:
         // the reader is standing in Al-Baqarah, so the mark has to come from
-        // the history and not from where they are (owner report).
+        // the history and not from where they are (owner report, 3.4).
         waitForAyah(5)
         compose.onNodeWithContentDescription("Ayah 5", useUnmergedTree = true)
             .assert(

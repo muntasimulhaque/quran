@@ -21,10 +21,10 @@ import io.github.muntasimulhaque.quran.ui.glyph.IconGlyph
  * One control in the pill's own row: a glyph the app drew by hand, or a word
  * that answers a tap.
  *
- * They are one list because the row's shape is a function of how many of
- * them there are (owner report): the words either share the row with
- * the controls or take a line of their own, and a count read from a second
- * `when` beside this one is a number that drifts from the row it measures.
+ * They are one list because the row's shape is a function of how many of them
+ * there are (owner report, 3.4): the words either share the row with the
+ * controls or take a line of their own, and a count read from a second `when`
+ * beside this one is a number that drifts from the row it measures.
  */
 internal sealed interface PillControl
 
@@ -66,7 +66,8 @@ internal class WordControl(
  * is put away (owner decision, 1.8, overriding 9.7).
  *
  * The capsule draws both, from one anchor on its own center, so the reader's
- * eye is sent to one place on the control rather than to two (owner report).
+ * eye is sent to one place on the control rather than to two (owner report,
+ * 3.6).
  */
 enum class PillMenu { Reciters, Listening }
 

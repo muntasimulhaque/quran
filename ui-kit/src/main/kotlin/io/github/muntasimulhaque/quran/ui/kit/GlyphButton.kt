@@ -45,13 +45,14 @@ import io.github.muntasimulhaque.quran.ui.theme.Radii
  * edge to edge is the floor, and the air is measured between the shapes the
  * reader sees, never between the invisible targets.
  *
- * The click owns the target and the press is drawn on the circle inside it:
- * an indication left on the target while the shape is smaller lights a circle
- * where the reader is not looking. The same rule every other control in the
- * app wears, the press is the shape the reader sees (owner decision).
+ * The click owns the target and the press is drawn on the circle inside it: an
+ * indication left on the target while the shape is smaller lights a circle
+ * where the reader is not looking. The same rule every other control in the app
+ * wears, the press is the shape the reader sees (owner decision, 9.6).
  *
  * [actions] is what TalkBack offers beside the tap, for the one thing the pill
- * does that has no shape of its own: stopping a recitation (owner decision).
+ * does that has no shape of its own: stopping a recitation (owner decision,
+ * 9.6).
  */
 
 /** The touch target a round control owes a finger. */

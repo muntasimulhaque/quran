@@ -6,13 +6,12 @@ import java.io.File
  * Puts one verified surah's files into the reciter's folder, beside every
  * surah already there.
  *
- * The folder is shared: `filesDir/recitations/<reciter>/<sssaaa>.mp3` is
- * where [RecitationStore] looks for every surah of that reciter, so a commit
- * must never replace the folder itself. The old commit renamed the folder
- * over the reciter's own, which deleted every surah downloaded before it:
- * a reader who fetched Al-Baqarah after Al-Fatiha found only Al-Baqarah, and
- * the next Play on Al-Fatiha offered its download again (owner report, the
- * audit).
+ * The folder is shared: `filesDir/recitations/<reciter>/<sssaaa>.mp3` is where
+ * [RecitationStore] looks for every surah of that reciter, so a commit must
+ * never replace the folder itself. The old commit renamed the folder over the
+ * reciter's own, which deleted every surah downloaded before it: a reader who
+ * fetched Al-Baqarah after Al-Fatiha found only Al-Baqarah, and the next Play
+ * on Al-Fatiha offered its download again (owner report, 19.6).
  *
  * The files are moved in one at a time, and a failed move removes only what
  * this commit moved. A process that dies halfway leaves a partial surah, not

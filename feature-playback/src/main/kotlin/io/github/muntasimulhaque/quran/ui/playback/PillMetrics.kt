@@ -20,9 +20,9 @@ import io.github.muntasimulhaque.quran.ui.theme.Space
  */
 
 /**
- * The gutter a floating control keeps from the glass in the least: a pill
- * that reaches the screen's own edge stops reading as a control over the
- * page and starts reading as a sheet the app forgot to inset (owner report).
+ * The gutter a floating control keeps from the glass in the least: a pill that
+ * reaches the screen's own edge stops reading as a control over the page and
+ * starts reading as a sheet the app forgot to inset (owner report, 9.6).
  *
  * It is the floor, not the measure. [PillMeasure] is the width the pill and
  * the offer stand at, and a glass narrower than that takes this much on each
@@ -96,10 +96,10 @@ val PillAir = Space.Line
  * lockup is 42 dp tall, and the edge has already curved in about 8 dp at the
  * lockup's own top and foot. An [PillAir] measured from the widest point would
  * read as almost nothing at the words' own height, and the name would meet the
- * border. `Space.Block + Space.Tight` is the app's 8 dp air plus that
- * shoulder, which is what makes the name read as held rather than crowded
- * (owner decision: the name looked cut in Bangla, whose matra reaches the top
- * of its line).
+ * border. `Space.Block + Space.Tight` is the app's 8 dp air plus that shoulder,
+ * which is what makes the name read as held rather than crowded (owner
+ * decision, 17.0: the name looked cut in Bangla, whose matra reaches the top of
+ * its line).
  *
  * It is the words' side only, and it is worn at whichever end the words stand
  * alone at: the playing words and the transfer's at their leading end, and both
@@ -179,8 +179,8 @@ internal val GlyphLead = WordsGap - TransportInset
  * The room a download's line and the foot under it take beneath the pill's
  * own row: the 2 dp line and the 8 dp of ground below it.
  *
- * It is added to the capsule rather than drawn over the row, so the line
- * never shares a pixel with a control's press shape (owner decision).
+ * It is added to the capsule rather than drawn over the row, so the line never
+ * shares a pixel with a control's press shape (owner decision, 9.4).
  */
 internal val ProgressRoom = 10.dp
 

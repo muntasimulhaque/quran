@@ -60,8 +60,8 @@ class BayanTranslationTest {
 
     @Test
     fun aGeneralNoteGoesAfterItsWord() {
-        // 31:12: QUL's revised sentence says জ্ঞান, the word the note
-        // explains, so the marker follows that word (owner decision).
+        // 31:12: QUL's revised sentence says জ্ঞান, the word the note explains,
+        // so the marker follows that word (owner decision, 12.0).
         val parsed = bayanAyah(
             "আমি অবশ্যই লুকমানকে জ্ঞান দান করেছিলাম।",
             sourceNotes = listOf("হিকমাত অর্থ: জ্ঞান, প্রজ্ঞা।"),

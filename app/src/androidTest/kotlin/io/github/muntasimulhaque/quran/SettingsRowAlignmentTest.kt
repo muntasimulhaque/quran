@@ -37,21 +37,20 @@ import org.junit.Test
  * The settings sheet's controls run down one line: the last mark a row has is
  * the last thing in it.
  *
- * A row can carry a switch, a chevron, or both. The owner asked for the
- * switch to be the row's last mark and for the two kinds of control to stand
- * at one place each, so the three shapes are composed here side by side and
- * the test reads the real bounds: every switch ends at one line at the
- * sheet's edge, a row with no switch ends with its chevron on that same
- * line, and the switch of a row with a door comes after that row's chevron
- * (owner report).
+ * A row can carry a switch, a chevron, or both. The owner asked for the switch
+ * to be the row's last mark and for the two kinds of control to stand at one
+ * place each, so the three shapes are composed here side by side and the test
+ * reads the real bounds: every switch ends at one line at the sheet's edge, a
+ * row with no switch ends with its chevron on that same line, and the switch of
+ * a row with a door comes after that row's chevron (owner report, 3.4).
  *
  * The chevron's slot is measured, not the mark: a mark is centered in its
  * slot, so the slot's edges are what a row's alignment is about, and the
  * slot's tag is on the rows that draw a chevron at all.
  *
- * The column is a width, not a height: the tail's 48 dp square stretched
- * every plain row where the chevron was not a control of its own, so the
- * page row's compact height is pinned here too (owner report).
+ * The column is a width, not a height: the tail's 48 dp square stretched every
+ * plain row where the chevron was not a control of its own, so the page row's
+ * compact height is pinned here too (owner report, 3.4).
  *
  * The switch column is the real control's width, measured here rather than
  * assumed: when Material widened its switch the reserved column stayed 52 dp,
@@ -61,10 +60,10 @@ import org.junit.Test
  * number and the control are pinned together here.
  *
  * Three measurements of the sheet live here, because they are all the same
- * question asked of a row: what a reader's eye gets and what a finger gets.
- * The two tail columns and the compact height above, the name and the value in
- * one place whatever the row carries (owner decision), and every step
- * of a segmented row being a full 48 dp target.
+ * question asked of a row: what a reader's eye gets and what a finger gets. The
+ * two tail columns and the compact height above, the name and the value in one
+ * place whatever the row carries (owner decision, 3.4), and every step of a
+ * segmented row being a full 48 dp target.
  */
 class SettingsRowAlignmentTest {
 

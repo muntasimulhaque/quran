@@ -15,11 +15,11 @@ package io.github.muntasimulhaque.quran.core
  * has to guess which of the two it was given.
  *
  * This is pure arithmetic, kept here because the surah repeat needs it and
- * cannot be left inside the controller where nothing can reach it
- * (owner decision). The playlist is the surah being heard *and*
- * whatever has been appended after it, so the player's own
- * `REPEAT_MODE_ALL` would loop everything that is loaded rather than one
- * surah: the surah repeat is a seek to the index this returns.
+ * cannot be left inside the controller where nothing can reach it (owner
+ * decision, 3.4). The playlist is the surah being heard *and* whatever has been
+ * appended after it, so the player's own `REPEAT_MODE_ALL` would loop
+ * everything that is loaded rather than one surah: the surah repeat is a seek
+ * to the index this returns.
  */
 object RecitationPlaylist {
 

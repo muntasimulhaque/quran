@@ -31,10 +31,10 @@ import io.github.muntasimulhaque.quran.ui.kit.contentPackStyle
  * the credit gives and the style the recording is, where the pill, one row of
  * words, keeps the short name (owner decision, 24.6).
  *
- * The rows fill the popup, which is drawn at the pill's own
- * [PopupMeasure], also the measure of the anchor the playing pill hangs it
- * from, so the list stands on the capsule's center rather than beside the
- * word that opened it (owner report).
+ * The rows fill the popup, which is drawn at the pill's own [PopupMeasure],
+ * also the measure of the anchor the playing pill hangs it from, so the list
+ * stands on the capsule's center rather than beside the word that opened it
+ * (owner report, 7.4).
  */
 @Composable
 internal fun ReciterChoices(

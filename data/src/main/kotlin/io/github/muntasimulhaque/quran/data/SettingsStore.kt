@@ -25,15 +25,15 @@ private val Context.settingsStore: DataStore<Preferences> by preferencesDataStor
 )
 
 /**
- * The pages the reader can read on. Light and Dark: one warm ground for
- * the day and the dark ground for the night, and System, which follows the
- * phone's own day and night. There is no fourth light page and no pure
- * black: a second light page is a choice a reader cannot articulate against
- * Light, and a page that only differs from Dark by its blackness is one they
- * cannot articulate either. Pure black is the ground the reading science
- * argues against (owner decision: the dark gray of Dark reads for longer
- * without halation, and the OLED power a true black saves over a near-black
- * is a rounding error on a page of text).
+ * The pages the reader can read on. Light and Dark: one warm ground for the day
+ * and the dark ground for the night, and System, which follows the phone's own
+ * day and night. There is no fourth light page and no pure black: a second
+ * light page is a choice a reader cannot articulate against Light, and a page
+ * that only differs from Dark by its blackness is one they cannot articulate
+ * either. Pure black is the ground the reading science argues against (owner
+ * decision, 6.0: the dark gray of Dark reads for longer without halation, and
+ * the OLED power a true black saves over a near-black is a rounding error on a
+ * page of text).
  *
  * System is the third value rather than a switch beside the two (owner
  * decision, 6.0): one choice the whole industry already knows, in
@@ -79,15 +79,15 @@ data class AppSettings(
      * The place used to carry how many pixels into the ayah the reader had
      * scrolled, tagged with the width and font scale it was measured in. A
      * pixel is a fact about one layout, and every change the app invites (a
-     * rotation, one of the five text sizes, the translation, a new phone)
-     * made it meaningless. The app answered a meaningless depth by throwing
-     * it away and putting the ayah at the top, which landed on the reader as
-     * a jump in the middle of their reading (owner report: the landscape
-     * reading stepped ayah by ayah). The place is an ayah now, so there is
-     * nothing to expire and nothing to correct. A reader who stops inside a
-     * long ayah comes back to the top of that ayah, and everything else the
-     * app keeps already speaks in ayahs: the Juz label, the history, the
-     * arrivals, the reminders, the links (owner decision, 13.1).
+     * rotation, one of the five text sizes, the translation, a new phone) made
+     * it meaningless. The app answered a meaningless depth by throwing it away
+     * and putting the ayah at the top, which landed on the reader as a jump in
+     * the middle of their reading (owner report, 13.0: the landscape reading
+     * stepped ayah by ayah). The place is an ayah now, so there is nothing to
+     * expire and nothing to correct. A reader who stops inside a long ayah
+     * comes back to the top of that ayah, and everything else the app keeps
+     * already speaks in ayahs: the Juz label, the history, the arrivals, the
+     * reminders, the links (owner decision, 13.1).
      */
     val ayah: Int = 1,
     /**
@@ -124,11 +124,11 @@ data class AppSettings(
      * surah after this one.
      *
      * One value and not four switches, because two of them on at once is a
-     * promise the player cannot keep: a surah that repeats never ends, so
-     * the continuation would never come (owner decision). Continuing to the
+     * promise the player cannot keep: a surah that repeats never ends, so the
+     * continuation would never come (owner decision, 4.2). Continuing to the
      * next ayah is the default; turning it off is the stop, and a download
-     * still waits for the reader's word: the continuation is that word,
-     * given once for every surah that follows (owner decision).
+     * still waits for the reader's word: the continuation is that word, given
+     * once for every surah that follows (owner decision, 4.2).
      */
     val endOfAudio: EndOfAudio = EndOfAudio.CONTINUE_AYAH,
     val translationPacks: Set<String> = emptySet(),
@@ -587,7 +587,7 @@ class SettingsStore(private val context: Context) {
      * The keys move together or not at all: a process that died between two
      * writes would leave a reader with the ayah repeating and the next surah
      * being fetched behind it, which is the impossible pair the value above
-     * exists to prevent (owner decision).
+     * exists to prevent (owner decision, 3.4).
      */
     suspend fun setEndOfAudio(end: EndOfAudio) {
         val plan = RepeatPlan().with(end)

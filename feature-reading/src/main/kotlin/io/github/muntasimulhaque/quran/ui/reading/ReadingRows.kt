@@ -180,10 +180,10 @@ internal fun ReadingRows(
     // else. A place used to carry a pixel depth tagged with the width and font
     // scale it was measured in, and a rotation made the tag stale; the list
     // then corrected the stale depth by pulling the landed ayah to the top,
-    // which the reader felt as a jump at the end of every drag (owner report:
-    // the landscape reading stepped from ayah to ayah). An ayah cannot go
-    // stale, so there is nothing to correct and nothing to move
-    // (owner decision, 13.1).
+    // which the reader felt as a jump at the end of every drag (owner report,
+    // 13.0: the landscape reading stepped from ayah to ayah). An ayah cannot go
+    // stale, so there is nothing to correct and nothing to move (owner
+    // decision, 13.1).
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = AyahList.indexOf(ayahs, place),
     )

@@ -111,11 +111,11 @@ internal fun FilterRow(
     hasNotes: Boolean,
     onChange: (SearchSources) -> Unit,
 ) {
-    // A query folds the source list away: once the reader is searching,
-    // the results are the page, and the door stays one tap away for the
-    // reader who wants to narrow. Keyed on the query becoming real,
-    // not on every keystroke, so a reader who deliberately opened the
-    // list while a query is live can still refine it (owner report).
+    // A query folds the source list away: once the reader is searching, the
+    // results are the page, and the door stays one tap away for the reader who
+    // wants to narrow. Keyed on the query becoming real, not on every
+    // keystroke, so a reader who deliberately opened the list while a query is
+    // live can still refine it (owner report, 7.5).
     var open by remember(hasQuery) { mutableStateOf(false) }
     // A source the reader does not have is not offered, rather than offered
     // and empty. The word meanings are their own source: the chip follows the

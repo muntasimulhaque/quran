@@ -296,7 +296,7 @@ class CheckDb(private val root: File) {
      * joined by single spaces, and every drawn word has a meaning in both word
      * lists. The merge that joins two source words must carry its source
      * position into the meaning lookup, and no ayah-number row may become a
-     * gloss (owner report, the QPC rebuild audit).
+     * gloss (owner report, 10.4: the QPC rebuild audit).
      */
     private fun checkWordsAndMeanings(connection: java.sql.Connection): Int {
         var failures = 0
@@ -319,7 +319,7 @@ class CheckDb(private val root: File) {
         // The meaning list is read once into a set. The correlated NOT EXISTS
         // this replaced scanned the whole meaning table for every word row, so
         // a green gate took a quarter of an hour; the set is the same check in
-        // one pass (owner report, the QPC rendering audit).
+        // one pass (owner report, 10.5: the QPC rendering audit).
         val meanings = HashSet<String>(200_000)
         connection.each("SELECT ayah_number, position, language FROM word_meaning") { rs ->
             meanings += "${rs.getInt(1)}:${rs.getInt(2)}:${rs.getString(3)}"

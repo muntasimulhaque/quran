@@ -89,8 +89,8 @@ fun TranslationBody(
     val mix = scriptMix(runs)
     // A block whose only Arabic is the Prophet's ligature draws it at the
     // body's own size, so the air it needs is the body's: the full inline
-    // Arabic air lifted every line of the paragraph by a third, which read
-    // as double spacing (owner report, this build).
+    // Arabic air lifted every line of the paragraph by a third, which read as
+    // double spacing (owner report, 16.6).
     val line = lineHeightFor(
         mix = mix,
         latinLine = lineSp,
@@ -122,9 +122,10 @@ fun TranslationBody(
  *
  * Arabic draws its diacritics above and its descenders below letters, so an
  * Arabic paragraph needs more air than a Latin one. The mistake this fixes
- * (owner report) was giving a whole Latin paragraph the Arabic paragraph's
- * air because one quotation appeared in it: every line of an English tafsir
- * paragraph breathed at the all-Arabic block's line for one inline word.
+ * (owner report, 13.3) was giving a whole Latin paragraph the Arabic
+ * paragraph's air because one quotation appeared in it: every line of an
+ * English tafsir paragraph breathed at the all-Arabic block's line for one
+ * inline word.
  *
  * The two ratios are grounded in the sources' own glyphs, not in taste.
  * Kitab's ink in the tafsir's Arabic-only paragraphs needs 1.51 em at the

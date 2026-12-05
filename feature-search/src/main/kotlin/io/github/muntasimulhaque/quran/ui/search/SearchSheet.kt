@@ -109,7 +109,7 @@ private val SearchSourcesSaver: Saver<SearchSources, List<Boolean>> = Saver(
  * The search sheet: one field, no modes, everything the reader has turned on.
  * Results are computed on a worker thread from index columns, one search per
  * settled query, so the first query and the hundredth cost the same and a new
- * one cancels the one before it (owner report).
+ * one cancels the one before it (owner report, 3.4).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -337,10 +337,10 @@ fun SearchSheet(
 
     /*
      * The tafsir is the one source too big to read per keystroke, so the app
-     * keeps a folded copy of the enabled packs in memory and builds it when
-     * the sheet opens rather than inside the reader's first query: opening the
+     * keeps a folded copy of the enabled packs in memory and builds it when the
+     * sheet opens rather than inside the reader's first query: opening the
      * sheet is the moment they have said they mean to search, and the build
-     * then happens while the field is still empty (owner report).
+     * then happens while the field is still empty (owner report, 3.4).
      */
     LaunchedEffect(content, tafsirPacks) {
         content.warmTafsir(tafsirPacks)

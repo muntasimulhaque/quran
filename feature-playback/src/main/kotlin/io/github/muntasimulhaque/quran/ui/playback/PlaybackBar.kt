@@ -122,13 +122,13 @@ import io.github.muntasimulhaque.quran.uikit.R as UiKitR
  * The pill is also where its popup hangs. A menu takes the shape of the anchor
  * it is given, and an anchor on the word the reader touched stood the reciter
  * chooser at one end of the capsule and the listening menu at the other (owner
- * report): two popups in two places on one control. So the capsule holds the
- * menu, from one anchor on its own center. The merged panel is taller than the
- * two menus were apart, so the popup caps itself to the window's safe band
- * and scrolls what does not fit. It takes the whole band when the ground
- * above the capsule cannot hold it, so the pace and the ending are not hidden
- * behind a scroll the window did not need, and the anchor stands on the
- * capsule's whole measure without ever deciding it.
+ * report, 9.4): two popups in two places on one control. So the capsule holds
+ * the menu, from one anchor on its own center. The merged panel is taller than
+ * the two menus were apart, so the popup caps itself to the window's safe band
+ * and scrolls what does not fit. It takes the whole band when the ground above
+ * the capsule cannot hold it, so the pace and the ending are not hidden behind
+ * a scroll the window did not need, and the anchor stands on the capsule's
+ * whole measure without ever deciding it.
  *
  * **The panel is the reader's, not the pill's** (owner decision, 1.8,
  * overriding 9.7). It used to belong to the pill that opened it and closed
@@ -184,10 +184,10 @@ fun PlaybackBar(
      */
     ayahInSurah: Int? = null,
     /**
-     * The pending surah's name and size, said while its package downloads
-     * on its own, whichever door asked for it: a download always names the
-     * surah that is arriving. A reader who cannot tell what is being fetched
-     * cannot tell whether it is the surah they wanted (owner report).
+     * The pending surah's name and size, said while its package downloads on
+     * its own, whichever door asked for it: a download always names the surah
+     * that is arriving. A reader who cannot tell what is being fetched cannot
+     * tell whether it is the surah they wanted (owner report, 9.4).
      */
     pendingAudio: String? = null,
     /** The reader's pace, drawn in the panel and read back on the pill when it is not 1x. */
@@ -477,13 +477,12 @@ fun PlaybackBar(
                     }
                 }
             }
-            // The progress is the app's one download line, drawn by hand
-            // like every other shape on the page and shared with the offer
-            // bar, so one download reads the same whichever pill asked for it
-            // (owner decision). It stands in the room the capsule keeps under
-            // its row, so it never crosses a control's press shape, and its
-            // measure is the capsule's, which the words and not the percent
-            // decide.
+            // The progress is the app's one download line, drawn by hand like
+            // every other shape on the page and shared with the offer bar, so
+            // one download reads the same whichever pill asked for it (owner
+            // decision, 9.4). It stands in the room the capsule keeps under its
+            // row, so it never crosses a control's press shape, and its measure
+            // is the capsule's, which the words and not the percent decide.
             if (progress != null) {
                 Box(Modifier.matchParentSize()) {
                     DownloadLine(
@@ -504,8 +503,8 @@ fun PlaybackBar(
             }
             // The popup's anchor stands on the capsule's measure without ever
             // deciding it: a menu wider than the pill still hangs from the
-            // pill's own middle (owner report). The anchor is always on the
-            // page, so it is measured before a menu is asked for, and the
+            // pill's own middle (owner report, 13.2). The anchor is always on
+            // the page, so it is measured before a menu is asked for, and the
             // popup itself is composed only while one is open.
             Box(Modifier.matchParentSize()) {
                 PillMenuAnchor { anchor ->

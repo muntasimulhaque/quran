@@ -104,7 +104,7 @@ class BrowseCenteringTest {
     fun theJuzListOpensOnTheReadersJuzInTheMiddle() {
         openBrowse()
         // Maryam 19:1 sits in Juz 16 (which begins at Al-Kahf 18:75), so the
-        // Juz tab opens the same way the Surahs tab does (owner decision).
+        // Juz tab opens the same way the Surahs tab does (owner decision, 4.4).
         compose.onNodeWithText("Juz").performClick()
         compose.waitUntil(timeoutMillis = 15_000) {
             val rows = compose.onAllNodesWithTag("juz-row-16", useUnmergedTree = true)

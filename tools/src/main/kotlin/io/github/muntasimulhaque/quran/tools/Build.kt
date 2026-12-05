@@ -243,7 +243,8 @@ class Build(private val root: File) {
      * The list is derived from the word list, not from Tanzil: 37:130 has four
      * words in both the QPC print and Tanzil, but the word list and the
      * recitation keep "إِلۡ يَاسِين" as one word. The old text merged that
-     * name; the QPC export split it (owner report, the QPC rebuild audit).
+     * name; the QPC export split it (owner report, 10.4: the QPC rebuild
+     * audit).
      */
     private fun mergeQpcWords(words: List<Word>): List<Word> {
         val out = words.toMutableList()
@@ -854,10 +855,9 @@ class Build(private val root: File) {
 
     /**
      * The facts a maintainer reads from the database itself. [drawnWords] is
-     * the words the reading draws, not the rows of the `word` table: the
-     * table keeps one marker row per ayah, and a count that included them
-     * made `meta.words` read 6,236, the same as the ayahs (owner report, the
-     * audit).
+     * the words the reading draws, not the rows of the `word` table: the table
+     * keeps one marker row per ayah, and a count that included them made
+     * `meta.words` read 6,236, the same as the ayahs (owner report, 19.6).
      */
     private fun insertMeta(connection: Connection, manifest: Manifest, drawnWords: Int) {
         connection.prepareStatement("INSERT INTO meta(key, value) VALUES(?, ?)").use { statement ->
@@ -1024,7 +1024,7 @@ class Build(private val root: File) {
                     if (word.marker) continue
                     // The lists include the ayah number as a row of their own.
                     // The reading draws that number itself; a marker text must
-                    // never become a word's gloss (owner report, 37:130).
+                    // never become a word's gloss (owner report, 10.4: 37:130).
                     val meaning = meaningAt(list, word)
                     if (meaning.isBlank()) continue
                     if (markerMeaning.matches(meaning.trim())) continue

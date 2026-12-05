@@ -36,10 +36,10 @@ import org.junit.runner.RunWith
  * The reading's switches and the packs behind them are one row each.
  *
  * The hub used to carry a switch and, four rows below it, a separate page for
- * the same thing, which read as two controls for one decision (owner report).
- * Each switch now carries the chevron that opens its own list, so the
- * translation's row is the translation's door. This test turns the
- * translation off at its switch and opens its list from the same row.
+ * the same thing, which read as two controls for one decision (owner report,
+ * 3.4). Each switch now carries the chevron that opens its own list, so the
+ * translation's row is the translation's door. This test turns the translation
+ * off at its switch and opens its list from the same row.
  *
  * The page the row opens carries the same switch at its top, so the reader who
  * tapped the words to flip it finds the switch they meant, and the two are one

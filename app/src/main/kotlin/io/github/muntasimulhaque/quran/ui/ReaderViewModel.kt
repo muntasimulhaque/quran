@@ -282,8 +282,8 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
      * cache carries the two caches and the library generation they were read
      * under, so anything that shapes a row clears it in one call:
      * [clearRowCache]. A row cached under one language and read back under
-     * another put the Bangla translation in an English Font size sample
-     * (owner report).
+     * another put the Bangla translation in an English Font size sample (owner
+     * report, 4.4).
      */
     private val rowsCache = ReadingRowsCache(
         database = { library.database },
@@ -550,10 +550,10 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
-     * The surah and the ayah inside it for a running number, from the index
-     * the library already built. It is a list's first frame: the database's
-     * own labels arrive on a worker, and a row drawn before them must not
-     * call the running number an ayah of its surah (owner report, the audit).
+     * The surah and the ayah inside it for a running number, from the index the
+     * library already built. It is a list's first frame: the database's own
+     * labels arrive on a worker, and a row drawn before them must not call the
+     * running number an ayah of its surah (owner report, 19.6).
      */
     fun ayahPlace(number: Int): Pair<Surah, Int>? {
         val surah = surahOf(number) ?: return null
@@ -669,9 +669,9 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
-     * Opens one ayah for reading. A tap on the daily reminder asks for a
-     * verse to read, and the place is written down the same way any other
-     * jump writes it (owner decision, 30).
+     * Opens one ayah for reading. A tap on the daily reminder asks for a verse
+     * to read, and the place is written down the same way any other jump writes
+     * it (owner decision, 2.1).
      */
     fun jumpToAyahInReading(ayah: Int) {
         jumpToAyah(ayah.coerceIn(1, 6236))
@@ -803,12 +803,12 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
      * What happens at the end of the audio: the ayah again, the surah again,
      * or the next surah.
      *
-     * One setter for all three, because they are one answer and the plan
-     * behind them keeps at most one on (owner decision). Turning one
-     * on leaves the other two off, so a reader can never be waiting for a
-     * surah that a repeating one will never end. The continuation is the
-     * reader's word for the packages that follow, and it still announces
-     * itself on the pill with its size and a cancel (owner decision).
+     * One setter for all three, because they are one answer and the plan behind
+     * them keeps at most one on (owner decision, 3.4). Turning one on leaves
+     * the other two off, so a reader can never be waiting for a surah that a
+     * repeating one will never end. The continuation is the reader's word for
+     * the packages that follow, and it still announces itself on the pill with
+     * its size and a cancel (owner decision, 3.4).
      */
     fun setEndOfAudio(choice: EndOfAudio) {
         settings = settings.copy(endOfAudio = choice)
@@ -837,8 +837,8 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     fun setDailyAyah(enabled: Boolean, onPermission: () -> Unit) {
         if (enabled) onPermission()
         // Setting the reminder is the reader's answer to the one-time offer,
-        // whether they turned it on or off here; the card must not return
-        // after it (owner report, the audit).
+        // whether they turned it on or off here; the card must not return after
+        // it (owner report, 19.6).
         settings = settings.copy(dailyAyah = enabled, reminderAnswered = true)
         viewModelScope.launch {
             settingsStore.setDailyAyah(enabled)

@@ -14,12 +14,12 @@ import java.text.Normalizer
  *
  * The two shapes differ in one place: the QPC print writes the alef maksura
  * base as a dotless beh (U+066E), and its small waw and small yeh (U+06E5,
- * U+06E6) stand for a pronoun or a silent letter. The search folds the
- * dotless beh to the yeh a reader types and skips the small letters a reader
- * does not write, while the skeleton keeps the printed letters so the audit
- * can report the print's own spelling as a print variant. A reader who types
- * "هدى" must find "هَدَٮٰكُم", and "داود" must find "دَاوُۥدَ"
- * (owner report, the QPC rebuild audit).
+ * U+06E6) stand for a pronoun or a silent letter. The search folds the dotless
+ * beh to the yeh a reader types and skips the small letters a reader does not
+ * write, while the skeleton keeps the printed letters so the audit can report
+ * the print's own spelling as a print variant. A reader who types "هدى" must
+ * find "هَدَٮٰكُم", and "داود" must find "دَاوُۥدَ" (owner report, 10.4: the
+ * QPC rebuild audit).
  */
 object Arabic {
 
@@ -196,9 +196,9 @@ object Arabic {
             val isLetter = type == Character.OTHER_LETTER.toInt() ||
                 type == Character.UPPERCASE_LETTER.toInt() ||
                 type == Character.LOWERCASE_LETTER.toInt() ||
-                // The QPC print's small waw and small yeh are modifier
-                // letters; the skeleton is the audit's letter comparator,
-                // so it must keep them (owner report, the QPC rebuild audit).
+                // The QPC print's small waw and small yeh are modifier letters;
+                // the skeleton is the audit's letter comparator, so it must
+                // keep them (owner report, 10.4: the QPC rebuild audit).
                 type == Character.MODIFIER_LETTER.toInt()
             if (isLetter) out.appendCodePoint(folded)
         }
@@ -279,16 +279,16 @@ object Arabic {
      * The recall shape: the search shape with the long vowels and the hamza
      * seat removed.
      *
-     * The exact index asks for the print's own letters, and the print writes
-     * a long vowel in ways a reader does not type: the superscript alef
+     * The exact index asks for the print's own letters, and the print writes a
+     * long vowel in ways a reader does not type: the superscript alef
      * (`U+0670`), the small waw and yeh (`U+06E5`, `U+06E6`), the dotless
      * alef-maksura base (`U+066E`), and the hamza seat (`U+0621`). The search
      * shape keeps some of those, so a reader typing "الصلاة" did not meet
-     * "الصلوة", and "القرآن" did not meet "القرءان" (owner report, the
-     * audit). Removing the long vowels (alef, waw, yeh) and the hamza seat
-     * from both sides lets those spellings meet without touching a letter of
-     * the text. It is broader than the exact shape, so the app asks it only
-     * when the exact index names no ayah at all (owner decision, 19.7).
+     * "الصلوة", and "القرآن" did not meet "القرءان" (owner report, 19.6).
+     * Removing the long vowels (alef, waw, yeh) and the hamza seat from both
+     * sides lets those spellings meet without touching a letter of the text. It
+     * is broader than the exact shape, so the app asks it only when the exact
+     * index names no ayah at all (owner decision, 19.7).
      *
      * The input is the stored search shape, already normalized; a raw text is
      * passed through [normalizeForSearch] first by the caller.

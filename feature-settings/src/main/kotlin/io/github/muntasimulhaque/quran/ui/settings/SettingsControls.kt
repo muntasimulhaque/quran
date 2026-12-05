@@ -52,9 +52,9 @@ import io.github.muntasimulhaque.quran.ui.theme.rememberHafs
 
 /**
  * The three grounds, as swatches: Light, Dark, and System, which follows the
- * phone's own day and night. The ring stands on the stored choice, the same
- * as every other single choice in the sheet: tapping System rings System,
- * and Light and Dark carry no ring while it is chosen (owner decision). The
+ * phone's own day and night. The ring stands on the stored choice, the same as
+ * every other single choice in the sheet: tapping System rings System, and
+ * Light and Dark carry no ring while it is chosen (owner decision, 6.1). The
  * phone following underneath is used only where the colors are picked, never
  * for any mark or label here.
  */
@@ -120,13 +120,12 @@ fun ThemeRow(
  * industry uses for "follow the system" and the one thing a single filled
  * circle cannot say (owner decision, 6.0).
  *
- * The chosen swatch wears its halo outside the fill, with a gap: a ring on
- * the fill's own edge read as a border and ate the page's color where the eye
- * looks for it, and a ring around the fill reads as the choice (owner report).
- * The edge is the app's control boundary, not a hairline: it clears 3:1 on
- * the page and on the sheet, so a pale page on a pale sheet and a dark page
- * on a dark sheet both keep their circle (owner report; measured again in
- * the consistency audit).
+ * The chosen swatch wears its halo outside the fill, with a gap: a ring on the
+ * fill's own edge read as a border and ate the page's color where the eye looks
+ * for it, and a ring around the fill reads as the choice (owner report, 6.0).
+ * The edge is the app's control boundary, not a hairline: it clears 3:1 on the
+ * page and on the sheet, so a pale page on a pale sheet and a dark page on a
+ * dark sheet both keep their circle (owner report, 16.4; measured again).
  *
  * **The press is the circle** (owner report, 19.1). Material's own
  * indication draws on the selectable's box, which here is the swatch, its name

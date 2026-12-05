@@ -20,8 +20,8 @@ import org.junit.runner.RunWith
  *
  * The card was one centered plaque, which put a four-line translation on a
  * ragged axis with no straight edge to return the eye to; before that, four
- * alignments met with the labels alternating too (owner report). The rule now
- * is what the reading itself does: the ayah stands at the right, because
+ * alignments met with the labels alternating too (owner report, 12.5). The rule
+ * now is what the reading itself does: the ayah stands at the right, because
  * Arabic is read from the right; its translation begins at the start, because
  * English and Bangla are read from the left; and the card's labels, which
  * belong to neither body, stand on the center (owner decision, 12.5).

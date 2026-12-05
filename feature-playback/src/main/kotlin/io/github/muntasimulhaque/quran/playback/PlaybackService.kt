@@ -30,7 +30,7 @@ import java.util.Locale
  * `ExoPlayer` method and not one the `Player` interface a `MediaController`
  * speaks carries. It therefore travels as a custom session command that the
  * session advertises to the controller on connect, and answers in
- * `onCustomCommand` (owner decision).
+ * `onCustomCommand` (owner decision, 4.2).
  *
  * A word's own voice is not here at all: one word is its own file on the
  * reader's own sample player, which no session and no notification carry, so

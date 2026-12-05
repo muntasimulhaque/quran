@@ -146,9 +146,9 @@ class DailyReminderTest {
     /**
      * The regression this class was missing. An inexact alarm can be delivered
      * hours after its moment, so a launch after the reader's minute arms
-     * tomorrow while today's alarm is still pending. The sweep around that
-     * arm must leave today where it is: cancelling it is the reminder that
-     * only arrived when the app was opened (owner report).
+     * tomorrow while today's alarm is still pending. The sweep around that arm
+     * must leave today where it is: cancelling it is the reminder that only
+     * arrived when the app was opened (owner report, 1.5).
      *
      * The moments are three days ahead so both alarms are genuinely owed and
      * the platform has nothing to deliver while the records are counted.
@@ -231,7 +231,7 @@ class DailyReminderTest {
         )
         assertTrue(
             "USE_EXACT_ALARM must never be declared: Play accepts it for an alarm clock or a " +
-                "calendar only, and rejected 3.9 for it (owner decision)",
+                "calendar only, and rejected 3.9 for it (owner decision, 3.9)",
             !requested.contains("android.permission.USE_EXACT_ALARM"),
         )
         assertEquals(

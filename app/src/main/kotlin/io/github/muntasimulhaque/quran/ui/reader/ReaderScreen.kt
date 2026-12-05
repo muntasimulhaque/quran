@@ -213,12 +213,12 @@ fun ReaderScreen(
     // either surface, and the reading's Snackbar is behind the Browse sheet
     // when the reader is still standing in it (owner decision, 14.7).
     var pendingRemoveUndoable by remember { mutableStateOf(true) }
-    // The open sheet survives the window, not only the composition: a change
-    // of language recreates the Activity, and a sheet kept in plain `remember`
+    // The open sheet survives the window, not only the composition: a change of
+    // language recreates the Activity, and a sheet kept in plain `remember`
     // closed with the old window while the reader was still in it. The reader
     // chose a language from the Language page and was returned to the reading;
     // the sheet is written into the saved state, so the choice is answered
-    // where it was made (owner decision, 21).
+    // where it was made (owner decision, 1.2 of the pre-release line).
     var sheet by rememberSaveable { mutableStateOf(ReaderSheet.None) }
     // The settings page a door outside Settings asked for. The word meanings'
     // door and the ayah card's tafsir offer name a pack, so they land on the
@@ -317,8 +317,8 @@ fun ReaderScreen(
     var sharing by remember { mutableStateOf<ShareCard?>(null) }
     var capturing by remember { mutableStateOf(false) }
     // The width the share sheet measured and chose for this card. The door
-    // hands it back here, and the capture draws that one card: the preview
-    // and the picture are never two shapes (owner decision, this version).
+    // hands it back here, and the capture draws that one card: the preview and
+    // the picture are never two shapes (owner decision, 14.2).
     var captureWidth by remember { mutableStateOf(ShareCardWidths.first()) }
 
     /** Opens a sheet from the reading and forgets any stale state it held. */
@@ -633,10 +633,10 @@ fun ReaderScreen(
     /**
      * The picture could not be made or handed out: the words go instead, and
      * the reader is told why. The sheet closes before the sentence so the
-     * snackbar is not behind another window, which is the rule
-     * [sharePlainText] already keeps when nothing can receive a share (owner
-     * decision, this version: a tap on Share image that silently posted the
-     * words looked like the picture had been sent).
+     * snackbar is not behind another window, which is the rule [sharePlainText]
+     * already keeps when nothing can receive a share (owner decision, 14.2: a
+     * tap on Share image that silently posted the words looked like the picture
+     * had been sent).
      */
     fun shareWordsInsteadOfPicture(text: String) {
         sharing = null

@@ -32,13 +32,13 @@ private val AnchorLine = 1.dp
  * edge as the line they drop from.
  *
  * The anchor and the popup are one measure on purpose, and the anchor is read
- * back to the caller so the popup is placed from the anchor's own place and
- * not from whatever the library would take from a box it cannot see the
- * bounds of (owner report). It draws nothing and takes one hairline of room,
- * because a box with no height has no bounds to read: a zero-height anchor
- * stands every popup at the window's own edge instead of the capsule's center.
- * The playing capsule and the offer bar both stand it, so the menu opens from
- * the same place wherever it is asked.
+ * back to the caller so the popup is placed from the anchor's own place and not
+ * from whatever the library would take from a box it cannot see the bounds of
+ * (owner report, 9.9). It draws nothing and takes one hairline of room, because
+ * a box with no height has no bounds to read: a zero-height anchor stands every
+ * popup at the window's own edge instead of the capsule's center. The playing
+ * capsule and the offer bar both stand it, so the menu opens from the same
+ * place wherever it is asked.
  */
 @Composable
 internal fun PillMenuAnchor(content: @Composable (anchor: IntRect) -> Unit) {

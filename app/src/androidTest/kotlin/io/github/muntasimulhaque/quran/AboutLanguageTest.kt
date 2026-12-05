@@ -32,8 +32,8 @@ import java.util.Locale
  * About speaks the reader's own language to the end of the page.
  *
  * The page used to name the core text "Quran text" and print every pack's
- * credit and license from the English catalog beside its Bangla labels, and
- * the version wore Latin digits (owner report). This opens it in a Bangla
+ * credit and license from the English catalog beside its Bangla labels, and the
+ * version wore Latin digits (owner report, 8.7). This opens it in a Bangla
  * interface and reads the version, the core pack's own name, and its credit
  * back in Bangla.
  */

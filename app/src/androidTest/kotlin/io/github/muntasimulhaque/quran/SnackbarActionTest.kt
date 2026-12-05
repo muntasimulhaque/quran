@@ -29,8 +29,8 @@ import org.junit.runner.RunWith
  *
  * The bar used to borrow Material's bare action text, so the only word that
  * acted on the sentence was the one word on the page without a shape. The
- * action is the app's `TextButton` now, with the same 36 dp pill and 48 dp target as
- * every other action (owner decision, the consistency audit).
+ * action is the app's `TextButton` now, with the same 36 dp pill and 48 dp
+ * target as every other action (owner decision, 16.4).
  *
  * A finger ends a sentence by touching anywhere but on it. A screen reader
  * has no finger, and Material's host already answers that reader with a

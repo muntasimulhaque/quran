@@ -23,8 +23,8 @@ import org.junit.runner.RunWith
  *
  * Save and Note are two marks and the row keeps them apart: a note brings its
  * ayah into Saved and never presses Save, so the pill lights one and not the
- * other, and one tap of Save on a note-only ayah marks it rather than asking
- * to take away a keep the reader never made (owner report).
+ * other, and one tap of Save on a note-only ayah marks it rather than asking to
+ * take away a keep the reader never made (owner report, 3.6).
  */
 @RunWith(AndroidJUnit4::class)
 class SavedStoreTest {
@@ -181,10 +181,9 @@ class SavedStoreTest {
     }
 
     /**
-     * A note the reader erased takes the keep it made with it: nothing else
-     * is holding that ayah in Saved, and a row with no note and no mark of
-     * their own is a row nothing on the pill could ever explain (owner
-     * report).
+     * A note the reader erased takes the keep it made with it: nothing else is
+     * holding that ayah in Saved, and a row with no note and no mark of their
+     * own is a row nothing on the pill could ever explain (owner report, 3.6).
      */
     @Test
     fun aClearedNoteOnANoteOnlyAyahLeavesNothingBehind() = runBlocking {

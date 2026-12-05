@@ -20,14 +20,14 @@ package io.github.muntasimulhaque.quran.core
  * sees them.
  *
  * Upward is always kept, whatever the list's place: every sheet in the app
- * opens fully expanded, so an upward pull has no sheet left to expand and
- * only ever bounced the sheet on its top anchor (owner report). Downward
- * keeps the gesture's own rule, so pulling down to close still works. The
- * bounce itself was the library's, and the pinned Material3 1.5 physics now
- * clamps every settle step between the anchors, so the energy dies rather
- * than bouncing; the rule stays anyway, because a sheet that is already
- * whole has nothing to expand into and the gesture should belong to the
- * list before it belongs to the sheet.
+ * opens fully expanded, so an upward pull has no sheet left to expand and only
+ * ever bounced the sheet on its top anchor (owner report, 6.1). Downward keeps
+ * the gesture's own rule, so pulling down to close still works. The bounce
+ * itself was the library's, and the pinned Material3 1.5 physics now clamps
+ * every settle step between the anchors, so the energy dies rather than
+ * bouncing; the rule stays anyway, because a sheet that is already whole has
+ * nothing to expand into and the gesture should belong to the list before it
+ * belongs to the sheet.
  */
 class SheetDragPolicy {
 
@@ -63,8 +63,8 @@ class SheetDragPolicy {
 
     /**
      * What of the leftover scroll this policy keeps, in pixels. Upward
-     * (negative) is always kept: a fully open sheet has nowhere to expand
-     * to, and the energy only bounced it (owner report). Downward keeps the
+     * (negative) is always kept: a fully open sheet has nowhere to expand to,
+     * and the energy only bounced it (owner report, 6.1). Downward keeps the
      * gesture's own rule, so a pull that started at the top still closes.
      */
     fun leftoverScroll(available: Float): Float =

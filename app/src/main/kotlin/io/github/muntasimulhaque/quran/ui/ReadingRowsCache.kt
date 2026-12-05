@@ -22,9 +22,9 @@ import java.util.LinkedHashMap
  *
  * Everything it answers is shaped by three things the caller owns: the open
  * library, the translation packs the reader has on, and the reader's own
- * language. Anything that changes one of them clears the cache through
- * [clear]: a row cached under one language and read back under another put
- * the Bangla translation in an English Font size sample (owner report).
+ * language. Anything that changes one of them clears the cache through [clear]:
+ * a row cached under one language and read back under another put the Bangla
+ * translation in an English Font size sample (owner report, 6.6).
  */
 internal class ReadingRowsCache(
     /** The open library, or null while it is turning over. */

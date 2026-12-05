@@ -101,14 +101,14 @@ fun scriptMix(runs: List<TextRun>): ScriptMix {
  * True when the only Arabic letters a block carries are the Prophet's
  * ligature.
  *
- * The ligature is Arabic to the splitter, so a paragraph of English with one
- * ﷺ in it is [ScriptMix.MIXED] and used to take the mixed paragraph's air:
- * at the default tafsir size that lifted every line of the paragraph from
- * 23.8 dp to 32.4, which a reader sees as double spacing. The ligature is
- * not a quotation. It is drawn at the block's own size, not at the inline
- * Arabic size, and in Kitab its ink measures 0.98 of the em, well inside the
- * Latin line's 1.485. A block whose only Arabic is this symbol therefore
- * needs the Latin line and no more (owner report, this build).
+ * The ligature is Arabic to the splitter, so a paragraph of English with one ﷺ
+ * in it is [ScriptMix.MIXED] and used to take the mixed paragraph's air: at the
+ * default tafsir size that lifted every line of the paragraph from 23.8 dp to
+ * 32.4, which a reader sees as double spacing. The ligature is not a quotation.
+ * It is drawn at the block's own size, not at the inline Arabic size, and in
+ * Kitab its ink measures 0.98 of the em, well inside the Latin line's 1.485. A
+ * block whose only Arabic is this symbol therefore needs the Latin line and no
+ * more (owner report, 16.6).
  */
 fun isHonorificOnly(runs: List<TextRun>): Boolean {
     var found = false

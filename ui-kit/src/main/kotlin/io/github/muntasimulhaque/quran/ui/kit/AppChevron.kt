@@ -14,11 +14,11 @@ import io.github.muntasimulhaque.quran.ui.glyph.IconGlyph
  * What a chevron means, so its angle is a decision and never a number at the
  * call site.
  *
- * [Expand] is the one turn that changes: down while the content is hidden,
- * up once it is shown. [Next] points the way a page goes, to the right in a
- * left-to-right interface, and [Back] points the way it came. A row that
- * opens another page must not borrow [Expand]'s down arrow (owner decision,
- * the consistency audit: the search results did).
+ * [Expand] is the one turn that changes: down while the content is hidden, up
+ * once it is shown. [Next] points the way a page goes, to the right in a
+ * left-to-right interface, and [Back] points the way it came. A row that opens
+ * another page must not borrow [Expand]'s down arrow (owner decision, 16.4: the
+ * search results did).
  */
 enum class ChevronRole { Expand, Back, Next }
 

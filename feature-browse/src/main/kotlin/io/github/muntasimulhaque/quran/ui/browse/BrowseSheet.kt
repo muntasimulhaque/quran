@@ -64,15 +64,15 @@ import kotlinx.coroutines.withContext
  * reading, and everything they kept. Each list is one line per row and opens
  * the reader exactly where it says. A surah is a door to its own ayahs: the
  * list stays one line per surah, and a tap opens the surah's numbers with the
- * reader's own place marked and in view, so a jump inside a long surah is a
- * tap on a number instead of a scroll, and the surah list is the only list of
- * surahs the sheet needs (owner decision).
+ * reader's own place marked and in view, so a jump inside a long surah is a tap
+ * on a number instead of a scroll, and the surah list is the only list of
+ * surahs the sheet needs (owner decision, 3.4).
  *
  * Four tabs, and every tab was asked for: Surahs and Juz are the Book's own
- * divisions, Saved is the reader's own work, and Last Read is the way back to
- * a place they left. A note is written on a kept ayah, so it lives in Saved
- * with the note previewed under its place, and there is no second list for
- * the same work (owner decision).
+ * divisions, Saved is the reader's own work, and Last Read is the way back to a
+ * place they left. A note is written on a kept ayah, so it lives in Saved with
+ * the note previewed under its place, and there is no second list for the same
+ * work (owner decision, 3.4).
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -130,10 +130,10 @@ fun BrowseSheet(
     var tab by rememberSaveable {
         mutableStateOf(if (startOnLastRead) BrowseTab.LastRead else BrowseTab.Surahs)
     }
-    // The surah whose ayahs are on screen, or null while the tabs are. The
-    // grid is a page inside the sheet, not a second sheet over it: one
-    // window, one scrim, and the phone's back returns to the list it came
-    // from before it leaves the sheet (owner decision).
+    // The surah whose ayahs are on screen, or null while the tabs are. The grid
+    // is a page inside the sheet, not a second sheet over it: one window, one
+    // scrim, and the phone's back returns to the list it came from before it
+    // leaves the sheet (owner decision, 3.4).
     var gridSurah by rememberSaveable { mutableStateOf<Int?>(null) }
     // Each tab keeps its own list state so its place is remembered while the
     // reader moves between tabs, and each list carries a gate so a scroll
@@ -167,12 +167,11 @@ fun BrowseSheet(
     // level, not a place in the Book.
     var surahsCentered by remember { mutableStateOf(false) }
     var juzCentered by remember { mutableStateOf(false) }
-    // The reader's own surah is put in the middle of the Surahs list, the
-    // way the grid puts their ayah in the middle of the numbers: Browse is
-    // a door to the reader's place, and Al-Fatiha is a long walk from
-    // Maryam. The ends of the Book clamp the scroll, so the first surah
-    // stays at the top and the last at the bottom without a special case
-    // (owner decision).
+    // The reader's own surah is put in the middle of the Surahs list, the way
+    // the grid puts their ayah in the middle of the numbers: Browse is a door
+    // to the reader's place, and Al-Fatiha is a long walk from Maryam. The ends
+    // of the Book clamp the scroll, so the first surah stays at the top and the
+    // last at the bottom without a special case (owner decision, 3.4).
     LaunchedEffect(tab, surahs, currentSurah, gridSurah) {
         // The grid covers the list when a saved sheet comes back into it,
         // and a list that is not on the glass has no viewport to be centered
@@ -188,10 +187,10 @@ fun BrowseSheet(
         surahsCentered = true
     }
     // The place the grid marks when it opens: the reader's own ayah when the
-    // surah they opened is the one they are in, and otherwise the newest
-    // place they left in that surah. The current ayah is one place and the
-    // history is around it, so a surah the reader is not in still has a
-    // place of its own (owner report).
+    // surah they opened is the one they are in, and otherwise the newest place
+    // they left in that surah. The current ayah is one place and the history is
+    // around it, so a surah the reader is not in still has a place of its own
+    // (owner report, 3.4).
     fun placeIn(surahNumber: Int): Int? {
         if (currentSurah == surahNumber) return currentAyah
         return lastRead.firstOrNull {
@@ -207,9 +206,9 @@ fun BrowseSheet(
         value = withContext(Dispatchers.IO) { content.juzStarts() }
     }
     // The reader's juz, the way currentSurah is the reader's surah: the last
-    // juz that begins at or before the ayah they are standing on. It is put
-    // in the middle of the Juz list by the same rule as the surah, so the
-    // two divisions of the Book open the same way (owner decision).
+    // juz that begins at or before the ayah they are standing on. It is put in
+    // the middle of the Juz list by the same rule as the surah, so the two
+    // divisions of the Book open the same way (owner decision, 4.4).
     val currentJuz = remember(juzStarts, currentAyah) {
         juzStarts.lastOrNull { it.ayah <= currentAyah }?.juz
     }
@@ -253,11 +252,11 @@ fun BrowseSheet(
         }
     }
 
-    // The first frame of the two lists, before the database's labels land:
-    // the surah and the ayah inside it from the index the reading already
-    // holds, so a row never says "Ayah 262" for 2:255 while it waits (owner
-    // report, the audit). The database's labels replace these when they
-    // arrive, and the two paths read the same names.
+    // The first frame of the two lists, before the database's labels land: the
+    // surah and the ayah inside it from the index the reading already holds, so
+    // a row never says "Ayah 262" for 2:255 while it waits (owner report,
+    // 19.6). The database's labels replace these when they arrive, and the two
+    // paths read the same names.
     val immediate = remember(fallback, saved, lastRead, locale, ayahLabel) {
         (saved.map { it.ayahNumber } + lastRead.map { it.ayahNumber }).distinct()
             .mapNotNull { number ->

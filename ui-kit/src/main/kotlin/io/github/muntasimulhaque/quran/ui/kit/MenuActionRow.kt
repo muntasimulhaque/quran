@@ -41,15 +41,15 @@ import io.github.muntasimulhaque.quran.ui.theme.Space
  * numbers are read from `ChoiceRow` rather than copied, so a later change to
  * the row's rhythm reaches both.
  *
- * The difference is the meaning of the leading column. A choice says which
- * one is kept, with a ring; an action says what the tap will do, with the
- * app's own mark, and it carries no state of its own except for the two
- * actions that are switches. Save and Note are those two: their mark and
- * their word take the accent while they are on, and [state] says the same
- * thing to a screen reader, so a lit mark is never the only way a reader
- * learns that an ayah is kept or noted (owner report). [state] is the
- * caller's: a row whose own word already names the state passes none, and
- * the reader is not told the same thing twice (owner decision, 17.7).
+ * The difference is the meaning of the leading column. A choice says which one
+ * is kept, with a ring; an action says what the tap will do, with the app's own
+ * mark, and it carries no state of its own except for the two actions that are
+ * switches. Save and Note are those two: their mark and their word take the
+ * accent while they are on, and [state] says the same thing to a screen reader,
+ * so a lit mark is never the only way a reader learns that an ayah is kept or
+ * noted (owner report, 17.7). [state] is the caller's: a row whose own word
+ * already names the state passes none, and the reader is not told the same
+ * thing twice (owner decision, 17.7).
  *
  * The press is drawn on the capsule inside the target, never on the target,
  * for the reason every other control in the app gives: the shape the reader

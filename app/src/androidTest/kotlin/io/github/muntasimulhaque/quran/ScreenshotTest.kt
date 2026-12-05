@@ -574,8 +574,8 @@ class ScreenshotTest {
         // 4. Search that reads a reference. The frame is the state a reader
         // meets: the field, the query, and the results, with the sources
         // folded away as the first keystroke folds them (owner decision,
-        // this build). A frame that staged the open source list sold a
-        // screen the app hides.
+        // 16.6). A frame that staged the open source list sold a screen the
+        // app hides.
         revealChrome()
         rule.onNodeWithContentDescription("Search").performClick()
         rule.waitUntil(timeoutMillis = 10_000) {

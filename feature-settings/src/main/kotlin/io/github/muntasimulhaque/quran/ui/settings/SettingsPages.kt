@@ -73,15 +73,14 @@ fun LanguagePage(
 }
 
 /**
- * The appearance page: the three grounds, as one list. Light, Dark, and
- * System, which follows the phone's own day and night. The ring stands on
- * the stored choice (owner decision): with System chosen the ring is on
- * System on every phone, because the ring says what the reader chose and
- * the phone itself says what is on screen.
- * The switch that used to stand under the swatches is gone: System is the
- * third swatch, so following the phone is one tap in the same list as the two
- * fixed grounds, and a reader never reconciles a swatch with a toggle (owner
- * decision, 6.0).
+ * The appearance page: the three grounds, as one list. Light, Dark, and System,
+ * which follows the phone's own day and night. The ring stands on the stored
+ * choice (owner decision, 6.1): with System chosen the ring is on System on
+ * every phone, because the ring says what the reader chose and the phone itself
+ * says what is on screen. The switch that used to stand under the swatches is
+ * gone: System is the third swatch, so following the phone is one tap in the
+ * same list as the two fixed grounds, and a reader never reconciles a swatch
+ * with a toggle (owner decision, 6.0).
  */
 @Composable
 fun AppearancePage(

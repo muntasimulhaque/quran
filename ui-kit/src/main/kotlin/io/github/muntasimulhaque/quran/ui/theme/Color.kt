@@ -47,17 +47,17 @@ val PaperMuted = Color(0xFF5D5A55)
 val PaperHairline = PaperOutline
 
 /**
- * The night ground, and the family that gives up its blue. Night is the
- * page a reader opens before sleep, so its ground is warm: the blue of a
- * conventional dark theme is the short-wavelength light the evening eye is
- * best without, and the cost of leaving it is a warm charcoal that reads as
- * lamplight on old paper rather than as a screen (owner decision). The
- * text, the ink, and the gold were already warm; the ground is a warm
- * charcoal, less brown than the first night page, so the night stands beside
- * the warm white day as the same room dimmed rather than as a different app.
+ * The night ground, and the family that gives up its blue. Night is the page a
+ * reader opens before sleep, so its ground is warm: the blue of a conventional
+ * dark theme is the short-wavelength light the evening eye is best without, and
+ * the cost of leaving it is a warm charcoal that reads as lamplight on old
+ * paper rather than as a screen (owner decision, 7.0). The text, the ink, and
+ * the gold were already warm; the ground is a warm charcoal, less brown than
+ * the first night page, so the night stands beside the warm white day as the
+ * same room dimmed rather than as a different app.
  *
- * The ground is lifted off pure black (owner decision): the reading ink was
- * measured at 14.9:1 on a near black ground, the pairing that blooms on an
+ * The ground is lifted off pure black (owner decision, 7.6): the reading ink
+ * was measured at 14.9:1 on a near black ground, the pairing that blooms on an
  * OLED panel. This ground and the softer page ink below hold the reading at
  * about 10:1 and up, still past every contrast rule, with less halation in a
  * dark room. The sheet keeps its own step above the page, as it was.
@@ -111,17 +111,17 @@ val LapisLight = Color(0xFFA8C2EF)
 
 // Gold is the ornament tone, and it is read: juz, the surah names drawn into
 // the page, and the ornamental name at the head of the reading. It is never a
-// control's color: every control that answers a tap wears Lapis, including
-// the ayah's number (owner decision, the consistency audit). Gold therefore
-// meets the same 4.5:1 rule every other text tone does, on each ground it is
-// drawn on: 4.7:1 on the day page and 9.2:1 on the night page, APCA 70.6 and
-// -65.4, both past the 60 the content grade asks. The day gold was #7A5A12 at
-// L* 40 in the orange sector, and it read as bronze-brown beside the blue the
-// app acts in; 21.2 lifts it to L* 47 and the gold sector, the same move the
-// night gold already made, so the ornament reads as old gold rather than as a
-// fifth brown, and it spends for that lift contrast the floors never needed:
-// 6.0:1 comes down to 4.7:1, still past 4.5, and the perceptual grade holds
-// at 70.6 (owner decision, 21.2).
+// control's color: every control that answers a tap wears Lapis, including the
+// ayah's number (owner decision, 16.4). Gold therefore meets the same 4.5:1
+// rule every other text tone does, on each ground it is drawn on: 4.7:1 on the
+// day page and 9.2:1 on the night page, APCA 70.6 and -65.4, both past the 60
+// the content grade asks. The day gold was #7A5A12 at L* 40 in the orange
+// sector, and it read as bronze-brown beside the blue the app acts in; 21.2
+// lifts it to L* 47 and the gold sector, the same move the night gold already
+// made, so the ornament reads as old gold rather than as a fifth brown, and it
+// spends for that lift contrast the floors never needed: 6.0:1 comes down to
+// 4.7:1, still past 4.5, and the perceptual grade holds at 70.6 (owner
+// decision, 21.2).
 //
 // The night gold is the light honey this page needs: the first #C09A50
 // measured APCA -50 on the night ground, the one ornament tone under the

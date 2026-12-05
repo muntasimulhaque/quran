@@ -50,13 +50,13 @@ data class ReadPlace(
  *   reference, the daily ayah, or the app opening on the stored place. It
  *   joins a reading it lands inside, or the ayah right beside one, because
  *   arriving at the next ayah after a reading is carrying on rather than a
- *   new start (owner decision). Anywhere else it starts a new reading, so a
- *   reader who has read Baqarah 34 to 120 and then reads Baqarah 255 keeps
- *   both places: the 34 to 120 reading and the 255 reading.
+ *   new start (owner decision, 7.8). Anywhere else it starts a new reading,
+ *   so a reader who has read Baqarah 34 to 120 and then reads Baqarah 255
+ *   keeps both places: the 34 to 120 reading and the 255 reading.
  *
- * The row shows the latest ayah alone, the place the reader was last at
- * (owner decision). The covered stretch is never shown; it exists only to
- * decide whether the next visit is the same reading.
+ * The row shows the latest ayah alone, the place the reader was last at (owner
+ * decision, 7.8). The covered stretch is never shown; it exists only to decide
+ * whether the next visit is the same reading.
  *
  * The list is capped, so a reader who moves around the Book keeps the recent
  * readings and not a log that grows without end.

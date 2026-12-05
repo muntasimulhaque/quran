@@ -50,12 +50,12 @@ import org.junit.runner.RunWith
  * whole-verse tap was half a solution, because the page has almost no room
  * left for a tap that means something else).
  *
- * The deeper door always stands in the menu. Without a pack it opens the
- * offer that names the language, the pack, and the size, rather than hiding
- * the reader's question. The two marked rows say the truth of their own mark:
- * a note keeps its ayah in Saved and never presses Save, one tap of Save then
+ * The deeper door always stands in the menu. Without a pack it opens the offer
+ * that names the language, the pack, and the size, rather than hiding the
+ * reader's question. The two marked rows say the truth of their own mark: a
+ * note keeps its ayah in Saved and never presses Save, one tap of Save then
  * lights both because the reader has now pressed Save, and the second tap asks
- * before it takes the note with it (owner report).
+ * before it takes the note with it (owner report, 16.7).
  *
  * The library is prepared before the activity starts, the order a reader
  * creates it in, and the door is the only thing the test touches.

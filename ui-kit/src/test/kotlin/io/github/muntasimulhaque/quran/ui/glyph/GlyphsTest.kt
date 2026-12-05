@@ -18,8 +18,8 @@ import kotlin.math.sin
  * sizes. Every one of those was two answers before the grid: the top bar drew a
  * magnifier half again the area of the list beside it, the strokes ran from
  * 0.06 to 0.13 of the box, and the same Play was drawn at 19 dp and 20 dp
- * (owner report). The numbers live in [Glyphs], so this is the only place they
- * can be read without a screen.
+ * (owner report, 11.5). The numbers live in [Glyphs], so this is the only place
+ * they can be read without a screen.
  *
  * The ink box is the drawing's geometry with the stroke on it: a round tip and
  * a round join both add their half stroke, and a filled shape ends at its
@@ -82,12 +82,12 @@ class GlyphsTest {
     fun theSettingsMarkIsTwoRailsAndTwoHandles() {
         val shapes = Glyphs.of(Icon.Settings)
         // The mark the set carried for Settings until 13.5: two rails across
-        // the landscape keyline and a grip crossing each. A gear was the
-        // set's one filled silhouette of eight fine teeth, and at 24 dp its
-        // teeth closed into a sun; 14.1 redrew the cog and it still read a
-        // flower (owner report, this version). The rails are the set's one
-        // line and the grips are its one filled weight, and the grip is the
-        // part a hand takes hold of (owner decision, this version).
+        // the landscape keyline and a grip crossing each. A gear was the set's
+        // one filled silhouette of eight fine teeth, and at 24 dp its teeth
+        // closed into a sun; 14.1 redrew the cog and it still read a flower
+        // (owner report, 14.2). The rails are the set's one line and the grips
+        // are its one filled weight, and the grip is the part a hand takes hold
+        // of (owner decision, 14.2).
         val rails = shapes.filterIsInstance<GlyphShape.Line>()
         val grips = shapes.filterIsInstance<GlyphShape.Bar>()
         assertEquals("the mark's two rails", 2, rails.size)
@@ -124,7 +124,7 @@ class GlyphsTest {
         val triangle = Glyphs.of(Icon.Play).single() as GlyphShape.Solid
         // A triangle's mass sits left of its box, so a triangle centered by its
         // box reads a step right of the mark beside it. Every set draws the
-        // mass on the axis and lets the box run right (owner decision).
+        // mass on the axis and lets the box run right (owner decision, 11.5).
         val mass = triangle.points.sumOf { it.x.toDouble() } / triangle.points.size
         assertTrue(
             "the play triangle's mass is at $mass, not on the axis",
@@ -175,7 +175,8 @@ class GlyphsTest {
     fun theStrokeHoldsItsWeightAcrossSizes() {
         // One line, 2 dp, wherever a mark is drawn: the unit stroke rises as
         // the box falls, so a 14 dp tick is not a thinner line than a 24 dp
-        // door. This is the rule the check's bar used to break (owner report).
+        // door. This is the rule the check's bar used to break (owner report,
+        // 11.5).
         val sizes = listOf(24f, 22f, 20f, 18f, 14f)
         val strokes = sizes.map { GlyphGrid.strokeFor(it) }
         strokes.zipWithNext().forEach { (big, small) ->

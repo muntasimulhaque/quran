@@ -37,39 +37,39 @@ import java.util.TimeZone
  * Book and, when the reader reads with a translation, its first translation.
  *
  * The reminder is the only thing in the app that has a life outside it, so it
- * is built to be counted, not trusted. It schedules itself with the phone's
- * own batched alarm, the one that needs no special access: the reader picks an
+ * is built to be counted, not trusted. It schedules itself with the phone's own
+ * batched alarm, the one that needs no special access: the reader picks an
  * hour, the ayah arrives around it, and the page says so. The exact alarm and
- * its permission were removed in 23.8 (owner decision): a nudge is not an
- * appointment, and asking a reader to leave the app for a system screen was
- * the one setup step this app had. `USE_EXACT_ALARM` was never declared; Play
+ * its permission were removed in 23.8 (owner decision, 23.8): a nudge is not an
+ * appointment, and asking a reader to leave the app for a system screen was the
+ * one setup step this app had. `USE_EXACT_ALARM` was never declared; Play
  * accepts it for an alarm clock or a calendar, and rejected this app's 3.9
  * build over it. The reminder wears no alarm icon, because an alarm mark
- * standing in every status bar is the reader's own grievance (owner report).
- * Nothing here fetches anything: the ayah is read from the content database
- * that already ships on the device, and the translation from a pack the
- * reader installed themselves.
+ * standing in every status bar is the reader's own grievance (owner report,
+ * 3.9). Nothing here fetches anything: the ayah is read from the content
+ * database that already ships on the device, and the translation from a pack
+ * the reader installed themselves.
  *
  * An alarm is a one-shot, so the next one is armed in the same breath the
- * current one fires, and it is armed *before* the ayah is read: a receiver
- * has seconds to live, a database read is real work, and a process the system
- * takes back mid-read must not also be the reason there is no reminder
- * tomorrow. The alarm is armed only while the reader has the switch on, and is
- * re-armed from the app's own launch too, and from the phone's boot, its own
- * clock or zone change, and the app's own update through
- * [DailyAyahBootReceiver], so a reboot no longer costs a morning. A reader
- * who force-stops the app loses its alarms until the next launch, which is
- * platform law and nothing here can change (owner decision).
+ * current one fires, and it is armed *before* the ayah is read: a receiver has
+ * seconds to live, a database read is real work, and a process the system takes
+ * back mid-read must not also be the reason there is no reminder tomorrow. The
+ * alarm is armed only while the reader has the switch on, and is re-armed from
+ * the app's own launch too, and from the phone's boot, its own clock or zone
+ * change, and the app's own update through [DailyAyahBootReceiver], so a reboot
+ * no longer costs a morning. A reader who force-stops the app loses its alarms
+ * until the next launch, which is platform law and nothing here can change
+ * (owner decision, 3.8).
  *
- * Every alarm is armed under its own day's request code, which is the whole
- * of the launch re-arm. A pending intent is identified by the code as well as
- * by the intent, so an alarm for a moment that has passed and an alarm for
+ * Every alarm is armed under its own day's request code, which is the whole of
+ * the launch re-arm. A pending intent is identified by the code as well as by
+ * the intent, so an alarm for a moment that has passed and an alarm for
  * tomorrow are two different alarms rather than one alarm moved: opening the
  * app in the afternoon can no longer throw away the eight o'clock the phone is
  * still holding, which when only the batched alarm is left is the difference
- * between a reminder that arrived late and a morning with nothing in it
- * (owner report). Re-arming today is still a re-arm, because the same day is
- * the same slot.
+ * between a reminder that arrived late and a morning with nothing in it (owner
+ * report, 3.8). Re-arming today is still a re-arm, because the same day is the
+ * same slot.
  */
 object DailyAyahScheduler {
 
@@ -136,9 +136,9 @@ object DailyAyahScheduler {
      * The alarm is the platform's own batched one, the shape that needs no
      * special access. It can reach a phone that is asleep and can be late; the
      * page says "around" for that reason. The moment is the reader's stored
-     * minute, which is the top of the hour for a time set since 23.8 and may
-     * be a legacy half hour; the arithmetic lives in `core`, and the JVM suite
-     * pins it (owner decision).
+     * minute, which is the top of the hour for a time set since 23.8 and may be
+     * a legacy half hour; the arithmetic lives in `core`, and the JVM suite
+     * pins it (owner decision, 23.8).
      */
     fun apply(context: Context, enabled: Boolean, minuteOfDay: Int) {
         applyAt(
@@ -156,8 +156,8 @@ object DailyAyahScheduler {
      *
      * The sweep around an arm never takes today's slot while it is arming
      * tomorrow: an inexact alarm can be delivered hours late, and a launch
-     * after the reader's minute must not cancel the delivery the phone is
-     * still holding (owner report).
+     * after the reader's minute must not cancel the delivery the phone is still
+     * holding (owner report, 1.5).
      */
     internal fun applyAt(
         context: Context,
@@ -205,10 +205,10 @@ object DailyAyahScheduler {
 
     /**
      * The reminder's re-arm after the phone's own events: a boot, an app
-     * update, a clock change, or a time zone change. An alarm is a one-shot
-     * and a reboot takes it with it, so without this a restart could cost a
-     * morning (owner report); the reader's settings are read fresh and the
-     * alarm is put back exactly as the app's own launch puts it back.
+     * update, a clock change, or a time zone change. An alarm is a one-shot and
+     * a reboot takes it with it, so without this a restart could cost a morning
+     * (owner report, 3.8); the reader's settings are read fresh and the alarm
+     * is put back exactly as the app's own launch puts it back.
      *
      * A receiver has seconds to live, so the work runs on the reminder's own
      * worker scope and [onFinished] is called when it is done, which is what
@@ -434,10 +434,10 @@ internal fun notificationTitle(
 /**
  * The reminder's text, centered. The reading draws Arabic centered on the
  * manuscript page, and a notification that left-aligned it read as English
- * wearing Arabic letters. Center is direction-neutral, so it needs no bidi
- * mark and cannot turn the translation's closing punctuation around. If the
- * system ignores paragraph spans, the text is exactly what it was before
- * this (owner decision).
+ * wearing Arabic letters. Center is direction-neutral, so it needs no bidi mark
+ * and cannot turn the translation's closing punctuation around. If the system
+ * ignores paragraph spans, the text is exactly what it was before this (owner
+ * decision, 3.4).
  */
 private fun centered(text: CharSequence): CharSequence {
     if (text.isEmpty()) return text

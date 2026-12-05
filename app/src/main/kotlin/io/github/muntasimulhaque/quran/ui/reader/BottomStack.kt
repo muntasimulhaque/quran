@@ -211,7 +211,7 @@ internal fun BottomStack(
                 ayahInSurah = heard?.ayah ?: playback.ayahInSurah,
                 // The button says Continue; the words name the surah and its
                 // size, so the offer does not say the verb twice (owner
-                // decision). The continuation and the plain offer read the
+                // decision, 6.6). The continuation and the plain offer read the
                 // same way here, which is the point.
                 pendingLabel = pendingSurahName?.let { name ->
                     stringResource(R.string.playback_package_size, name, formatBytes(playback.pendingDownloadBytes))

@@ -38,15 +38,15 @@ import kotlin.math.roundToInt
 /**
  * The tallest slice the capture asks the GPU to hold at once.
  *
- * `GraphicsLayer.toImageBitmap` produces a *hardware* bitmap on API 28 and
- * up, and a hardware bitmap is a texture: the driver refuses or clips
- * anything taller than its own texture limit, which is 4,096 px on much of
- * the mid range hardware this app runs on and 8,192 or 16,384 px on the rest.
- * A long ayah at a large text scale passes 4,096 px easily, so the capture
- * takes the card in slices this tall and stitches them into one software
- * bitmap. The limit is deliberately under the smallest known texture size,
- * and one slice covers every ordinary card, so the common case pays nothing
- * for the guarantee (owner report).
+ * `GraphicsLayer.toImageBitmap` produces a *hardware* bitmap on API 28 and up,
+ * and a hardware bitmap is a texture: the driver refuses or clips anything
+ * taller than its own texture limit, which is 4,096 px on much of the mid range
+ * hardware this app runs on and 8,192 or 16,384 px on the rest. A long ayah at
+ * a large text scale passes 4,096 px easily, so the capture takes the card in
+ * slices this tall and stitches them into one software bitmap. The limit is
+ * deliberately under the smallest known texture size, and one slice covers
+ * every ordinary card, so the common case pays nothing for the guarantee (owner
+ * report, 9.9).
  */
 private const val CaptureSlicePx = 2048
 
@@ -54,12 +54,11 @@ private const val CaptureSlicePx = 2048
  * The card's own resolution: three times its measure, whatever glass it was
  * made on.
  *
- * A picture is one artifact, so its pixels are not the sender's density: a
- * 560 dp card is 1,680 px wide from a 1.5 density tablet and from a 3.5
- * density phone alike, and the type is drawn for the same output everywhere.
- * The card is still designed in dp; the composition is given one density, so
- * the same design renders at this scale on every device (owner decision, this
- * version).
+ * A picture is one artifact, so its pixels are not the sender's density: a 560
+ * dp card is 1,680 px wide from a 1.5 density tablet and from a 3.5 density
+ * phone alike, and the type is drawn for the same output everywhere. The card
+ * is still designed in dp; the composition is given one density, so the same
+ * design renders at this scale on every device (owner decision, 14.2).
  */
 private const val CaptureScale = 3f
 
@@ -96,7 +95,7 @@ internal fun ShareCardCapture(
     /**
      * The width the preview measured and chose. The capture draws the same
      * card, so the picture and the preview can never be two shapes (owner
-     * decision, this version).
+     * decision, 14.2).
      */
     width: Dp = ShareCardWidths.first(),
     onImage: (ImageBitmap) -> Unit,
@@ -185,13 +184,13 @@ internal fun ShareCardCapture(
                 return@LaunchedEffect
             }
             // The read-back is a hardware bitmap on API 28 and up, and a
-            // software canvas refuses one ("Software rendering doesn't
-            // support hardware bitmaps"). The slice is copied to a software
-            // bitmap first: the slice is under the texture limit by
-            // construction, so the copy is the whole window, and the
-            // stitched result is software, which the PNG writer can encode
-            // directly (owner report). Below API 26 there is no hardware
-            // config at all, so the copy is skipped.
+            // software canvas refuses one ("Software rendering doesn't support
+            // hardware bitmaps"). The slice is copied to a software bitmap
+            // first: the slice is under the texture limit by construction, so
+            // the copy is the whole window, and the stitched result is
+            // software, which the PNG writer can encode directly (owner report,
+            // 14.2). Below API 26 there is no hardware config at all, so the
+            // copy is skipped.
             val source = image.asAndroidBitmap()
             val piece = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                 source.config == Bitmap.Config.HARDWARE
@@ -233,14 +232,14 @@ internal fun writeShareCard(context: Context, image: ImageBitmap): File? = runCa
 }.getOrNull()
 
 /**
- * The chooser with the card as its image. The image goes alone: the plain
- * text used to ride along as a caption, which put the ayah in a chat twice,
- * once printed into the picture and once as type (owner report). A
- * reader who wants the words has their own door for them, `shareAyahText`.
- * The URI is read-granted to whoever the reader picks, the provider exposes
- * only this one folder, and false (rather than a thrown error) is the answer
- * when anything refuses, because the caller has the plain text ready and a
- * share must never end in nothing.
+ * The chooser with the card as its image. The image goes alone: the plain text
+ * used to ride along as a caption, which put the ayah in a chat twice, once
+ * printed into the picture and once as type (owner report, 9.9). A reader who
+ * wants the words has their own door for them, `shareAyahText`. The URI is
+ * read-granted to whoever the reader picks, the provider exposes only this one
+ * folder, and false (rather than a thrown error) is the answer when anything
+ * refuses, because the caller has the plain text ready and a share must never
+ * end in nothing.
  */
 internal fun startShareCard(context: Context, file: File): Boolean = runCatching {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -256,8 +255,8 @@ internal fun startShareCard(context: Context, file: File): Boolean = runCatching
 
 /**
  * The same ayah as words, with no picture: the plain text alone, for a reader
- * who is writing a message rather than posting a card. It is the second door
- * of the share sheet, never the default (owner decision, 28).
+ * who is writing a message rather than posting a card. It is the second door of
+ * the share sheet, never the default (owner decision, 9.9).
  */
 internal fun shareAyahText(context: Context, text: String): Boolean = runCatching {
     val intent = Intent(Intent.ACTION_SEND).apply {

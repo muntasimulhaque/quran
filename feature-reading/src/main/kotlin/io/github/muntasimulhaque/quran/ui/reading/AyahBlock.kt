@@ -362,11 +362,11 @@ internal fun AyahBlock(
             // old size and the old gold (owner report, 6.6). The word the
             // reciter is on is not a key here. Only the wash over it changes,
             // and the wash is read in the draw below, so a word boundary
-            // redraws the line instead of rebuilding its AnnotatedString
-            // (owner decision, 19.9). The code is read by the painter, not by
-            // the layout: the line's letters are the same whether the switch
-            // is on or off, so the reader's place never moves when the colors
-            // do (owner decision, the QPC rendering audit).
+            // redraws the line instead of rebuilding its AnnotatedString (owner
+            // decision, 19.9). The code is read by the painter, not by the
+            // layout: the line's letters are the same whether the switch is on
+            // or off, so the reader's place never moves when the colors do
+            // (owner decision, 20.5: the QPC rendering audit).
             val tajweed = row.ayah.tajweed
             // The line's color geometry, kept between draws: the wash moves
             // while the reciter reads and the block redraws for its own
@@ -700,7 +700,7 @@ private data class ArabicLine(
  * The tajweed colors are not spans either. The line is shaped once and
  * [drawTajweed] paints over that one layout, because a color span would
  * re-shape the run and put a mark at the bottom of its letter (owner decision,
- * the QPC rendering audit).
+ * 10.5: the QPC rendering audit).
  *
  * Every verse closes with its own number, drawn in the face's own printed
  * medallion: the number is appended to the same line, where a printed page

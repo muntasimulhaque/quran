@@ -5,13 +5,12 @@ package io.github.muntasimulhaque.quran.core
  *
  * Plain text carries no alignment of its own. A bidi-aware receiver reads a
  * message's direction off its first strong character, and an ayah that opens
- * with Arabic turns every line after it to the right: the translation ends
- * at the right edge, and the final period, a neutral character at the line's
- * end, is swept to the left of the sentence it closes. One U+200E at the
- * very start makes the first strong character Latin, so the block reads left
- * to right and every punctuation mark stays where it was written, while the
- * Arabic itself still shapes from right to left inside its own line (owner
- * report).
+ * with Arabic turns every line after it to the right: the translation ends at
+ * the right edge, and the final period, a neutral character at the line's end,
+ * is swept to the left of the sentence it closes. One U+200E at the very start
+ * makes the first strong character Latin, so the block reads left to right and
+ * every punctuation mark stays where it was written, while the Arabic itself
+ * still shapes from right to left inside its own line (owner report, 2.4).
  */
 object ShareText {
 

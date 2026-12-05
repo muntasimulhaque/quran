@@ -48,9 +48,9 @@ import java.io.File
  * semantics tree.
  *
  * The library is assembled before the activity starts, so no network is
- * involved; development builds carry every pack. The test hands the app back
- * as it found it, because every instrumented class in a run shares one
- * process and one set of settings (owner report, the capture classes).
+ * involved; development builds carry every pack. The test hands the app back as
+ * it found it, because every instrumented class in a run shares one process and
+ * one set of settings (owner report, 15.9: the capture classes).
  */
 @RunWith(AndroidJUnit4::class)
 class WordMeaningTest {
@@ -68,9 +68,9 @@ class WordMeaningTest {
                 SettingsStore(context).apply {
                     setUiLanguage("bn")
                     // The frame is the page's own day, so the sheet is judged
-                    // on the ground the store set is captured on and the
-                    // frame does not change with whatever the last class left
-                    // behind (owner report: a capture class states its own
+                    // on the ground the store set is captured on and the frame
+                    // does not change with whatever the last class left behind
+                    // (owner report, 18.1: a capture class states its own
                     // setup).
                     setTheme(AppTheme.Light)
                     setTranslationPacks(setOf("translation-al-bayan-bn"))

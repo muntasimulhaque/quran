@@ -75,10 +75,10 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  *
  * What happens at the end of the audio is [EndOfAudio], one value, and the
  * surah repeat is the one answer the player cannot give by itself (owner
- * decision). The playlist holds one surah past the one being heard, because a
- * deliberate Next and Previous cross surahs; the answer is read at the
- * boundary, where [SurahEnding] says whether the reading rests there, begins
- * the surah again, or carries on into the next one.
+ * decision, 11.9). The playlist holds one surah past the one being heard,
+ * because a deliberate Next and Previous cross surahs; the answer is read at
+ * the boundary, where [SurahEnding] says whether the reading rests there,
+ * begins the surah again, or carries on into the next one.
  */
 class PlaybackController(
     private val context: Context,
@@ -157,11 +157,11 @@ class PlaybackController(
     private var end = EndOfAudio.CONTINUE_AYAH
 
     /**
-     * True while the reader's Stop after this ayah has parked the player at
-     * the end of the item. A pause at the end is not [Player.STATE_ENDED], so
-     * the player keeps its current item and would light the last ayah again on
-     * the next event. This flag is what keeps the mark released and the pill
-     * away until the reader asks for the audio back (owner decision).
+     * True while the reader's Stop after this ayah has parked the player at the
+     * end of the item. A pause at the end is not [Player.STATE_ENDED], so the
+     * player keeps its current item and would light the last ayah again on the
+     * next event. This flag is what keeps the mark released and the pill away
+     * until the reader asks for the audio back (owner decision, 7.3).
      */
     private var stoppedAtAyahEnd = false
 
@@ -192,7 +192,7 @@ class PlaybackController(
      * The surahs' names in the reader's language, kept as each playlist is
      * built, so the pill's place line does not query the content database on
      * every player event. A name is read once per surah, and the map holds at
-     * most the 114 names (owner decision, this version).
+     * most the 114 names (owner decision, 14.2).
      */
     // Written from whichever IO coroutine builds a playlist, and builds may
     // overlap, so the map is the concurrent one (owner decision, 24.7).
@@ -670,9 +670,9 @@ class PlaybackController(
      *
      * The surah after this one is played when its audio is already on the
      * device, whether the playlist held it or not, and fetched only when it is
-     * not. While a package is on its way the pill carries the surah's name,
-     * its size, the progress, and the cancel, so nothing is fetched without a
-     * line that says what it is (owner decision).
+     * not. While a package is on its way the pill carries the surah's name, its
+     * size, the progress, and the cancel, so nothing is fetched without a line
+     * that says what it is (owner decision, 11.9).
      *
      * This is reached only for an answer that carries on
      * ([SurahEnding.CARRY_ON]): a reading that rests at the surah's end never
@@ -899,7 +899,7 @@ class PlaybackController(
      * What happens as the reading moves on: the next ayah, the stop, the ayah
      * again, the surah again, or the surah after this one. One value, and the
      * answer rows that show it in the pill's own menu are views of it (owner
-     * decision).
+     * decision, 7.1).
      *
      * The ayah repeat is the player's own, so the item itself loops and the
      * surah-end offer never appears while the reader is repeating. The surah
@@ -959,8 +959,8 @@ class PlaybackController(
         // A player that never connected is a pill with no transport to stop,
         // and the pill still has to go: the state is cleared whatever the
         // player is, because a failed connect is otherwise a line the reader
-        // cannot put away at all (owner report: the close on a failed player
-        // was a mark that answered nothing).
+        // cannot put away at all (owner report, 11.9: the close on a failed
+        // player was a mark that answered nothing).
         clearRecitation()
     }
 
@@ -1344,7 +1344,7 @@ class PlaybackController(
          * released the way it is when a surah ends, and the pill has nothing
          * left to control. The reason is what tells the two apart; a manual
          * pause is [Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST] and
-         * keeps its place and its transport (owner decision).
+         * keeps its place and its transport (owner decision, 7.3).
          */
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             if (playWhenReady) {
@@ -1445,10 +1445,10 @@ class PlaybackController(
         // would light the final ayah as if it were being recited. When the
         // surah is over the state says so itself, with no ayah marked.
         if (player.playbackState == Player.STATE_ENDED) return
-        // A stop after this ayah parks the player at the end of its item
-        // rather than ending it, so the item is still current and a later
-        // event would light the ayah again. The mark stays released until the
-        // reader asks for the audio back (owner decision).
+        // A stop after this ayah parks the player at the end of its item rather
+        // than ending it, so the item is still current and a later event would
+        // light the ayah again. The mark stays released until the reader asks
+        // for the audio back (owner decision, 7.3).
         if (stoppedAtAyahEnd && !player.playWhenReady) return
         val id = player.currentMediaItem?.mediaId ?: return
         val ayahNumber = RecitationPlaylist.runningAyahOf(id) ?: return

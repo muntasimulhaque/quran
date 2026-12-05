@@ -198,16 +198,16 @@ internal fun AyahShareCardContent(card: ShareCard, modifier: Modifier = Modifier
         ) {
             // The card is one plaque with two axes and one center line. The
             // labels stand on the center: the surah's own name in the
-            // ornament's hand, the reference that names the ayah, and the
-            // app's foot. Each body of text stands on the edge its script
-            // reads from: the ayah on the right, because Arabic is read from
-            // the right, and its translation at the start, because English
-            // and Bangla are read from the left. Before this the whole card
-            // was centered, which put a four-line translation on a ragged
-            // axis with no straight edge, and before that four alignments met
-            // with the labels alternating too (owner report); this is the
-            // card as the reading draws it, a verse on its own edge and its
-            // meaning at the page's (owner decision, 12.5).
+            // ornament's hand, the reference that names the ayah, and the app's
+            // foot. Each body of text stands on the edge its script reads from:
+            // the ayah on the right, because Arabic is read from the right, and
+            // its translation at the start, because English and Bangla are read
+            // from the left. Before this the whole card was centered, which put
+            // a four-line translation on a ragged axis with no straight edge,
+            // and before that four alignments met with the labels alternating
+            // too (owner report, 12.5); this is the card as the reading draws
+            // it, a verse on its own edge and its meaning at the page's (owner
+            // decision, 12.5).
             card.surahArabic?.takeIf { it.isNotBlank() }?.let { arabicName ->
                 Text(
                     text = arabicName,
@@ -225,9 +225,9 @@ internal fun AyahShareCardContent(card: ShareCard, modifier: Modifier = Modifier
                     .padding(top = if (card.surahArabic.isNullOrBlank()) 0.dp else Space.Line),
             )
             TajweedText(
-                // The card is paper whatever the reader's page. The theme's
-                // own palette would put the night tones on this white ground
-                // (owner report, the QPC rebuild audit).
+                // The card is paper whatever the reader's page. The theme's own
+                // palette would put the night tones on this white ground (owner
+                // report, 10.4: the QPC rebuild audit).
                 text = AnnotatedString(card.arabic),
                 code = card.tajweed,
                 colors = PaperTajweed,
@@ -277,9 +277,9 @@ internal fun AyahShareCardContent(card: ShareCard, modifier: Modifier = Modifier
                 AppMark(mark = mark, modifier = Modifier.size(20.dp))
                 Text(
                     // The card carries the store's own name, not the
-                    // launcher's: this picture leaves the app and lands
-                    // where nobody knows what the icon on the home screen
-                    // says (owner decision, 28).
+                    // launcher's: this picture leaves the app and lands where
+                    // nobody knows what the icon on the home screen says (owner
+                    // decision, 9.9).
                     text = stringResource(R.string.share_card_name),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,

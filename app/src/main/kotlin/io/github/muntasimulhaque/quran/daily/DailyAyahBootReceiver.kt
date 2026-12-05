@@ -6,9 +6,9 @@ import android.content.Intent
 
 /**
  * The reminder's re-arm after the things that take an alarm away: the phone
- * booting, the app updating, and the reader changing the phone's clock or
- * time zone. An alarm is a one-shot and it does not survive a reboot, so
- * without this a restart could cost a morning (owner report).
+ * booting, the app updating, and the reader changing the phone's clock or time
+ * zone. An alarm is a one-shot and it does not survive a reboot, so without
+ * this a restart could cost a morning (owner report, 3.8).
  *
  * The receiver holds its process with `goAsync` until
  * [DailyAyahScheduler.rearm] has armed the alarm, and it never throws: it

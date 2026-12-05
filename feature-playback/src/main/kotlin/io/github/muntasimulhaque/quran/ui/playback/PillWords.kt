@@ -65,9 +65,9 @@ internal fun TransferWordsBlock(
     ) {
         Text(
             text = name,
-            // A name in a control, not a group label: 13 at Regular. The
-            // title is the compact 14 Medium line, so the reader sees the
-            // state before who is offering it (owner decision, this version).
+            // A name in a control, not a group label: 13 at Regular. The title
+            // is the compact 14 Medium line, so the reader sees the state
+            // before who is offering it (owner decision, 16.1).
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
@@ -320,7 +320,7 @@ internal fun PlaybackWordsLine(
         // status is the weighted line, so a long reference or percent gives way
         // to the name rather than squeezing it into an ellipsis. The name is
         // the pill's door to its own chooser, and a door half-said is a door
-        // the reader cannot read (owner report).
+        // the reader cannot read (owner report, 9.4).
         Text(
             text = status,
             style = MaterialTheme.typography.bodySmall,
@@ -346,10 +346,10 @@ internal fun PlaybackWordsLine(
  *
  * The name wears a chevron the way every other door in the app does, so the
  * choice is found without a guess. It is a chooser and not a hop to the
- * settings: a reader who wants another voice is not asking where the voices
- * are listed. The settings page is where the voices are managed, with the
- * surahs each one has on the device, not where one is picked for the ayah
- * being heard (owner report).
+ * settings: a reader who wants another voice is not asking where the voices are
+ * listed. The settings page is where the voices are managed, with the surahs
+ * each one has on the device, not where one is picked for the ayah being heard
+ * (owner report, 3.5).
  *
  * The door carries the app's 48 dp target around its own line, so the thin
  * strip of type and its chevron are not the whole of what a finger has to hit,
@@ -449,9 +449,9 @@ private fun ReciterDoor(
  *
  * What happens at the end of the audio is not said here either. The sentence it
  * takes does not fit the line the block has, and the switch that carries the
- * answer says its own state where the reader turns it: a repeat is evident
- * from the switch that is on, and the pill is not a third place the answer is
- * written down (owner report).
+ * answer says its own state where the reader turns it: a repeat is evident from
+ * the switch that is on, and the pill is not a third place the answer is
+ * written down (owner report, 3.5).
  */
 @Composable
 internal fun playbackPlace(reference: String): String = localizedDigits(reference)

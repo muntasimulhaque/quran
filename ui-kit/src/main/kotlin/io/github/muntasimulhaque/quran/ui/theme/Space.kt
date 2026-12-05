@@ -122,10 +122,10 @@ object Space {
      *
      * It is a length of paper and never a count of characters. The app used to
      * stop every column at 65 characters, and a line that shortened when a
-     * reader turned the text down is the shape of that mistake (owner
-     * decision: the character measure stays gone). At 600 dp the five text
-     * sizes change how many words a line holds and never how wide the page is,
-     * which is what a printed page does (owner decision, 12.7).
+     * reader turned the text down is the shape of that mistake (owner decision,
+     * 12.6: the character measure stays gone). At 600 dp the five text sizes
+     * change how many words a line holds and never how wide the page is, which
+     * is what a printed page does (owner decision, 12.7).
      */
     val Measure = 600.dp
 

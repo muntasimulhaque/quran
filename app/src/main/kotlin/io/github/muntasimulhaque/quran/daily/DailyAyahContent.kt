@@ -21,13 +21,12 @@ import kotlinx.coroutines.flow.first
  * Everything one morning's reminder says: the day's ayah, its place, and its
  * translation when the reader reads with one.
  *
- * The read is deliberately narrow. It opens the same library the reading
- * does, reads exactly one ayah and at most one translation from packs that
- * are already on the device, and closes the library again; nothing is
- * fetched, and nothing is kept. The lead translation is the one, the same
- * pack the reading and the share card lead with, so the reminder speaks
- * with the reader's own voice and only one translation ever appears (owner
- * decision, 30).
+ * The read is deliberately narrow. It opens the same library the reading does,
+ * reads exactly one ayah and at most one translation from packs that are
+ * already on the device, and closes the library again; nothing is fetched, and
+ * nothing is kept. The lead translation is the one, the same pack the reading
+ * and the share card lead with, so the reminder speaks with the reader's own
+ * voice and only one translation ever appears (owner decision, 2.1).
  */
 internal data class DailyAyahContent(
     /** The running number (1..6236), the key the tap and the reading share. */

@@ -13,9 +13,9 @@ class SheetDragPolicyTest {
     @Test
     fun anUpwardLeftoverNeverReachesTheSheet() {
         val policy = SheetDragPolicy()
-        // The sheet is already fully open and the list took nothing: the
-        // upward energy used to bounce the whole sheet on its top anchor
-        // (owner report), so the gate swallows it wherever the gesture began.
+        // The sheet is already fully open and the list took nothing: the upward
+        // energy used to bounce the whole sheet on its top anchor (owner
+        // report, 6.1), so the gate swallows it wherever the gesture began.
         policy.onUserInput(atTop = true)
         assertEquals(-120f, policy.leftoverScroll(-120f), 0.001f)
         assertEquals(-400f, policy.endGesture(-400f), 0.001f)

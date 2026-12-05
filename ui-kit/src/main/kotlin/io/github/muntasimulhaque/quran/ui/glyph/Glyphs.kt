@@ -19,7 +19,8 @@ import kotlin.math.sin
  * The numbers are here rather than beside each drawing because they are one
  * rule, and the set had drifted into strokes between 1.14 and 1.98 dp and into
  * a live area between 44 and 85 percent of the box, one drawing at a time
- * (owner report). The keylines are what stop that from being possible again.
+ * (owner report, 11.5). The keylines are what stop that from being possible
+ * again.
  *
  * ## Optical sizes
  *
@@ -35,9 +36,9 @@ import kotlin.math.sin
  *
  * None of this follows the screen. The unit is a fraction of the mark's own
  * box, the box is a dp, and a dp is a physical measure, so a phone, a seven
- * inch tablet, and a ten inch screen take the same mark. What grows on a
- * larger screen is the page around the marks, and that is the reading's
- * measure to keep (owner decision).
+ * inch tablet, and a ten inch screen take the same mark. What grows on a larger
+ * screen is the page around the marks, and that is the reading's measure to
+ * keep (owner decision, 11.5).
  */
 object GlyphGrid {
 
@@ -80,7 +81,7 @@ data class GlyphPoint(val x: Float, val y: Float)
  *
  * No shape carries a width: a line is the set's stroke for the box it is drawn
  * in, a bar is [GlyphGrid.Bar] wide, and a ring is a ring. A second line weight
- * cannot be drawn because the type cannot say it (owner decision).
+ * cannot be drawn because the type cannot say it (owner decision, 11.5).
  */
 sealed interface GlyphShape {
 
@@ -125,15 +126,15 @@ sealed interface GlyphShape {
 /**
  * The drawings, one per [Icon], on [GlyphGrid].
  *
- * Four rules hold the set together beyond the grid. Every turn is a round
- * join and every tip is round, so a mark ends the way the controls around it
- * end and two strokes meeting never leave a notch or a wedge at the joint;
- * the brand mark stays cut flat, because it is an illustration at launcher
- * scale and not a control; a joint is one polyline, never two strokes that
- * end at the same point, because two tips butted at an angle leave a wedge,
- * which was the clock hands' flaw at their center (owner report); and a
- * filled shape carries the corner a join does, half the line, so the kept
- * ribbon, the play triangle, and the skips are round at every point too.
+ * Four rules hold the set together beyond the grid. Every turn is a round join
+ * and every tip is round, so a mark ends the way the controls around it end and
+ * two strokes meeting never leave a notch or a wedge at the joint; the brand
+ * mark stays cut flat, because it is an illustration at launcher scale and not
+ * a control; a joint is one polyline, never two strokes that end at the same
+ * point, because two tips butted at an angle leave a wedge, which was the clock
+ * hands' flaw at their center (owner report, 19.6); and a filled shape carries
+ * the corner a join does, half the line, so the kept ribbon, the play triangle,
+ * and the skips are round at every point too.
  *
  * Every angle is a multiple of 45 degrees, the geometry of the page's own
  * furniture, and a frame carries one corner, 2.5 units.
@@ -182,18 +183,17 @@ object Glyphs {
             line(16.33f, 16.33f, 20.75f, 20.75f),
         ),
 
-        // Two rails, each with a grip to hold. The app carried this drawing
-        // for Settings until 13.5, when a gear took the mark for a display
-        // panel and then for the hub itself: a gear needs mass to read, and
-        // eight filled teeth on a 20 unit circle close into a sun at 24 dp.
-        // 14.1 redrew the cog and the eye still read a flower (owner report,
-        // this version). The rails are the set's line and the grips are its
-        // one filled weight, so the mark is the app's own hand and the thing
-        // a hand takes hold of (owner decision: two rails and two handles).
-        // The grips are the mark's height and the landscape keyline's: they
-        // stopped a quarter unit short at each end, which is the one drift a
-        // set this measured still carried
-        // (owner decision, 22.8: the keyline audit).
+        // Two rails, each with a grip to hold. The app carried this drawing for
+        // Settings until 13.5, when a gear took the mark for a display panel
+        // and then for the hub itself: a gear needs mass to read, and eight
+        // filled teeth on a 20 unit circle close into a sun at 24 dp. 14.1
+        // redrew the cog and the eye still read a flower (owner report, 14.2).
+        // The rails are the set's line and the grips are its one filled weight,
+        // so the mark is the app's own hand and the thing a hand takes hold of
+        // (owner decision, 14.2: two rails and two handles). The grips are the
+        // mark's height and the landscape keyline's: they stopped a quarter
+        // unit short at each end, which is the one drift a set this measured
+        // still carried (owner decision, 22.8: the keyline audit).
         Icon.Settings to listOf(
             line(3.25f, 7f, 20.75f, 7f),
             line(3.25f, 17f, 20.75f, 17f),
@@ -261,13 +261,13 @@ object Glyphs {
         // because a page is a page, the rule is at two thirds so the margin is
         // the narrow column a gloss is written in, and there is one note
         // because the mark has one thing to say; two notes made it a document
-        // (owner decision). The page is the portrait keyline like the ribbon
-        // and the note, and it was the one mark half a unit wider on each
-        // side than its own claim: the interior lost that width, the rule
-        // keeps the proportion it had, the text lines and the note keep an
-        // even air from the rule and from the frame at the thickest stroke,
-        // and the note is shorter because the column it writes in is
-        // (owner decision, 22.8: the keyline audit).
+        // (owner decision, 22.7). The page is the portrait keyline like the
+        // ribbon and the note, and it was the one mark half a unit wider on
+        // each side than its own claim: the interior lost that width, the rule
+        // keeps the proportion it had, the text lines and the note keep an even
+        // air from the rule and from the frame at the thickest stroke, and the
+        // note is shorter because the column it writes in is (owner decision,
+        // 22.8: the keyline audit).
         Icon.Tafsir to listOf(
             frame(4.75f, 3.25f, 19.25f, 20.75f, 2.5f),
             line(13.5f, 6.5f, 13.5f, 17.5f),

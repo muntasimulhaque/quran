@@ -48,31 +48,29 @@ import kotlin.math.roundToInt
  *
  * The card used to leave the app sight unseen, with its text welded to the
  * picture as a caption; a reader could not know what they were sending or
- * choose the plain words instead (owner report). Here the real card
- * is drawn at its own scale as a preview, and the doors are named: **Share
- * text** first, and **Share image** (the default) last, the app's one order
- * for a pair, so the eye ends on the default rather than meeting it first.
- * The preview is the same composable the capture draws, so what the reader
- * sees is what the picture will be, not a second drawing that can drift
- * from it.
+ * choose the plain words instead (owner report, 9.9). Here the real card is
+ * drawn at its own scale as a preview, and the doors are named: **Share text**
+ * first, and **Share image** (the default) last, the app's one order for a
+ * pair, so the eye ends on the default rather than meeting it first. The
+ * preview is the same composable the capture draws, so what the reader sees is
+ * what the picture will be, not a second drawing that can drift from it.
  *
- * The sheet carries no heading. It used to open with the ayah's reference in
- * a title above the card, which the card already prints under the surah's
- * name, in a type size no other sheet uses: the surface named the ayah a
- * third time and said nothing about what it was for (owner report). The two
- * doors say what it is for, and a screen reader is told the surface's name
- * through the pane title without a line being drawn
- * (owner decision, 12.5).
+ * The sheet carries no heading. It used to open with the ayah's reference in a
+ * title above the card, which the card already prints under the surah's name,
+ * in a type size no other sheet uses: the surface named the ayah a third time
+ * and said nothing about what it was for (owner report, 12.5). The two doors
+ * say what it is for, and a screen reader is told the surface's name through
+ * the pane title without a line being drawn (owner decision, 12.5).
  *
  * **The preview is the whole card, at the width the card chose, scaled to the
- * sheet** (owner report, 14.2). The old preview kept the card
- * behind a 340 dp viewport and scrolled, so the reader saw the first lines and
- * a cut. The preview now measures the card and scales it down just enough to
- * fit the sheet's remaining height and width. The two doors stay below it, so
- * the whole artifact is in front of the reader before they choose. The card's
- * width is the ladder's answer for this ayah ([ShareCardWidths]), and the
- * door hands that same width to the capture, so the reader approves the card
- * they will send and not a 1:9 strip of it (owner decision, this version).
+ * sheet** (owner report, 14.2). The old preview kept the card behind a 340 dp
+ * viewport and scrolled, so the reader saw the first lines and a cut. The
+ * preview now measures the card and scales it down just enough to fit the
+ * sheet's remaining height and width. The two doors stay below it, so the whole
+ * artifact is in front of the reader before they choose. The card's width is
+ * the ladder's answer for this ayah ([ShareCardWidths]), and the door hands
+ * that same width to the capture, so the reader approves the card they will
+ * send and not a 1:9 strip of it (owner decision, 14.2).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,7 +83,7 @@ internal fun AyahShareSheet(
     val sheetState = rememberExpandedSheetState()
     // The preview measures the card and picks its width; the door hands that
     // one answer to the capture, so the picture and the preview cannot be two
-    // different cards (owner decision, this version).
+    // different cards (owner decision, 14.2).
     var cardWidth by remember(card) { mutableStateOf(ShareCardWidths.first()) }
     // The one name the sheet has: spoken when the surface opens, never drawn.
     val announcement = stringResource(R.string.share_sheet_announcement)

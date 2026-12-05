@@ -334,11 +334,11 @@ class ContrastTest {
      * A floating paper is the highest paper on its ground.
      *
      * The pill, the offer, the snackbar, the pack row, and the popup all wear
-     * `surfaceContainerHigh`, and the page is visible around every one of
-     * them. The old rule asked the tone to be a warmth 3.0 to 6.5 L* under the
-     * page, because the day page stands at L* 98.0 and the block a menu is
-     * raised over at 92.9. That rule kept four darker tones in place, and each
-     * read as a slip, a shade, a smudge, or a veneer (owner reports). The
+     * `surfaceContainerHigh`, and the page is visible around every one of them.
+     * The old rule asked the tone to be a warmth 3.0 to 6.5 L* under the page,
+     * because the day page stands at L* 98.0 and the block a menu is raised
+     * over at 92.9. That rule kept four darker tones in place, and each read as
+     * a slip, a shade, a smudge, or a veneer (owner reports, 17.5). The
      * reference frames answer the question the other way: a raised surface is
      * the lightest thing near it, and the edge is a shadow or a 1 px line.
      *
@@ -732,8 +732,8 @@ class ContrastTest {
      * numbers a step needs are not the numbers a ratio carries: two tones can
      * hold every ratio asked of them and still sit at one lightness, which is
      * what the eye said of the 17.2 paper and again of the 17.3 paper (owner
-     * reports). The lightness of a tone and the distance between two of them
-     * are read from here.
+     * reports, 17.4). The lightness of a tone and the distance between two of
+     * them are read from here.
      */
     private data class Lab(val lightness: Double, val a: Double, val b: Double)
 

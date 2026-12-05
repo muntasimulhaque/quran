@@ -57,11 +57,11 @@ class RecitationStore(private val context: Context) {
     /**
      * The ayah files of one surah for one reciter folder, for sizes and removal.
      *
-     * A surah downloaded in 15.6 is Ogg Opus. This build plays the original
-     * MP3 set, so those files are removed as soon as the folder is read. The
+     * A surah downloaded in 15.6 is Ogg Opus. This build plays the original MP3
+     * set, so those files are removed as soon as the folder is read. The
      * package installs a whole surah folder, so a fresh download replaces them
      * anyway; the sweep is for a reader who updates and does not tap Play for a
-     * while (owner decision, the recitation restore).
+     * while (owner decision, 15.7: the recitation restore).
      */
     fun filesForSurah(folder: String, surah: Int): List<File> {
         if (surah !in 1..114) return emptyList()

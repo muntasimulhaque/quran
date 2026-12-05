@@ -63,8 +63,8 @@ enum class ChipStyle { Place, Toggle }
  * press shapes while keeping a deliberate difference in tone.
  *
  * The flow that holds a row of chips must use [chipMeasure]'s `rowGap`, not a
- * fixed number: at 200 percent the pill and the target are the same height,
- * and a zero gap lets two rows touch (owner decision, the consistency audit).
+ * fixed number: at 200 percent the pill and the target are the same height, and
+ * a zero gap lets two rows touch (owner decision, 16.4).
  */
 @Composable
 fun AppChip(

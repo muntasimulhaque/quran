@@ -119,7 +119,7 @@ internal fun packSetupLine(setup: PackSetupState?): String? = when {
  *
  * The list spent 12.5 with no headings and the language in each row's own line
  * instead, which read as one flat list of names; with more than one pack per
- * language it stops being readable at all (owner report).
+ * language it stops being readable at all (owner report, 12.6).
  */
 @Composable
 internal fun LanguageGroups(

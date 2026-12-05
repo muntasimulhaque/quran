@@ -5,8 +5,8 @@ plugins {
 }
 
 // Bytecode for Java 17, compiled by whatever JDK runs Gradle: the Android
-// Studio JBR on the owner's machines, Temurin 17 in CI. No jvmToolchain
-// pin, so the build never hunts for a second JDK (owner decision).
+// Studio JBR on the owner's machines, Temurin 17 in CI. No jvmToolchain pin, so
+// the build never hunts for a second JDK (owner decision, 3.4).
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17

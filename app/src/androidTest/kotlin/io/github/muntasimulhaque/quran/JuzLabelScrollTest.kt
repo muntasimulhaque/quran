@@ -24,14 +24,13 @@ import org.junit.runner.RunWith
 /**
  * The juz label in the top bar follows the reader as they scroll.
  *
- * The reader's place is the first visible ayah, and the place is written
- * when a drag of their own ends. The label used to be a value of its own,
- * written only by a jump or by the recitation's follow, so scrolling from
- * juz 1 into juz 2 left it reading "Juz 1" until something else moved the
- * place (owner report). A drag also puts the bar away, so the test reads the
- * label the way the reader does: the reader stands at 2:141, the last ayah
- * of juz 1, swipes into 2:142 and the ayahs after it, and summons the bar
- * again.
+ * The reader's place is the first visible ayah, and the place is written when a
+ * drag of their own ends. The label used to be a value of its own, written only
+ * by a jump or by the recitation's follow, so scrolling from juz 1 into juz 2
+ * left it reading "Juz 1" until something else moved the place (owner report,
+ * 16.0). A drag also puts the bar away, so the test reads the label the way the
+ * reader does: the reader stands at 2:141, the last ayah of juz 1, swipes into
+ * 2:142 and the ayahs after it, and summons the bar again.
  */
 @RunWith(AndroidJUnit4::class)
 class JuzLabelScrollTest {
