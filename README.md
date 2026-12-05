@@ -241,18 +241,27 @@ string, so `BanglaCaptureTest` photographed the reading and the settings on the
 same phone; those frames are evidence and are not committed. No other
 instrumented class ran.
 
-**The bundle.** The signed bundle comes from the `build` run on `main` for this
-commit, not from an earlier attempt. Its run number, the bundle's SHA-256, and
-`jarsigner`'s words are recorded here once the run is green, with the
-hand-off copy in `play-store/aab/` and its `.sha256`. The content database is
-untouched at
+**The bundle.** The signed bundle comes from `build` run 47534779792, green on
+`main` for the commit `17e8c875`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-1.9-vc260.aab` has SHA-256
+`402f5e72475760e8242c00fd27220425e6332cc466d311e8bbfde40971d71de7`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under,
+SHA-256
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`.
+The debug APK built from this commit declares versionCode 260 and versionName
+1.9. The content database is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 packs are the ones 1.1 shipped.
 
 The 1.8 bundle was submitted for Play review on 5 December 2026, and the
 hand-off copy in `play-store/aab/` was deleted once Play had it, so a stale
 bundle can never be uploaded twice. The 1.7 bundle was submitted for Play
-review on 4 December 2026 and its copy is already gone.
+review on 4 December 2026 and its copy is already gone. The 1.9 bundle stands in
+`play-store/aab/` with its `.sha256` for the hand-off, and its copy is deleted
+once Play has it.
 
 **What changed in 1.9.** A consistency pass, and nothing a reader must learn.
 Every note in the code that records a decision names the version it was settled
