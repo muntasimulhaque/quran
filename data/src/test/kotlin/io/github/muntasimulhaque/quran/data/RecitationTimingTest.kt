@@ -1,6 +1,8 @@
 package io.github.muntasimulhaque.quran.data
 
+import io.github.muntasimulhaque.quran.core.SegmentCodec
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RecitationTimingTest {
@@ -40,5 +42,17 @@ class RecitationTimingTest {
     fun `one region is left alone`() {
         val regions = listOf(WordSegment(0, 1, 0, 5_000))
         assertEquals(regions, RecitationTiming.normalize(regions))
+    }
+
+    @Test
+    fun `a region blob reads back as the regions the player washes`() {
+        val blob = SegmentCodec.encode(longArrayOf(0, 1, 50, 510, 1, 2, 520, 1180, 2, 3, 1190, 2340))
+        assertEquals(
+            listOf(WordSegment(0, 1, 50, 510), WordSegment(1, 2, 520, 1180), WordSegment(2, 3, 1190, 2340)),
+            RecitationTiming.fromBlob(blob),
+        )
+        assertTrue(RecitationTiming.fromBlob(null).isEmpty())
+        assertTrue(RecitationTiming.fromBlob(ByteArray(0)).isEmpty())
+        assertTrue(RecitationTiming.fromBlob(byteArrayOf(0xFF.toByte(), 0xFF.toByte())).isEmpty())
     }
 }

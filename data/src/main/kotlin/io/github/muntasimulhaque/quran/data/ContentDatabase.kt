@@ -659,7 +659,7 @@ class ContentDatabase private constructor(
             if (!cursor.moveToFirst()) return null
             RecitationAyah(
                 audioPath = cursor.getString(0) ?: "",
-                segments = segments(cursor.getString(1)),
+                segments = RecitationTiming.fromBlob(cursor.getBlob(1)),
             )
         }
     }
@@ -719,25 +719,6 @@ class ContentDatabase private constructor(
         return SafePaths.folderOf("$base/001001.mp3")
     }
 
-    private fun segments(json: String?): List<WordSegment> {
-        if (json.isNullOrBlank() || json == "[]") return emptyList()
-        val array = runCatching { JSONArray(json) }.getOrNull() ?: return emptyList()
-        return RecitationTiming.normalize(buildList(array.length()) {
-            for (index in 0 until array.length()) {
-                val entry = array.optJSONArray(index) ?: continue
-                if (entry.length() < 4) continue
-                add(
-                    WordSegment(
-                        wordFrom = entry.optInt(0),
-                        wordTo = entry.optInt(1),
-                        startMs = entry.optLong(2),
-                        endMs = entry.optLong(3),
-                    ),
-                )
-            }
-        })
-    }
-
     // --------------------------------------------------------------- search
 
     /**
@@ -783,13 +764,13 @@ class ContentDatabase private constructor(
         val tafsirEntries: Map<String, TafsirEntry>,
         val firstAyahOf: (surah: Int, ayah: Int) -> Int?,
         /**
-         * The column the Arabic index matched, and so the column the matched
-         * words must be read from: `text_search` for the exact answer,
-         * `text_skeleton` for the recall one. A highlight read from the other
-         * column would wash words the query never reached (owner decision,
-         * 19.7).
+         * Whether the Arabic index that matched was the recall one, and so
+         * the shape the matched words must be folded in: the search shape
+         * for the exact answer, the recall shape for the recall one. A
+         * highlight folded in the other shape would wash words the query
+         * never reached (owner decision, 19.7).
          */
-        val arabicColumn: String = "text_search",
+        val arabicSkeleton: Boolean = false,
     )
 
     /**
@@ -1004,7 +985,7 @@ class ContentDatabase private constructor(
                 notes = notes,
                 tafsirEntries = tafsirEntries,
                 firstAyahOf = ::firstAyahOfPassage,
-                arabicColumn = if (arabicMatch.skeleton) "text_skeleton" else "text_search",
+                arabicSkeleton = arabicMatch.skeleton,
             )
         }
 
@@ -1060,7 +1041,7 @@ class ContentDatabase private constructor(
                 .filter { it.kind == 0 }
                 .map { it.number }
 
-            val arabicTerms = if (matches.arabicColumn == "text_skeleton") {
+            val arabicTerms = if (matches.arabicSkeleton) {
                 Search.skeletonTerms(query.terms)
             } else {
                 query.terms
@@ -1068,7 +1049,7 @@ class ContentDatabase private constructor(
             val matchedWords = if (arabicPage.isEmpty()) {
                 emptyMap()
             } else {
-                matchedWords(arabicPage, arabicTerms, matches.arabicColumn)
+                matchedWords(arabicPage, arabicTerms, matches.arabicSkeleton)
             }
             coroutineContext.ensureActive()
             val meanings = if (meaningPage.isEmpty()) {
@@ -1528,24 +1509,38 @@ class ContentDatabase private constructor(
         }
     }
 
+    /**
+     * The words of the given ayahs that carry a term, folded on the phone.
+     *
+     * The pack used to store the folded shapes of every word and match them
+     * with LIKE; the fold is the build's own, run here for the ayahs of one
+     * page, so the columns left the pack (owner decision, 2.0). A marker
+     * row never matched before, because its folded text was empty, and it is
+     * skipped by the same rule here.
+     */
     private fun matchedWords(
         numbers: List<Int>,
         terms: List<String>,
-        column: String = "text_search",
+        skeleton: Boolean,
     ): Map<Int, Set<Int>> {
         if (numbers.isEmpty() || terms.isEmpty()) return emptyMap()
-        val inClause = numbers.joinToString(",")
-        val condition = terms.joinToString(" OR ") { "$column LIKE ? ESCAPE '\\'" }
-        return query(
-            "SELECT ayah_number, position FROM word WHERE ayah_number IN ($inClause) AND ($condition)",
-            terms.map { Search.pattern(it) }.toTypedArray(),
-        ).use { cursor ->
-            val out = HashMap<Int, MutableSet<Int>>()
-            while (cursor.moveToNext()) {
-                out.getOrPut(cursor.getInt(0)) { mutableSetOf() }.add(cursor.getInt(1))
+        val out = HashMap<Int, MutableSet<Int>>()
+        for (chunk in numbers.chunked(400)) {
+            val placeholders = chunk.joinToString(",") { "?" }
+            query(
+                "SELECT ayah_number, position, text FROM word " +
+                    "WHERE ayah_number IN ($placeholders) AND marker = 0 ORDER BY ayah_number, position",
+                chunk.map { it.toString() }.toTypedArray(),
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val text = cursor.getString(2) ?: continue
+                    if (Search.wordMatches(text, terms, skeleton)) {
+                        out.getOrPut(cursor.getInt(0)) { mutableSetOf() }.add(cursor.getInt(1))
+                    }
+                }
             }
-            out
         }
+        return out
     }
 
     /**
