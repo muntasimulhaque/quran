@@ -12,6 +12,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import io.github.muntasimulhaque.quran.core.RichText
 import io.github.muntasimulhaque.quran.core.Search
+import io.github.muntasimulhaque.quran.core.SegmentCodec
 import java.io.File
 import java.sql.Connection
 
@@ -179,12 +180,12 @@ class Packs(private val root: File) {
     private fun buildSaheehTranslation(target: Connection, packId: String) {
         target.createStatement().use { statement ->
             statement.execute(
-                "CREATE TABLE translation (ayah_number INTEGER NOT NULL, text TEXT NOT NULL, " +
-                    "footnotes TEXT NOT NULL, text_search TEXT NOT NULL)",
+                "CREATE TABLE translation (ayah_number INTEGER NOT NULL PRIMARY KEY, text TEXT NOT NULL, " +
+                    "footnotes TEXT NOT NULL)",
             )
         }
         target.prepareStatement(
-            "INSERT INTO translation(ayah_number, text, footnotes, text_search) VALUES(?,?,?,?)",
+            "INSERT INTO translation(ayah_number, text, footnotes) VALUES(?,?,?)",
         ).use { insert ->
             target.prepareStatement(
                 "SELECT t.ayah_number, t.text, t.footnotes, a.surah " +
@@ -218,10 +219,6 @@ class Packs(private val root: File) {
                         insert.setInt(1, number)
                         insert.setString(2, local.text)
                         insert.setString(3, footnotesJson(local.footnotes))
-                        // The search index holds the words, never the note
-                        // numbers: a reader who types a number is not asking
-                        // for the ayahs whose notes carry it.
-                        insert.setString(4, Search.normalizeForIndex(RichText.plain(local.text)))
                         insert.addBatch()
                         surahNotes += local.notes
                     }
@@ -255,15 +252,15 @@ class Packs(private val root: File) {
     private fun buildBayanTranslation(target: Connection, packId: String) {
         target.createStatement().use { statement ->
             statement.execute(
-                "CREATE TABLE translation (ayah_number INTEGER NOT NULL, text TEXT NOT NULL, " +
-                    "footnotes TEXT NOT NULL, text_search TEXT NOT NULL)",
+                "CREATE TABLE translation (ayah_number INTEGER NOT NULL PRIMARY KEY, text TEXT NOT NULL, " +
+                    "footnotes TEXT NOT NULL)",
             )
         }
         target.prepareStatement(
-            "INSERT INTO translation(ayah_number, text, footnotes, text_search) VALUES(?,?,?,?)",
+            "INSERT INTO translation(ayah_number, text, footnotes) VALUES(?,?,?)",
         ).use { insert ->
             target.prepareStatement(
-                "SELECT t.ayah_number, t.text, t.footnotes, t.text_search, a.surah " +
+                "SELECT t.ayah_number, t.text, t.footnotes, a.surah " +
                     "FROM src.translation t JOIN src.ayah a ON a.number = t.ayah_number " +
                     "WHERE t.pack = ? ORDER BY t.ayah_number",
             ).use { select ->
@@ -276,8 +273,7 @@ class Packs(private val root: File) {
                         val number = rs.getInt(1)
                         val source = rs.getString(2) ?: ""
                         val storedNotes = notesFromJson(rs.getString(3) ?: "[]")
-                        val search = rs.getString(4) ?: ""
-                        val ayahSurah = rs.getInt(5)
+                        val ayahSurah = rs.getInt(4)
                         if (ayahSurah != surah) {
                             surah = ayahSurah
                             surahNotes = 0
@@ -300,7 +296,6 @@ class Packs(private val root: File) {
                         insert.setInt(1, number)
                         insert.setString(2, bayanSurahMarkers(source, surahNotes))
                         insert.setString(3, footnotesJson(footnotes))
-                        insert.setString(4, search)
                         insert.addBatch()
                         surahNotes += storedNotes.size
                         notes += storedNotes.size
@@ -338,69 +333,94 @@ class Packs(private val root: File) {
                         // (owner decision, 20.0).
                         statement.execute("CREATE TABLE recitation AS SELECT * FROM src.recitation")
                         statement.execute("CREATE TABLE surah AS SELECT * FROM src.surah")
-                        statement.execute("CREATE TABLE ayah AS SELECT * FROM src.ayah")
+                        // The ayah table is keyed by its running number, so
+                        // the rowid is the number the full text index and
+                        // every lookup by ayah already use, and the separate
+                        // index over the number is gone. The two search
+                        // columns stay in the library and never enter the
+                        // pack: both indexes are built from them at this
+                        // build, and the one read that matched words by them
+                        // is folded on the phone (owner decision, 2.0).
                         statement.execute(
-                            "CREATE TABLE word AS SELECT id, ayah_number, surah, ayah, position, marker, " +
-                                "text, text_search, text_skeleton FROM src.word",
+                            "CREATE TABLE ayah (number INTEGER PRIMARY KEY, surah INTEGER NOT NULL, " +
+                                "ayah INTEGER NOT NULL, verse_key TEXT NOT NULL, words_count INTEGER NOT NULL, " +
+                                "juz INTEGER NOT NULL, hizb INTEGER NOT NULL, rub INTEGER NOT NULL, " +
+                                "manzil INTEGER NOT NULL, ruku INTEGER NOT NULL, sajdah INTEGER NOT NULL, " +
+                                "sajdah_type TEXT, text TEXT NOT NULL, tajweed TEXT NOT NULL)",
                         )
-                        // The core pack is the one place the running ayah number had
-                        // no index of its own: every other pack indexes its
-                        // `ayah_number`, and the index this replaces led on
-                        // the surah and the ayah inside it, which no query in
-                        // the app reads. Opening a surah was a whole pass
-                        // over the eighty thousand rows of this table, 11.2
-                        // ms however few ayahs were asked for, and a search's
-                        // read of the matched words back was another 10.2
-                        // ms. With this index both land under a tenth of a
-                        // millisecond. See `Build` for the same index on the
-                        // library the tools read.
-                        statement.execute("CREATE INDEX word_ayah ON word(ayah_number, position)")
+                        statement.execute(
+                            "INSERT INTO ayah SELECT number, surah, ayah, verse_key, words_count, juz, hizb, " +
+                                "rub, manzil, ruku, sajdah, sajdah_type, text, tajweed FROM src.ayah ORDER BY number",
+                        )
+                        // The words are keyed by the ayah and the position
+                        // inside it, which is the one order the reading reads
+                        // them in, so the table is its own index and the second
+                        // copy of that pair the pack used to carry is gone.
+                        // Opening a surah and reading a search's matched words
+                        // stay one lookup each, as they were with the index
+                        // (owner decision, 2.0).
+                        statement.execute(
+                            "CREATE TABLE word (id INTEGER NOT NULL, ayah_number INTEGER NOT NULL, " +
+                                "surah INTEGER NOT NULL, ayah INTEGER NOT NULL, position INTEGER NOT NULL, " +
+                                "marker INTEGER NOT NULL, text TEXT NOT NULL, " +
+                                "PRIMARY KEY (ayah_number, position)) WITHOUT ROWID",
+                        )
+                        statement.execute(
+                            "INSERT INTO word SELECT id, ayah_number, surah, ayah, position, marker, text " +
+                                "FROM src.word ORDER BY ayah_number, position",
+                        )
                         statement.execute("CREATE INDEX ayah_surah ON ayah(surah, ayah)")
-                        // A table made by SELECT loses its primary key, so the
-                        // running number needs an index of its own: an ayah
-                        // card, a playback read, and the FTS join all look a
-                        // row up by it.
-                        statement.execute("CREATE INDEX ayah_number ON ayah(number)")
                         // The introductions are core content: every reader
                         // meets them, whether or not a word list is on the
                         // device. They used to travel only with words-en, so
                         // a fresh install and a Bangla word list had no door
                         // to them at all.
                         statement.execute("CREATE TABLE surah_info AS SELECT * FROM src.surah_info")
-                        createFts(statement, "ayah_fts", "text_search", "ayah")
+                        // The exact index is built from the library's folded
+                        // column, read by the number, never from the pack.
+                        createFts(
+                            statement, "ayah_fts", "text_search", "ayah",
+                            rows = "SELECT p.rowid, s.text_search FROM ayah p JOIN src.ayah s ON s.number = p.number",
+                        )
                         // The recall index: the print's long vowels and hamza
                         // seat removed, so a modern spelling meets a word the
                         // print writes another way. The app asks it only when
                         // the exact index names no ayah (owner decision, 19.7).
-                        createFts(statement, "ayah_skeleton_fts", "text_skeleton", "ayah")
+                        createFts(
+                            statement, "ayah_skeleton_fts", "text_skeleton", "ayah",
+                            rows = "SELECT p.rowid, s.text_skeleton FROM ayah p JOIN src.ayah s ON s.number = p.number",
+                        )
                         stampSearchSchema(target)
-                        createVocabulary(target)
-                        writeVocabulary(target, "ayah", "text_search")
+                        createVocabulary(target, withoutRowId = true)
+                        writeVocabulary(target, "src.ayah", "text_search")
                     }
                     "translation" -> {
                         when (pack.id) {
                             "translation-saheeh-en" -> buildSaheehTranslation(target, pack.id)
                             "translation-al-bayan-bn" -> buildBayanTranslation(target, pack.id)
-                            else -> statement.execute(
-                                "CREATE TABLE translation AS SELECT ayah_number, text, footnotes, text_search " +
-                                    "FROM src.translation WHERE pack = '${pack.id}'",
-                            )
+                            else -> {
+                                statement.execute(
+                                    "CREATE TABLE translation (ayah_number INTEGER NOT NULL PRIMARY KEY, " +
+                                        "text TEXT NOT NULL, footnotes TEXT NOT NULL)",
+                                )
+                                statement.execute(
+                                    "INSERT INTO translation SELECT ayah_number, text, footnotes " +
+                                        "FROM src.translation WHERE pack = '${pack.id}' ORDER BY ayah_number",
+                                )
+                            }
                         }
-                        statement.execute("CREATE INDEX translation_ayah ON translation(ayah_number)")
-                        // The index is the words the reader can see. Saheeh
-                        // already derived its column at the row's own insert,
-                        // from the text this pack draws; Bayan and a generic
-                        // copy carry the publisher's column, which is not this
-                        // pack's text (the notes were renumbered, the sentence
-                        // rewritten), so it is derived here, once, from the
-                        // finalized text (owner decision, 24.4).
-                        if (pack.id != "translation-saheeh-en") {
-                            recomputeSearchColumn(target, "translation", "text")
-                        }
-                        createFts(statement, "translation_fts", "text_search", "translation")
+                        // The search column is not stored. The index is built
+                        // from the fold of the text the reader sees, the same
+                        // fold a query goes through, and the vocabulary is
+                        // counted from the same strings, so the pack carries
+                        // one copy of its words and the fold stays the one
+                        // 24.4 settled (owner decision, 2.0).
+                        val rows = normalizedRows(target, "translation", "text")
+                        createFts(statement, "translation_fts", "text_search", "translation", rows = null)
+                        insertFtsRows(target, "translation_fts", "text_search", rows)
                         stampSearchSchema(target)
-                        createVocabulary(target)
-                        writeVocabulary(target, "translation", "text_search")
+                        createVocabulary(target, withoutRowId = true)
+                        writeVocabulary(target, rows.map { it.second })
                     }
                     "tafsir" -> {
                         statement.execute(
@@ -470,11 +490,46 @@ class Packs(private val root: File) {
                             "CREATE TABLE recitation AS SELECT id, name, credit FROM src.recitation " +
                                 "WHERE id = '$reciter'",
                         )
+                        // The regions are bytes, not JSON text: four varints
+                        // per region where the text spent about twenty bytes,
+                        // and the row is keyed by the ayah it times so the
+                        // separate index over that number is gone (owner
+                        // decision, 2.0).
                         statement.execute(
-                            "CREATE TABLE recitation_ayah AS SELECT ayah_number, audio_path, segments " +
-                                "FROM src.recitation_ayah WHERE recitation = '$reciter'",
+                            "CREATE TABLE recitation_ayah (ayah_number INTEGER NOT NULL PRIMARY KEY, " +
+                                "audio_path TEXT NOT NULL, segments BLOB NOT NULL)",
                         )
-                        statement.execute("CREATE INDEX recitation_ayah_ayah ON recitation_ayah(ayah_number)")
+                        target.prepareStatement(
+                            "SELECT ayah_number, audio_path, segments FROM src.recitation_ayah " +
+                                "WHERE recitation = ? ORDER BY ayah_number",
+                        ).use { select ->
+                            select.setString(1, reciter)
+                            target.prepareStatement(
+                                "INSERT INTO recitation_ayah(ayah_number, audio_path, segments) VALUES(?,?,?)",
+                            ).use { insert ->
+                                select.executeQuery().use { rs ->
+                                    while (rs.next()) {
+                                        val ayah = rs.getInt(1)
+                                        val regions = RecitationSegments.parse(rs.getString(3) ?: "")
+                                            ?: throw IllegalStateException(
+                                                "reciter $reciter ayah $ayah has unreadable regions",
+                                            )
+                                        val flat = LongArray(regions.size * 4)
+                                        for ((index, region) in regions.withIndex()) {
+                                            flat[index * 4] = region.wordFrom.toLong()
+                                            flat[index * 4 + 1] = region.wordTo.toLong()
+                                            flat[index * 4 + 2] = region.startMs
+                                            flat[index * 4 + 3] = region.endMs
+                                        }
+                                        insert.setInt(1, ayah)
+                                        insert.setString(2, rs.getString(2) ?: "")
+                                        insert.setBytes(3, SegmentCodec.encode(flat))
+                                        insert.addBatch()
+                                    }
+                                    insert.executeBatch()
+                                }
+                            }
+                        }
                     }
                     "word-root" -> {
                         // The count is the pack's own rows, not the source's
@@ -503,27 +558,46 @@ class Packs(private val root: File) {
      * reads an index instead of scanning every row of the pack. The tafsir
      * alone is tens of megabytes of prose, and scanning it on every settled
      * keystroke was the one search a reader could feel
-     * (owner decision, 6.5). 
+     * (owner decision, 6.5).
      *
-     * The table is external content: the tokens are indexed, the text stays in
-     * the content table, and a query reads the passages it matched rather
-     * than a second copy of the pack. The index is built here, from the pack's
-     * own audited column, so the content build stays the only place text is
-     * assembled.
+     * The table is external content: the tokens are indexed and the text is
+     * read from the content table only by the functions the app never calls
+     * (`offsets`, `snippet`); the app's two reads select the docid and the
+     * rowid alone. The shipped packs therefore carry no content column: the
+     * rows are inserted from wherever the build keeps the folded text, the
+     * library for the core pack and a list folded at this build for a
+     * translation (owner decision, 2.0). [rows] is the SELECT that names
+     * them, or null when the caller inserts the rows itself.
      */
     internal fun createFts(
         statement: java.sql.Statement,
         table: String,
         column: String,
         content: String,
+        rows: String? = "SELECT rowid, $column FROM $content",
     ) {
         statement.execute(
             "CREATE VIRTUAL TABLE $table USING fts4($column, tokenize=unicode61 " +
                 "\"remove_diacritics=0\", content='$content')",
         )
-        statement.execute(
-            "INSERT INTO $table(docid, $column) SELECT rowid, $column FROM $content",
-        )
+        if (rows != null) statement.execute("INSERT INTO $table(docid, $column) $rows")
+    }
+
+    /** The rows of an index whose text the build folded in memory. */
+    private fun insertFtsRows(
+        target: Connection,
+        table: String,
+        column: String,
+        rows: List<Pair<Int, String>>,
+    ) {
+        target.prepareStatement("INSERT INTO $table(docid, $column) VALUES(?, ?)").use { insert ->
+            for ((id, text) in rows) {
+                insert.setInt(1, id)
+                insert.setString(2, text)
+                insert.addBatch()
+            }
+            insert.executeBatch()
+        }
     }
 
     /**
@@ -566,15 +640,28 @@ class Packs(private val root: File) {
         target.createStatement().use { statement ->
             val distinct = if (distinctRows) "DISTINCT " else ""
             statement.executeQuery("SELECT ${distinct}$column FROM $table").use { rs ->
-                while (rs.next()) {
-                    val text = rs.getString(1) ?: continue
-                    for (token in Search.indexTokens(text, legacy = false).toSet()) {
-                        if (token.length < 2) continue
-                        counts[token] = (counts[token] ?: 0) + 1
-                    }
-                }
+                while (rs.next()) countInto(rs.getString(1), counts)
             }
         }
+        insertVocabulary(target, counts)
+    }
+
+    /** The same count over texts the build folded in memory. */
+    internal fun writeVocabulary(target: Connection, texts: List<String>) {
+        val counts = java.util.TreeMap<String, Int>()
+        for (text in texts) countInto(text, counts)
+        insertVocabulary(target, counts)
+    }
+
+    private fun countInto(text: String?, counts: java.util.TreeMap<String, Int>) {
+        if (text == null) return
+        for (token in Search.indexTokens(text, legacy = false).toSet()) {
+            if (token.length < 2) continue
+            counts[token] = (counts[token] ?: 0) + 1
+        }
+    }
+
+    private fun insertVocabulary(target: Connection, counts: java.util.TreeMap<String, Int>) {
         target.prepareStatement("INSERT INTO term_frequency(term, documents) VALUES(?, ?)").use { insert ->
             for ((term, documents) in counts) {
                 insert.setString(1, term)
@@ -585,40 +672,59 @@ class Packs(private val root: File) {
         }
     }
 
-    /** The vocabulary table's shape, beside the stamp that promises it. */
-    internal fun createVocabulary(target: Connection) {
+    /**
+     * The vocabulary table's shape, beside the stamp that promises it. A
+     * shipped pack stores each term once, as the key of a table without a
+     * rowid, where the shape it had kept every term twice, once in the table
+     * and once in its own index. A downloadable word list keeps the shape it
+     * was published with, so its hash and its release tag stay as they are
+     * (owner decision, 2.0).
+     */
+    internal fun createVocabulary(target: Connection, withoutRowId: Boolean = false) {
         target.createStatement().use { statement ->
             statement.execute(
-                "CREATE TABLE term_frequency (term TEXT PRIMARY KEY, documents INTEGER NOT NULL)",
+                "CREATE TABLE term_frequency (term TEXT PRIMARY KEY, documents INTEGER NOT NULL)" +
+                    if (withoutRowId) " WITHOUT ROWID" else "",
             )
         }
     }
 
     /**
-     * Rewrites a pack's `text_search` column from the words a reader can see.
+     * The fold of every row's drawn text, by rowid: the shape the index is
+     * built from and the vocabulary is counted from.
      *
-     * The source database's search column is built by the content pipeline for
-     * its own gates, and a pack is the reader's shape of the same text: the
-     * two can differ because the pack drops footnote markers, renumbers notes,
-     * or stores markup that a panel parses. Recomputing here makes the index
-     * and the drawn text one story, and the fold is the same
+     * The source database's search column is built by the content pipeline
+     * for its own gates, and a pack is the reader's shape of the same text:
+     * the two can differ because the pack drops footnote markers, renumbers
+     * notes, or stores markup that a panel parses. Folding here makes the
+     * index and the drawn text one story, and the fold is the same
      * [Search.readableForIndex] a query goes through, so the two sides meet
      * (owner decision, 24.4).
-     *
-     * This is the single derivation for the packs that cannot derive at insert
-     * (Bayan's text is renumbered row by row, a generic copy's text is not
-     * touched at all). Saheeh derives its own column at insert instead, so no
-     * pack converts the same text twice.
      */
-    private fun recomputeSearchColumn(target: Connection, table: String, textColumn: String) {
+    private fun normalizedRows(target: Connection, table: String, textColumn: String): List<Pair<Int, String>> {
         val rows = ArrayList<Pair<Int, String>>()
         target.createStatement().use { statement ->
             statement.executeQuery("SELECT rowid, $textColumn FROM $table").use { rs ->
-                while (rs.next()) {
-                    rows += rs.getInt(1) to Search.readableForIndex(rs.getString(2) ?: "")
-                }
+                while (rs.next()) rows += rs.getInt(1) to Search.readableForIndex(rs.getString(2) ?: "")
             }
         }
+        return rows
+    }
+
+    /**
+     * Rewrites a downloadable pack's `text_search` column in place, from the
+     * words a reader can see.
+     *
+     * The tafsir is the pack that keeps its column: its release tag is its
+     * hash, so a tafsir whose shape changed would be a new download for every
+     * reader, and the index it carries was built from this column and is
+     * published as it stands. The fold is the same [Search.readableForIndex] a
+     * query goes through, so the index and the drawn text meet (owner
+     * decision, 24.4). The shipped packs derive their indexes without the
+     * column (owner decision, 2.0).
+     */
+    private fun recomputeSearchColumn(target: Connection, table: String, textColumn: String) {
+        val rows = normalizedRows(target, table, textColumn)
         target.prepareStatement("UPDATE $table SET text_search = ? WHERE rowid = ?").use { update ->
             for ((id, search) in rows) {
                 update.setString(1, search)

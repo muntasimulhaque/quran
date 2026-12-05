@@ -8,6 +8,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import io.github.muntasimulhaque.quran.core.PartOfSpeech
 import io.github.muntasimulhaque.quran.core.Arabic
+import io.github.muntasimulhaque.quran.core.SegmentCodec
 import io.github.muntasimulhaque.quran.core.TajweedCodec
 import java.io.File
 
@@ -111,6 +112,7 @@ class CheckDb(private val root: File) {
             failures += checkSurahNames(connection)
             failures += checkBookMap(connection)
             failures += checkRecitationSegments(connection, catalogReciters)
+            failures += checkPackShapes()
             failures += checkBundledAudio(connection)
             // Every pack must cover every ayah, or the reader would meet a
             // silent hole when that pack is chosen. The number of packs is not
@@ -524,6 +526,147 @@ class CheckDb(private val root: File) {
         if (failures == 0) {
             println("checkdb: the Bangla pack numbers 206 notes within their surahs")
         }
+        return failures
+    }
+
+    /** The regions of one packed recitation row, or null when the bytes are not a readable list. */
+    private fun parseRegions(blob: ByteArray): List<RecitationSegments.Region>? {
+        val flat = runCatching { SegmentCodec.decode(blob) }.getOrNull() ?: return null
+        return buildList(flat.size / 4) {
+            var index = 0
+            while (index + 3 < flat.size) {
+                add(
+                    RecitationSegments.Region(
+                        wordFrom = flat[index].toInt(),
+                        wordTo = flat[index + 1].toInt(),
+                        startMs = flat[index + 2],
+                        endMs = flat[index + 3],
+                    ),
+                )
+                index += 4
+            }
+        }
+    }
+
+    /**
+     * The shipped packs' shape, as the app reads it: the core pack carries no
+     * search columns and no second index over its words, its ayah rowid is
+     * its number, both translations carry no search column, and the reciters'
+     * regions are bytes. The shape is a contract the app's queries and this
+     * gate read together (owner decision, 2.0).
+     */
+    private fun checkPackShapes(): Int {
+        val packs = File(root, "content/packs")
+        var failures = 0
+        fun columns(connection: java.sql.Connection, table: String): Set<String> =
+            connection.prepareStatement("PRAGMA table_info($table)").use { statement ->
+                statement.executeQuery().use { rs ->
+                    buildSet { while (rs.next()) add(rs.getString("name")) }
+                }
+            }
+        fun primaryKey(connection: java.sql.Connection, table: String): List<String> =
+            connection.prepareStatement("PRAGMA table_info($table)").use { statement ->
+                statement.executeQuery().use { rs ->
+                    buildList { while (rs.next()) if (rs.getInt("pk") > 0) add(rs.getString("name")) }
+                }
+            }
+        fun exists(connection: java.sql.Connection, sql: String): Boolean =
+            connection.prepareStatement(sql).use { statement ->
+                statement.executeQuery().use { rs -> rs.next() }
+            }
+        fun scalar(connection: java.sql.Connection, sql: String): Int =
+            connection.prepareStatement(sql).use { statement ->
+                statement.executeQuery().use { rs -> rs.next(); rs.getInt(1) }
+            }
+        fun sql(connection: java.sql.Connection, name: String): String =
+            connection.prepareStatement("SELECT sql FROM sqlite_master WHERE name = ?").use { statement ->
+                statement.setString(1, name)
+                statement.executeQuery().use { rs -> if (rs.next()) rs.getString(1) ?: "" else "" }
+            }
+        fun report(problem: String) {
+            println("checkdb: $problem")
+            failures++
+        }
+        openSqlite(File(packs, "core.db")).use { connection ->
+            for (table in listOf("ayah", "word")) {
+                for (column in listOf("text_search", "text_skeleton")) {
+                    if (column in columns(connection, table)) report("core $table still carries $column")
+                }
+            }
+            if (primaryKey(connection, "ayah") != listOf("number")) report("core ayah is not keyed by number")
+            if (primaryKey(connection, "word") != listOf("ayah_number", "position")) {
+                report("core word is not keyed by ayah_number and position")
+            }
+            if (!sql(connection, "word").contains("WITHOUT ROWID", ignoreCase = true)) {
+                report("core word is not WITHOUT ROWID")
+            }
+            if (exists(
+                    connection,
+                    "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name IN ('word_ayah', 'ayah_number')",
+                )
+            ) {
+                report("core carries an index the new shape replaces")
+            }
+            if (scalar(connection, "SELECT COUNT(*) FROM ayah WHERE rowid != number") != 0) {
+                report("core ayah rowid is not its number")
+            }
+            if (scalar(connection, "SELECT COUNT(*) FROM word") != 83664) report("core word does not hold 83664 rows")
+            if (scalar(connection, "SELECT COUNT(*) FROM ayah") != 6236) report("core ayah does not hold 6236 rows")
+        }
+        for (name in listOf("translation-saheeh-en.db", "translation-al-bayan-bn.db")) {
+            openSqlite(File(packs, name)).use { connection ->
+                if ("text_search" in columns(connection, "translation")) report("$name still carries text_search")
+                if (primaryKey(connection, "translation") != listOf("ayah_number")) {
+                    report("$name is not keyed by ayah_number")
+                }
+                if (scalar(connection, "SELECT COUNT(*) FROM translation") != 6236) {
+                    report("$name does not hold 6236 rows")
+                }
+            }
+        }
+        for (name in listOf("reciter-husary.db", "reciter-minshawi.db")) {
+            val reciter = name.removePrefix("reciter-").removeSuffix(".db")
+            // The pack's bytes must carry exactly the regions the library's
+            // own row names, row for row: the encoding is the app's, and this
+            // is the gate that keeps it from drifting from the audited text
+            // (owner decision, 2.0).
+            val expected = HashMap<Int, List<RecitationSegments.Region>>()
+            openSqlite(File(root, "content/quran.db")).use { library ->
+                library.prepareStatement(
+                    "SELECT ayah_number, segments FROM recitation_ayah WHERE recitation = ?",
+                ).use { statement ->
+                    statement.setString(1, reciter)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            expected[rs.getInt(1)] = RecitationSegments.parse(rs.getString(2) ?: "") ?: emptyList()
+                        }
+                    }
+                }
+            }
+            openSqlite(File(packs, name)).use { connection ->
+                var rows = 0
+                var mismatched = 0
+                connection.prepareStatement("SELECT ayah_number, segments FROM recitation_ayah").use { statement ->
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            rows++
+                            val ayah = rs.getInt(1)
+                            val packed = parseRegions(rs.getBytes(2))
+                            if (packed != expected[ayah]) {
+                                if (mismatched < 5) println("checkdb: $name ayah $ayah does not carry its library regions")
+                                mismatched++
+                            }
+                        }
+                    }
+                }
+                if (rows != expected.size) report("$name has $rows ayahs, the library names ${expected.size}")
+                if (mismatched != 0) report("$name has $mismatched ayahs whose bytes are not their regions")
+                if (scalar(connection, "SELECT COUNT(*) FROM recitation_ayah WHERE typeof(segments) != 'blob'") != 0) {
+                    report("$name carries regions that are not bytes")
+                }
+            }
+        }
+        if (failures == 0) println("checkdb: the shipped packs carry their new shape")
         return failures
     }
 

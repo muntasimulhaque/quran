@@ -27,10 +27,10 @@
             "version": "10",
             "shipped": true,
             "ayahs": 6236,
-            "bytes": 12144640,
-            "sha256": "fa0e1174b47f28917551cfd9508a79acbb0d56e7b7c809c9403a927fbde38bd2",
-            "tag": "pack-core-fa0e1174",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-core-fa0e1174/core.db"
+            "bytes": 8044544,
+            "sha256": "a1d7a0fccd90a1f056c0315f0f6f751e5151d212bb4c7edfb7aeb218d83e0106",
+            "tag": "pack-core-a1d7a0fc",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-core-a1d7a0fc/core.db"
         },
         {
             "id": "translation-saheeh-en",
@@ -45,10 +45,10 @@
             "version": "1.1.2+3",
             "shipped": true,
             "ayahs": 6236,
-            "bytes": 3076096,
-            "sha256": "2a42352b9060214181a656c8702234e2c5b65cdb692293d34f1af27971dc0d55",
-            "tag": "pack-translation-saheeh-en-2a42352b",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-translation-saheeh-en-2a42352b/translation-saheeh-en.db"
+            "bytes": 1912832,
+            "sha256": "32267c58671db00b2d3ac26c3f3211c82e6adec771bf6b1344ec8915ebf310eb",
+            "tag": "pack-translation-saheeh-en-32267c58",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-translation-saheeh-en-32267c58/translation-saheeh-en.db"
         },
         {
             "id": "tafsir-ibn-kathir-en",
@@ -81,10 +81,10 @@
             "version": "1.0.2",
             "shipped": true,
             "ayahs": 6236,
-            "bytes": 6262784,
-            "sha256": "a59b25829ac64d382d4ae634f28c0e4bbaf7594cd32d27910a2f6ee68d36f978",
-            "tag": "pack-translation-al-bayan-bn-a59b2582",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-translation-al-bayan-bn-a59b2582/translation-al-bayan-bn.db"
+            "bytes": 3452928,
+            "sha256": "2c2150f40256480fd8f1171ff7d58029d2f8d86db2b8e5d99b3112f97ec8cf38",
+            "tag": "pack-translation-al-bayan-bn-2c2150f4",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-translation-al-bayan-bn-2c2150f4/translation-al-bayan-bn.db"
         },
         {
             "id": "tafsir-ibn-kathir-bn",
@@ -121,10 +121,10 @@
             "version": "quran-align-2016-11-24",
             "shipped": true,
             "ayahs": 6236,
-            "bytes": 1777664,
-            "sha256": "09beaef021c8043af850e230e658c2cf1ef17dd16f97de207627793c84113138",
-            "tag": "pack-reciter-minshawi-09beaef0",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-reciter-minshawi-09beaef0/reciter-minshawi.db"
+            "bytes": 770048,
+            "sha256": "1770f099a4a61d2160732a9581deab6d1f38c0a9ab2db79c82c8450ac3b7e5ac",
+            "tag": "pack-reciter-minshawi-1770f099",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-reciter-minshawi-1770f099/reciter-minshawi.db"
         },
         {
             "id": "reciter-husary",
@@ -143,10 +143,10 @@
             "version": "quran-align-2016-11-24",
             "shipped": true,
             "ayahs": 6236,
-            "bytes": 1736704,
-            "sha256": "b9b25a95f10c371072abb9fe5a0f26572e1e7c2fa314f397e3105035957cda6f",
-            "tag": "pack-reciter-husary-b9b25a95",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-reciter-husary-b9b25a95/reciter-husary.db"
+            "bytes": 724992,
+            "sha256": "bd4a6a10cf1e33c863dc16aeed7d34324e9154168bf914264dca84406bbbf738",
+            "tag": "pack-reciter-husary-bd4a6a10",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-reciter-husary-bd4a6a10/reciter-husary.db"
         },
         {
             "id": "words-en",

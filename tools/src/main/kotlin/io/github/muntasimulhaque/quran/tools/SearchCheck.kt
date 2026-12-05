@@ -432,9 +432,13 @@ class SearchCheck(private val root: File) {
     private fun auditPunctuationPhrase(connection: Connection, name: String) {
         var probes = 0
         var passed = 0
+        // The danda is a character of the visible text, so the row it picks is
+        // found by the text itself: a shipped pack carries no search column to
+        // ask, and the probe below reads its own window from this column too
+        // (owner decision, 2.0).
         connection.createStatement().use { statement ->
             statement.executeQuery(
-                "SELECT ayah_number, text FROM translation WHERE text_search LIKE '%।%' LIMIT 40",
+                "SELECT ayah_number, text FROM translation WHERE text LIKE '%।%' LIMIT 40",
             ).use { rs ->
                 while (rs.next() && probes < 5) {
                     val number = rs.getInt(1)
@@ -471,6 +475,16 @@ class SearchCheck(private val root: File) {
             statement.setString(1, name)
             statement.executeQuery().use { rs -> rs.next() }
         }
+
+    private fun hasColumn(connection: Connection, table: String, column: String): Boolean {
+        var found = false
+        connection.prepareStatement("PRAGMA table_info($table)").use { statement ->
+            statement.executeQuery().use { rs ->
+                while (rs.next()) if (rs.getString("name") == column) found = true
+            }
+        }
+        return found
+    }
 
     /**
      * The pack's search schema, and the promise it makes about its text.
@@ -561,25 +575,37 @@ class SearchCheck(private val root: File) {
                 if (readable != null) {
                     val (table, textColumn) = readable
                     val indexColumn = if (table == "word_meaning") "meaning_search" else "text_search"
-                    var bad = 0
-                    connection.createStatement().use { statement ->
-                        statement.executeQuery("SELECT $textColumn, $indexColumn FROM $table").use { rs ->
-                            // A tafsir and a translation are stored as a markup subset, so
-                            // their indexed column is the words a reader sees. The Quran's
-                            // own text and a gloss are already plain: reading them through
-                            // the markup stripper would test a transformation nobody applies.
-                            val markup = table == "tafsir_passage" || table == "translation"
-                            while (rs.next()) {
-                                val raw = rs.getString(1) ?: ""
-                                val visible = Search.normalizeForIndex(if (markup) RichText.plain(raw) else raw)
-                                if (visible != (rs.getString(2) ?: "")) bad++
+                    // The shipped packs carry no stored search column: the
+                    // index is built from the fold at build time and the
+                    // vocabulary is counted from the same strings, so there is
+                    // nothing to compare here and the round trips below are
+                    // what prove the index answers a reader's own words (owner
+                    // decision, 2.0). A downloadable pack still carries its
+                    // column, and this is where it is held to the text.
+                    val stored = hasColumn(connection, table, indexColumn)
+                    if (!stored) {
+                        println("search: ${file.name} $table derives its index text; the round trips prove it")
+                    } else {
+                        var bad = 0
+                        connection.createStatement().use { statement ->
+                            statement.executeQuery("SELECT $textColumn, $indexColumn FROM $table").use { rs ->
+                                // A tafsir and a translation are stored as a markup subset, so
+                                // their indexed column is the words a reader sees. The Quran's
+                                // own text and a gloss are already plain: reading them through
+                                // the markup stripper would test a transformation nobody applies.
+                                val markup = table == "tafsir_passage" || table == "translation"
+                                while (rs.next()) {
+                                    val raw = rs.getString(1) ?: ""
+                                    val visible = Search.normalizeForIndex(if (markup) RichText.plain(raw) else raw)
+                                    if (visible != (rs.getString(2) ?: "")) bad++
+                                }
                             }
                         }
+                        if (bad != 0) {
+                            problems += "${file.name}: $bad $table row(s) index text a reader cannot see"
+                        }
                     }
-                    if (bad != 0) {
-                        problems += "${file.name}: $bad $table row(s) index text a reader cannot see"
-                    }
-                    if (table == "ayah") {
+                    if (table == "ayah" && hasColumn(connection, "ayah", "text_skeleton")) {
                         var recall = 0
                         connection.createStatement().use { statement ->
                             statement.executeQuery("SELECT text, text_skeleton FROM ayah").use { rs ->
