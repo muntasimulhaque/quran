@@ -3,12 +3,13 @@
   The two warnings this app accepts, and the reason for each. Everything else
   lint can see is fixed, so a new warning is the only one on the list.
 
-  The legacy launcher tile is a full sheet of paper on purpose: it is the same
-  paper as the adaptive icon's background, and Android 7.0 and 7.1, the only
-  releases that read it, draw a legacy icon inside their own white circle or
-  squircle, where a paper card reads as the app's page. The drawing is
+  The legacy launcher tile is a full-bleed square on purpose: it is the same
+  ultramarine field as the adaptive icon's background, and Android 7.0 and
+  7.1, the only releases that read it, draw a legacy icon inside their own
+  white circle or squircle, where the square sits as a card. The drawing is
   `tools/icons/forge.py`'s, and rounding the tile would change the app's face
-  on the two releases that still read it (owner decision, 12.9).
+  on the two releases that still read it (owner decision, 12.9; the tile has
+  worn the field since 1.1).
 
   The themed layer is one silhouette of the book on its stand, traced at the
   size the shape is read at. Its path is long because the book's own curves

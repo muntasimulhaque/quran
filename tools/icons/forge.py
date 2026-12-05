@@ -60,25 +60,25 @@ S_FG   = 0.415
 # two sizes, not two weights of the same drawing.
 STROKE = 3.0
 HALO   = 1.4
-# The icon's own line, in trace units: one weight and one ink for the
-# launcher's layers, the legacy tiles, and the store icon. The launcher
-# vector had been taking STROKE as canvas units, 2.4 times heavier than the
-# rasters' STROKE * S_FG, and the gold stand at 6.1:1 against the paper was
-# the first thing lost from the small sizes; the drawing keeps its geometry
-# and the icon keeps one ink at 14.3:1, while the feature graphic keeps the
-# ornament gold it draws well at its own size (owner decision, this
-# session).
+# The icon's own line, in trace units, separate from the standalone
+# drawing's STROKE: one measure for the launcher's layers and the store icon,
+# with the two smallest legacy tiles taking their own optical weight below.
+# The launcher vector had been taking STROKE as canvas units, 2.4 times
+# heavier than the rasters' STROKE * S_FG, which is why the icon's line
+# became its own measure (owner decision, 11.6). Its three tones are the
+# cover's, decided beside ICON_FIELD (owner decision, 1.1).
 # The line weight. 2.6 was the drawing's own hand and read well at 512, but
-# the adaptive icon is rasterized from 72 dp up, and at the bottom of that
-# range 2.6 units is one pixel of gray. 3.2 holds from 72 px to 512 and still
-# keeps the sail curves; 4.4 flattens them (owner decision, the any-size
-# session).
+# the adaptive icon's canvas is rasterized at 72 dp at the smallest launcher
+# size, where 2.6 units is 0.72 px. 3.2 lifts it to 0.89 px and the stand
+# still thins and grays; 3.8 is the shipped step at 1.05 px, one clean pixel,
+# and it keeps the air between the book and the stand that 4.4 tightens
+# (owner decision, 15.5; the 3.2 step was 11.6).
 STROKE_ICON = 3.8
-# The air around the book: the paper stroke that keeps the stand's line clear
-# of the page's edge, so the two never touch. 1.9 left the mark reading as a
-# diagram of two parts; 1.4 seats the book in its stand as one object, and it
-# stays 1.4 when the line grows, which seats it tighter still (owner
-# decision, the feet session).
+# The air around the book: the field's stroke that keeps the stand's line
+# clear of the page's edge, so the two never touch. 1.9 left the mark reading
+# as a diagram of two parts; 1.4 seats the book in its stand as one object,
+# and it stays 1.4 when the line grows, which seats it tighter still (owner
+# decision, 11.6).
 HALO_ICON   = 1.4
 STROKE_CANVAS = STROKE_ICON * S_FG
 HALO_CANVAS   = (STROKE_ICON + 2 * HALO_ICON) * S_FG
