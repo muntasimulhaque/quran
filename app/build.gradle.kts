@@ -413,6 +413,15 @@ android {
             enableSplit = false
         }
     }
+    // The resource table carried the libraries' own labels in about eighty
+    // four locales this app never speaks. The window is English or Bangla
+    // before its first frame, chosen in attachBaseContext, and the system's
+    // per-app language screen offers the same two, so the other locales are
+    // dropped at build time and resources.arsc, which is stored uncompressed
+    // in the package, carries only the two (owner decision, 2.0).
+    androidResources {
+        localeFilters.addAll(listOf("en", "bn"))
+    }
     sourceSets.getByName("main").assets.directories.add(contentAssets.get().asFile.absolutePath)
     // The one license the package must carry: the SIL Open Font License
     // text that accompanies the six open faces. It is copied from the
