@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 1.8 (versionCode 259)
+Version: 1.9 (versionCode 260)
 
 ## Listing
 
@@ -318,6 +318,9 @@ The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (1.9, 346 characters)
+Tajweed colors now spell every rule name one way, and the two obligatory madds say that they are obligatory. A playback failure ends with a full stop, and the Browse tab reads Last read. Nothing else a reader sees has moved. The Quran text, both translations, both tafsirs, the recitations, the word lists, and the content database are unchanged.
 
 ## Release notes (1.8, 371 characters)
 1.8 makes Play fetch the recitation: one tap brings the reciter's timings and the surah's audio, with the size and progress on the pill, and the X stops the download itself. The listening panel now stays open through the ayah, the surah, and the end of the recitation, and closes when you answer it, tap outside it, or put the pill away. No ads, no trackers, no accounts.
