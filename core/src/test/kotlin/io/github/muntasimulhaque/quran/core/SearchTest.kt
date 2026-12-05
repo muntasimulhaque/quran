@@ -521,4 +521,17 @@ class SearchTest {
         assertFalse(Search.isNameQualifier("baqarah"))
         assertFalse(Search.isNameQualifier("kahf"))
     }
+
+    @Test
+    fun `a word matches a term by its folded text and by its recall shape`() {
+        val word = "\u0643\u0650\u062A\u064E\u0627\u0628\u064C"
+        assertTrue(Search.wordMatches(word, listOf("\u0643\u062A\u0627\u0628"), skeleton = false))
+        assertTrue(Search.wordMatches(word, listOf(Search.normalizeForIndex(word)), skeleton = false))
+        assertFalse(Search.wordMatches(word, listOf("\u0639\u0644\u0645"), skeleton = false))
+        // The recall shape a page folds words in is built from the parsed
+        // query's own terms, exactly as `hydrate` builds it.
+        val query = Search.parse("\u0627\u0644\u0635\u0644\u0627\u0629") ?: error("the sample query did not parse")
+        val recall = Search.skeletonTerms(query.terms)
+        assertTrue(Search.wordMatches("\u0627\u0644\u0635\u064E\u0651\u0644\u064E\u0627\u0629\u064E", recall, skeleton = true))
+    }
 }

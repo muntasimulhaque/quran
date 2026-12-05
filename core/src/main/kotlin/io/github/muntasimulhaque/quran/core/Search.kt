@@ -576,6 +576,19 @@ object Search {
     }
 
     /**
+     * Whether one drawn word carries a term, by the fold the index was built
+     * from: the search shape for the exact answer and the recall shape for
+     * the recall one. The pack used to store both shapes as columns and match
+     * them with LIKE; the fold is the same one the build applied, run here
+     * for the few ayahs a page shows, so the columns could leave the pack
+     * (owner decision, 2.0).
+     */
+    fun wordMatches(word: String, terms: List<String>, skeleton: Boolean): Boolean {
+        val folded = if (skeleton) skeletonForIndex(word) else normalizeForIndex(word)
+        return terms.any { folded.contains(it) }
+    }
+
+    /**
      * The same terms as an expression the content's own full text index
      * understands: each term as a token prefix, every term required, joined
      * with AND. A term that carries punctuation (God's, al-kahf) is matched as
