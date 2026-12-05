@@ -31,8 +31,11 @@ import io.github.muntasimulhaque.quran.data.TypeRole
  *
  * The Book's voice carries the Book's words and the Book's proper names:
  * the translation, the tafsir, a footnote, the reader's own note, the surah
- * names, and a passage's reference. The app's voice carries everything the
- * app says about itself: a sheet's or a page's name, an empty state, a
+ * names, and a passage's reference when it is the passage's title. A
+ * reference that is only a label, the head of a search result or the line
+ * under a sheet's name, is the app's voice (owner decision, 13.3, drawn by
+ * `ReferenceLabel` and `SheetPlace`). The app's voice carries everything
+ * the app says about itself: a sheet's or a page's name, an empty state, a
  * row's name, a value, a label, a count, a button, a status, a credit. A
  * sheet therefore opens as a surface of the app and the page inside it is
  * the Book; the two never borrow each other's words
@@ -91,7 +94,8 @@ val NotoSansBengali = FontFamily(
 
 /**
  * The reading face for English: translations, tafsir, notes, and the Book's
- * own names (a surah's name, the reading's top bar, a passage's reference).
+ * own names (a surah's name, the reading's top bar, a passage's reference
+ * when it titles the passage).
  * The italic members come from the face's own italic variable file (the
  * roman-italic pair of the same Literata 3.103 release, same axes, same
  * metrics), so an emphasized run keeps the page voice mid sentence instead
@@ -220,11 +224,11 @@ fun amiriDisplay(sizeSp: Float, color: Color = Color.Unspecified): TextStyle =
  * The reader's language chooses two pairs. The Book's voice (Literata and
  * Noto Serif Bengali) carries the Quran's meaning: the translation, the
  * tafsir, a footnote, the reader's own note, the names of the surahs, and a
- * passage's reference. The app's voice (Inter and Noto Sans Bengali)
- * carries everything the app says about itself: a sheet's or a page's
- * name, a row's name, a value, a label, a button, a count, a status, a
- * credit. A sheet opens as a surface of the app and the page inside it is
- * the Book; the two never borrow each other's words
+ * passage's reference when it is the passage's title. The app's voice (Inter
+ * and Noto Sans Bengali) carries everything the app says about itself: a
+ * sheet's or a page's name, a row's name, a value, a label, a button, a
+ * count, a status, a credit. A sheet opens as a surface of the app and the
+ * page inside it is the Book; the two never borrow each other's words
  * (owner decision, 13.4).
  *
  * The sizes are the jobs, and the steps between them are visible:

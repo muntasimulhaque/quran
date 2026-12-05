@@ -121,14 +121,16 @@ as a dead letter.
   holds the copies to one Bangla.
 - **Small pieces, plain names.** Split early, and a name that says the idea
   beats a name that says the screen.
-- **A test's name is a sentence.** In a JVM suite it is spaced, in backticks
-  where the sentence needs a comma or a possessive, and an identifier where it
-  does not. A device test's name is always an identifier: the Android runtime
-  cannot hold a space in a method name, and `DeviceTestNamesTest` fails the
-  build over one.
+- **A test's name is a sentence.** In a JVM suite it is a backticked sentence
+  or a camelCase identifier that reads as one, one form per file, and a
+  backticked name where the sentence needs a comma or a possessive. A device
+  test's name is always an identifier: the Android runtime cannot hold a
+  space in a method name, and `DeviceTestNamesTest` fails the build over
+  one.
 - **A settled decision is dated by its version**, not by the session that
   made it: `owner decision, 19.6` is a thing a later reader can find in
   `git log`, and "this session" names nothing once the session has ended.
+  `DecisionTagTest` fails the build over a tag that names no version.
 - **Small edits** are `node -e` replacements, and a CRLF file needs `\r?\n` in
   the pattern or the replace silently no-ops. Grep afterwards to confirm.
 
@@ -141,12 +143,12 @@ as a dead letter.
 | `app/` | the shell: activity, view model, the reading's screen and chrome (the bar, the top bar, the sheets, the ayah menu, the share card), the screen that composes the features, the daily ayah's scheduler and notification |
 | `feature-reading/` | the reading's rows and blocks: the ayah and its door, the word sheet, the surah frames, the footnotes |
 | `feature-search/` | the search sheet |
-| `feature-browse/` | Surahs, Juz, Last Read, Saved |
+| `feature-browse/` | Surahs, Juz, Last read, Saved |
 | `feature-playback/` | the pill, the listening menu, the player |
 | `feature-settings/` | the settings hub and its pages |
 | `ui-kit/` | the theme and palettes, the hand-drawn icons, the shared rows and shapes (the text button, the icon button, the confirm sheet), the rich text and tajweed views, the small formatters |
 | `content-assets/` | the faces the app ships |
-| `tools/` | the offline pipeline (`--args="help"` lists it), with `word-audio` cutting the pronunciation pack and `graphic` drawing the store's feature graphic from the content database; `tools/icons/forge.py` draws every icon |
+| `tools/` | the offline pipeline (`--args="help"` lists it), with `word-audio` cutting the pronunciation pack and `graphic` drawing the store's feature graphic from the content database; `tools/icons/forge.py` draws every icon but the five notification vectors, which are hand-written on the same 24 unit grid and held by `NotificationGlyphsTest` |
 | `scripts/` | the accessibility gate: a time-boxed install and the four classes' counted result |
 | `content/` | `quran.db`, `packs/`, `bundled/`, `word-audio/`, `manifest.json`, `recitation-manifest.json`, `catalog.json`, `build-report.json`, `surah-names-bn.json`, `audio-sources.json`, `audio-edges.txt`, `word-snaps.txt`, `audit-report.md`; `raw/` is local and gitignored |
 | `licenses/` | the SIL Open Font License the six open faces ship under, wired into the app's assets |

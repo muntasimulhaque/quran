@@ -33,9 +33,10 @@ package io.github.muntasimulhaque.quran.ui.theme
  * A control's fill has three levels, and the app keeps them apart (owner
  * decision, 15.0): the accent at [Control] is a chosen state inside a
  * set of controls (a search source turned on), carried by the accent's own
- * ink; the accent at [Button] is the reader's own action (Save, Add,
- * Download, Share image); and the ink at [Door] is a quiet action or an
- * unselected chip (Cancel, Remove, Share text). The reading's ayah door is the
+ * ink; the accent at [Button] is a word that acts in the accent's voice
+ * without being the surface's one answer, the default tone of a
+ * `TextButton`; and the ink at [Door] is a quiet action or an unselected
+ * chip (Cancel, Remove, Share text). The reading's ayah door is the
  * one control that takes no fill: its head already stands on the block's own
  * wash while its menu is open, and its turn is what says so (owner decision,
  * 16.8). The solid level is the one place the reader is at (the tab
