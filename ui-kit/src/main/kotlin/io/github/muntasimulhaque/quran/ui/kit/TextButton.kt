@@ -184,9 +184,6 @@ fun ActionPill(
     )
 }
 
-/** The room a button's word keeps from its pill's edge, horizontally. */
-val ButtonPad = 14.dp
-
 /** One pill, shared by the button that answers a touch and the label on a row. */
 @Composable
 private fun PillBox(
@@ -201,7 +198,7 @@ private fun PillBox(
             .background(fill)
             .then(modifier)
             .heightIn(min = ControlMetrics.PillHeight)
-            .padding(horizontal = ButtonPad, vertical = ControlMetrics.PillPad),
+            .padding(horizontal = ControlMetrics.PillPadX, vertical = ControlMetrics.PillPad),
     ) {
         Text(
             text = label,

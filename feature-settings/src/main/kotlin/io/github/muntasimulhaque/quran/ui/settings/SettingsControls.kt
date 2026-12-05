@@ -47,6 +47,7 @@ import io.github.muntasimulhaque.quran.ui.theme.PaperInk
 import io.github.muntasimulhaque.quran.ui.theme.TypeLadder
 import io.github.muntasimulhaque.quran.ui.theme.amiriDisplay
 import io.github.muntasimulhaque.quran.ui.theme.Space
+import io.github.muntasimulhaque.quran.ui.theme.Stroke
 import io.github.muntasimulhaque.quran.ui.theme.controlEdge
 import io.github.muntasimulhaque.quran.ui.theme.rememberHafs
 
@@ -150,7 +151,7 @@ private fun ThemeSwatch(
             .then(
                 if (chosen) {
                     Modifier.border(
-                        width = 2.dp,
+                        width = Stroke.Rule,
                         color = MaterialTheme.colorScheme.primary,
                         shape = CircleShape,
                     )
@@ -167,7 +168,7 @@ private fun ThemeSwatch(
                 .size(46.dp)
                 .clip(CircleShape)
                 .border(
-                    width = 1.dp,
+                    width = Stroke.Hairline,
                     color = controlEdge(),
                     shape = CircleShape,
                 ),

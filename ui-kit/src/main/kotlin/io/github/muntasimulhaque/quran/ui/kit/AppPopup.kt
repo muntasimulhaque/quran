@@ -43,6 +43,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import io.github.muntasimulhaque.quran.ui.theme.Radii
+import io.github.muntasimulhaque.quran.ui.theme.Space
 
 /**
  * The measure of the app's panels, and of the anchor the pill hangs one from.
@@ -74,7 +75,7 @@ val PopupMeasure = 288.dp
  * above and below them; the rows keep their ring on the app's gutter at the
  * sides, so a menu's list stands on the same line as the sheet it opened from.
  */
-val PopupGutter = 10.dp
+val PopupGutter = Space.Rim
 
 /**
  * The ground a popup keeps between its own foot and the anchor's edge.
@@ -100,7 +101,7 @@ val PopupGutter = 10.dp
  * the capsule's own top never meet, and ten dp keeps the capsule's lift from
  * reaching the popup's foot.
  */
-val PopupGap = 10.dp
+val PopupGap = Space.Rim
 
 /**
  * How much of a popup's edge fades when its content is taller than the safe

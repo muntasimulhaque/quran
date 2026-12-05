@@ -28,6 +28,7 @@ import io.github.muntasimulhaque.quran.ui.kit.contentPackName
 import io.github.muntasimulhaque.quran.ui.kit.floatingLift
 import io.github.muntasimulhaque.quran.ui.theme.Radii
 import io.github.muntasimulhaque.quran.ui.theme.Space
+import io.github.muntasimulhaque.quran.ui.theme.Stroke
 import io.github.muntasimulhaque.quran.uikit.R as UiKitR
 
 /**
@@ -185,7 +186,7 @@ internal fun ListenFetchBar(
                         .fillMaxWidth()
                         .padding(horizontal = Space.Block)
                         .padding(bottom = Space.Line)
-                        .height(2.dp)
+                        .height(Stroke.Rule)
                         .testTag("download-line"),
                 )
             }

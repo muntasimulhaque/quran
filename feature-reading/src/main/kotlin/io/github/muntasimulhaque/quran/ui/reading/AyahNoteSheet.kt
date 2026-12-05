@@ -142,7 +142,7 @@ private fun NoteEditor(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Space.Gutter, end = Space.Gutter, top = headInset, bottom = 10.dp),
+            .padding(start = Space.Gutter, end = Space.Gutter, top = headInset, bottom = Space.Rim),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // The words at the left name the sheet by what the reader is
@@ -221,7 +221,7 @@ private fun NoteEditor(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 110.dp)
-                    .padding(top = 10.dp)
+                    .padding(top = Space.Rim)
                     .focusRequester(focus)
                     .roundedSelection(layout, draft.selection)
                     // The field keeps its name whether or not it holds words:

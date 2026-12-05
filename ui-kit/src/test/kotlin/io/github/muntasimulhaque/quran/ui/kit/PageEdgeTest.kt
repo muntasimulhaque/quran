@@ -2,6 +2,7 @@ package io.github.muntasimulhaque.quran.ui.kit
 
 import androidx.compose.ui.unit.dp
 import io.github.muntasimulhaque.quran.ui.theme.Space
+import io.github.muntasimulhaque.quran.ui.theme.ControlMetrics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -134,7 +135,7 @@ class PageEdgeTest {
         assertEquals("the shape's line", 20f, ChoiceRowTrailingInset.value, 0.001f)
         assertTrue(
             "the button's word must stand inside the page's gutter",
-            ChoiceRowTrailingInset + ButtonPad >= Space.Gutter,
+            ChoiceRowTrailingInset + ControlMetrics.PillPadX >= Space.Gutter,
         )
     }
 }

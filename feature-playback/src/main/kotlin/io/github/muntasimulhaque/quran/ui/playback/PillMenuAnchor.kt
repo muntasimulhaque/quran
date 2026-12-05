@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import io.github.muntasimulhaque.quran.ui.kit.PopupMeasure
+import io.github.muntasimulhaque.quran.ui.theme.Stroke
 
 /**
  * The anchor hairline: a menu is placed from the bounds of the box it hangs
@@ -24,7 +25,7 @@ import io.github.muntasimulhaque.quran.ui.kit.PopupMeasure
  * stands every popup at the window edge instead of the capsule center. One dp
  * is the thinnest box that has a place on the page, and it draws nothing.
  */
-private val AnchorLine = 1.dp
+private val AnchorLine = Stroke.Hairline
 
 /**
  * The anchor the pill's own popup hangs from, on both of the bars it wears:

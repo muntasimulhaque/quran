@@ -161,7 +161,7 @@ internal fun ColumnScope.ListeningMenu(
         valueText = { step -> speedText(step) },
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp)
+            .padding(horizontal = Space.Rim)
             .testTag("playback-speed"),
     )
     MenuLabel(stringResource(R.string.playback_end_label))

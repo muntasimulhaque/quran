@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import io.github.muntasimulhaque.quran.ui.theme.LocalSwitchPalette
 import io.github.muntasimulhaque.quran.ui.theme.Radii
+import io.github.muntasimulhaque.quran.ui.theme.Stroke
 
 /**
  * The app's own switch: one track, one knob, two stops, drawn on the set's own
@@ -96,4 +97,4 @@ private val TrackWidth = 44.dp
 private val TrackHeight = 24.dp
 private val Knob = 16.dp
 private val Inset = 4.dp
-private val Ring = 2.dp
+private val Ring = Stroke.Rule

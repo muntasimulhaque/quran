@@ -35,15 +35,14 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.muntasimulhaque.quran.ui.theme.Radii
+import io.github.muntasimulhaque.quran.ui.theme.Space
+import io.github.muntasimulhaque.quran.ui.theme.Stroke
 import io.github.muntasimulhaque.quran.ui.theme.Wash
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** The air the scale keeps between its own edge and its first and last stops. */
-private val RailInset = 10.dp
-
 /** The rail's one line: a hairline, not a rule, and never the accent. */
-private val RailStroke = 1.dp
+private val RailStroke = Stroke.Hairline
 
 /** The stop a reader is not on: a quiet point on the line. */
 private val RestingStop = 3.dp
@@ -107,7 +106,7 @@ fun ScaleRow(
     val spokenValue = valueText?.invoke(steps[chosen])
     val select = rememberUpdatedState(onSelect)
     val focusSource = remember { MutableInteractionSource() }
-    val inset = with(LocalDensity.current) { RailInset.toPx() }
+    val inset = with(LocalDensity.current) { Space.Rim.toPx() }
     val rail = MaterialTheme.colorScheme.outline
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     val accent = MaterialTheme.colorScheme.primary
@@ -178,8 +177,8 @@ fun ScaleRow(
                 },
         ) {
             Canvas(Modifier.fillMaxSize()) {
-                val start = RailInset.toPx()
-                val end = size.width - RailInset.toPx()
+                val start = Space.Rim.toPx()
+                val end = size.width - Space.Rim.toPx()
                 val middle = size.height / 2f
                 drawLine(
                     color = rail,

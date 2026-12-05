@@ -497,7 +497,7 @@ internal fun SurahEnd(
                 // The end of the Book is a statement, not an action: the
                 // accent belongs to what answers a tap (owner decision, 13.3).
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 10.dp),
+                modifier = Modifier.padding(top = Space.Rim),
             )
         }
     }

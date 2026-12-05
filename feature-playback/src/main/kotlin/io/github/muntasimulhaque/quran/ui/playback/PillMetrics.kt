@@ -182,7 +182,7 @@ internal val GlyphLead = WordsGap - TransportInset
  * It is added to the capsule rather than drawn over the row, so the line never
  * shares a pixel with a control's press shape (owner decision, 9.4).
  */
-internal val ProgressRoom = 10.dp
+internal val ProgressRoom = Space.Rim
 
 /**
  * Whether the pill should stop holding one row and let its words breathe.

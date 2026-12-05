@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.muntasimulhaque.quran.ui.theme.Stroke
 
 /**
  * The ring a control wears while a keyboard or a switch has it.
@@ -33,7 +34,7 @@ fun Modifier.focusRing(
     source: InteractionSource,
     shape: Shape,
     color: Color = MaterialTheme.colorScheme.primary,
-    width: Dp = 2.dp,
+    width: Dp = Stroke.Rule,
 ): Modifier {
     val focused by source.collectIsFocusedAsState()
     return if (focused) this.border(width, color, shape) else this

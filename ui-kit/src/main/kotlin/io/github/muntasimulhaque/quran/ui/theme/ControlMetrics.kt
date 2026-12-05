@@ -30,6 +30,9 @@ object ControlMetrics {
     /** The pill's floor at the default type. It grows with the line, never shrinks into a Material host. */
     val PillHeight = 36.dp
 
+    /** The room a pill's word keeps from its edge, sideways: the text button, the add door, and the reading's title. */
+    val PillPadX = 14.dp
+
     /** The gap between a door's words and the chevron that turns. */
     val ChevronGap = 6.dp
 }

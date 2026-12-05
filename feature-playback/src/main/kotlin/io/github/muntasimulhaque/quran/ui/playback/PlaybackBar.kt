@@ -32,6 +32,7 @@ import io.github.muntasimulhaque.quran.ui.kit.floatingLift
 import io.github.muntasimulhaque.quran.ui.kit.localizedDigits
 import io.github.muntasimulhaque.quran.ui.theme.Radii
 import io.github.muntasimulhaque.quran.ui.theme.Space
+import io.github.muntasimulhaque.quran.ui.theme.Stroke
 import io.github.muntasimulhaque.quran.uikit.R as UiKitR
 
 /**
@@ -492,7 +493,7 @@ fun PlaybackBar(
                             .fillMaxWidth()
                             .padding(horizontal = Space.Block)
                             .padding(bottom = Space.Line)
-                            .height(2.dp)
+                            .height(Stroke.Rule)
                             // The line names itself so the air between it and
                             // the row above can be read back by a test: the
                             // promise is that the progress never touches a

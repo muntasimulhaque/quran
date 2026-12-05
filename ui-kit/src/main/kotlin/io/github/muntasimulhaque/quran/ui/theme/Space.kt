@@ -40,6 +40,23 @@ object Space {
     val Row = 12.dp
 
     /**
+     * The room a drawn shape keeps from its own edge, and the one gap
+     * between two shapes that each keep it.
+     *
+     * Ten places drew this number as a bare 10 while the ladder held 8 and
+     * 12 and nothing between: a popup's first and last rows stand this far
+     * off its 20 dp corner (`PopupGutter` and `PopupGap` in `AppPopup`), a
+     * scale's first and last stops stand this far inside its rail, a
+     * capsule stands this far above the phone's bar and this far above the
+     * line a download draws under it, the listening menu keeps it at its
+     * sides, and the wash of a verse keeps it above and below the Arabic on
+     * a page that draws the translation too. It is not a break between two
+     * thoughts: it is the air inside a shape's own outline, between [Line]
+     * and [Row] so a shape never reads as a row (owner decision, 1.9).
+     */
+    val Rim = 10.dp
+
+    /**
      * Two actions side by side: the room between the shapes the reader sees.
      *
      * The gap is measured pill to pill, not target to target, because the two

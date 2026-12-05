@@ -40,6 +40,7 @@ import io.github.muntasimulhaque.quran.ui.kit.GlyphButton
 import io.github.muntasimulhaque.quran.ui.kit.focusRing
 import io.github.muntasimulhaque.quran.ui.theme.Radii
 import io.github.muntasimulhaque.quran.ui.theme.Space
+import io.github.muntasimulhaque.quran.ui.theme.ControlMetrics
 
 /**
  * An icon button: a full target of touch, the control's mark, one spoken
@@ -79,9 +80,6 @@ fun IconButton(
         )
     }
 }
-/** The gap a control keeps between its words and the shape around them. */
-private val TitlePad = 14.dp
-
 /**
  * The surah and its part, as one quiet line of type, centered under the
  * controls. The juz label is drawn only when it truly fits beside the whole
@@ -101,10 +99,10 @@ private val TitlePad = 14.dp
  * rather than filling the bar's center: the shape the eye reads and the
  * node a finger gets are the same size, so a reader who taps the title sees
  * the boundary of what they tapped (owner decision, 6.8). The
- * words keep a [TitlePad] gap from the capsule's edge, the same gap the
- * app's text button keeps between its label and its shape, so the capsule
- * never touches the type it names; the gap is measured into the shape, so
- * the shape and the node stay the same size. The capsule carries no fill,
+ * words keep a `ControlMetrics.PillPadX` gap from the capsule's edge, the
+ * same gap the app's text button keeps between its label and its shape, so
+ * the capsule never touches the type it names; the gap is measured into the
+ * shape, so the shape and the node stay the same size. The capsule carries no fill,
  * so the surah's name still reads as a label at rest, and the shape is only
  * the press.
  */
@@ -168,7 +166,7 @@ fun ReadingTitle(
         ),
     ) { measurables, constraints ->
         val gap = 8.dp.roundToPx()
-        val padX = TitlePad.roundToPx()
+        val padX = ControlMetrics.PillPadX.roundToPx()
         // The name is measured with the capsule's own gap on both sides, so
         // an ellipsis it may need falls inside the shape rather than under
         // its curve.

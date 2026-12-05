@@ -78,6 +78,7 @@ import io.github.muntasimulhaque.quran.ui.kit.focusRing
 import io.github.muntasimulhaque.quran.ui.theme.ControlMetrics
 import io.github.muntasimulhaque.quran.ui.theme.Radii
 import io.github.muntasimulhaque.quran.ui.theme.Space
+import io.github.muntasimulhaque.quran.ui.theme.Stroke
 import io.github.muntasimulhaque.quran.ui.theme.screenSubtitle
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -474,7 +475,7 @@ private fun TimeTape(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 2.dp)
                 .width(16.dp)
-                .height(2.dp)
+                .height(Stroke.Rule)
                 .background(MaterialTheme.colorScheme.primary, CircleShape),
         )
     }

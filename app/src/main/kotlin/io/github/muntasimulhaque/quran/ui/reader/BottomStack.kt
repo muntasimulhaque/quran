@@ -61,8 +61,6 @@ import io.github.muntasimulhaque.quran.uikit.R as UiKitR
  * here and never a hunt through a thousand lines of page.
  */
 
-/** The ground the stack keeps under its last capsule, above the phone's bar. */
-private val StackFoot = 10.dp
 
 /** Everything that can sit at the foot of the page, stacked in one place. */
 @Composable
@@ -99,7 +97,7 @@ internal fun BottomStack(
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
             .onSizeChanged { onHeight(it.height) }
-            .padding(bottom = StackFoot),
+            .padding(bottom = Space.Rim),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Line),
     ) {

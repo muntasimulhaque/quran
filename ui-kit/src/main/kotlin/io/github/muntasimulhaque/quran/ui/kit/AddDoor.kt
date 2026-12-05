@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.muntasimulhaque.quran.ui.theme.Space
+import io.github.muntasimulhaque.quran.ui.theme.ControlMetrics
 import io.github.muntasimulhaque.quran.ui.theme.Wash
 import io.github.muntasimulhaque.quran.ui.theme.Radii
 
@@ -29,8 +30,6 @@ import io.github.muntasimulhaque.quran.ui.theme.Radii
  * a card that stands inside the reading, so its sentence and its action word
  * keep the card's air rather than the glass's.
  */
-private val DoorPad = 14.dp
-
 /**
  * The app's one door to content the reader does not have yet: the sentence
  * that says what is missing, and the one word that adds it.
@@ -76,7 +75,7 @@ fun AddDoor(
             // An indication on the click node would flash the whole slab as
             // a rectangle over the shape (the same rule TextButton wears).
             .indication(press, ripple(color = MaterialTheme.colorScheme.primary))
-            .padding(horizontal = DoorPad, vertical = Space.Row),
+            .padding(horizontal = ControlMetrics.PillPadX, vertical = Space.Row),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

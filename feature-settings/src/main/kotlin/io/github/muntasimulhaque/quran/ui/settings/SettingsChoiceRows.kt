@@ -29,6 +29,7 @@ import io.github.muntasimulhaque.quran.ui.kit.TextButton
 import io.github.muntasimulhaque.quran.ui.kit.contentPackName
 import io.github.muntasimulhaque.quran.ui.kit.sheetRow
 import io.github.muntasimulhaque.quran.ui.theme.Space
+import io.github.muntasimulhaque.quran.ui.theme.Stroke
 
 /**
  * One pack in a list of choices: a mark for its state, its name, and the one
@@ -265,7 +266,7 @@ private fun PackActionRow(
                         top = Space.Tight,
                         bottom = Space.Line,
                     )
-                    .height(2.dp),
+                    .height(Stroke.Rule),
             )
         }
     }
