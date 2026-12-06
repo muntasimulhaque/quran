@@ -242,15 +242,21 @@ quad had. The upgrade from 1.9 was rehearsed on the same phone: the stored
 data replaced itself, the reading reopened at its place, and playback and the
 word wash followed the voice.
 
-**The bundle.** The release bundle rebuilt on this machine measures 10,293,143
-bytes to download for an arm64 phone at the store set's device spec, against
-13,687,209 for 1.9: 3,394,066 bytes smaller, a cut of 24.8 percent. The debug
-APK built from this commit declares versionCode 261 and versionName 2.0. The
-content database is untouched at
+**The bundle.** The signed bundle comes from `build` run 47620285157, green on
+`main` for the commit `77ece9af`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-2.0-vc261.aab` has SHA-256
+`91ff7e766e5601b090398724b33fd5983f6b2acef25be00d7b3157703e75487b`.
+`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
+the upload certificate is the same key every release since 21.4 shipped under.
+It measures 10,293,156 bytes to download for an arm64 phone at the store set's
+device spec, against 13,687,209 for 1.9: 3,394,053 bytes smaller, a cut of 24.8
+percent. The debug APK built from this commit declares versionCode 261 and
+versionName 2.0. The content database is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 library is the one 1.1 shipped; the five shipped packs are new, and their
-releases carry their hashes. The signed bundle comes from the `build` run on
-`main` for this commit.
+releases carry their hashes.
 
 **What changed in 2.0.** The same Book, about a quarter smaller, with nothing a
 reader must relearn. The download is 10.3 MB where 1.9 was 13.7, and the phone
