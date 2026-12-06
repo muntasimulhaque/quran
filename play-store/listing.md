@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 1.9 (versionCode 260)
+Version: 2.0 (versionCode 261)
 
 ## Listing
 
@@ -318,6 +318,9 @@ The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (2.0, 384 characters)
+2.0 is about a quarter smaller: 10.3 MB to download where 1.9 was 13.7, with nothing removed from the Quran, its translations, its tafsirs, or its recitations. The app now keeps only the two interface languages it speaks, and its three Latin typefaces carry only the letters the content uses. Cancelling a download now leaves the phone quiet at once. No ads, no trackers, no accounts.
 
 ## Release notes (1.9, 346 characters)
 Tajweed colors now spell every rule name one way, and the two obligatory madds say that they are obligatory. A playback failure ends with a full stop, and the Browse tab reads Last read. Nothing else a reader sees has moved. The Quran text, both translations, both tafsirs, the recitations, the word lists, and the content database are unchanged.

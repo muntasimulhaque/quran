@@ -7,6 +7,24 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 1.9
+
+**1.9 (versionCode 260).** A consistency pass, and nothing a reader must learn.
+Every note in the code that records a decision names the version it was settled
+in, and `DecisionTagTest` fails the build over one that does not; the notes
+whose prose had drifted from the code now say what the code does. The unnamed
+numbers got names: `Space.Rim` for the 10 dp air inside a shape,
+`Stroke.Hairline` and `Stroke.Rule` for the one and two dp lines, and
+`ControlMetrics.PillPadX` for the 14 dp a pill keeps beside its word, with
+every call site moved and no value touched. The tajweed legend spells its rule
+names one way and the two obligatory madds say they are obligatory, the playback
+failure ends with its full stop, Last read is sentence case, and each settings
+name is one string key. Four settings files were split into files that say what
+they hold, and a test holds the startup window's five colors to the theme's. The
+Quran text, the translations, the tafsirs, the recitations, the word lists, and
+the content database are unchanged.
+The bundle for 1.9 was submitted for Play review on 5 December 2026.
+
 ## 1.8
 
 **1.8 (versionCode 259).** Play fetches the recitation, and the listening panel
