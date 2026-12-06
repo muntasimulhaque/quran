@@ -536,6 +536,7 @@
       "path": "content-assets/src/main/res/font/inter_variable.ttf",
       "bytes": 338076,
       "sha256": "709fc7b7b76e67704a69f35943e8ad3d2c6ef22aa35cf196b234f845b046aaf5",
+      "upstreamSha256": "4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf",
       "assetUrl": null
     },
     {
@@ -551,6 +552,7 @@
       "path": "content-assets/src/main/res/font/literata_variable.ttf",
       "bytes": 345184,
       "sha256": "1a2af997367ed1eaf4bee0863a405e15fd7e5d57b45239d83f086c18c810889b",
+      "upstreamSha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440",
       "assetUrl": null
     },
     {
@@ -566,6 +568,7 @@
       "path": "content-assets/src/main/res/font/literata_italic_variable.ttf",
       "bytes": 335832,
       "sha256": "e90ba757decbe92beda4d811671feefb77ff12ba5b3f2cf2b02e2248fb03ba76",
+      "upstreamSha256": "d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465",
       "assetUrl": null
     }
   ]

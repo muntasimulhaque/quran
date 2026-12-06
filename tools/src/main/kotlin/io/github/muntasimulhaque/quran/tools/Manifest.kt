@@ -40,6 +40,14 @@ data class Dataset(
     val path: String,
     val bytes: Long,
     val sha256: String,
+    /**
+     * The fingerprint of the file this one was cut from, when the dataset is a
+     * derivation the build does not repeat: the three Latin faces are subsets,
+     * and this is the SHA-256 of the untrimmed file they replaced, so a later
+     * reader can prove which file was cut and re-derive the subset from it
+     * (owner decision, 2.0). Null for a dataset that is shipped as it arrived.
+     */
+    @SerialName("upstreamSha256") val upstreamSha256: String? = null,
     val assetUrl: String? = null,
     /** Listed so the reader knows what to download; not required by the build yet. */
     val pending: Boolean = false,
