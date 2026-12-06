@@ -258,6 +258,13 @@ versionName 2.0. The content database is untouched at
 library is the one 1.1 shipped; the five shipped packs are new, and their
 releases carry their hashes.
 
+The 2.0 bundle was submitted for Play review on 6 December 2026, with the change
+in review on Production, and the hand-off copy in `play-store/aab/` was deleted
+once Play had it, so a stale bundle can never be uploaded twice. The 1.9 bundle
+was submitted for Play review on 5 December 2026, the 1.8 bundle on 5 December
+2026, and the 1.7 bundle on 4 December 2026; every one of those copies is
+already gone.
+
 **What changed in 2.0.** The same Book, about a quarter smaller, with nothing a
 reader must relearn. The download is 10.3 MB where 1.9 was 13.7, and the phone
 keeps about ten megabytes less after the update. Three things gave the room
