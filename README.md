@@ -242,12 +242,18 @@ that carry the reading's actions, its reference, the save sentence, the note and
 share sheets, the tafsir card, the verse gap, and the reading's margins ran on
 `quran_phone` from a clean install: 20 tests, none failed or ignored.
 
-**The bundle.** The release bundle builds on this machine, signed with the
-upload key every release since 21.4 shipped under, and the signed copy for the
-store comes from the `build` run on `main` for this commit; its hash, its
-signer's words, and its download size join this record when the run is green.
-The debug APK built from this commit declares versionCode 262 and versionName
-2.1. The content database is untouched at
+**The bundle.** The signed bundle comes from `build` run 47686148976, green on
+`main` for the commit `90169a8c`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-2.1-vc262.aab` has SHA-256
+`288cfa8ff7b080120069c25c937d09c303fcac87be454381e316bc384056f8e1` and measures
+14,861,895 bytes. `jarsigner` says `jar verified` and names the signer
+`CN=Count & Play Admin`, certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under. The debug APK built from
+this commit declares versionCode 262 and versionName 2.1. The content database
+is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 library is the one 1.1 shipped; the five shipped packs are the ones 2.0
 shipped.
