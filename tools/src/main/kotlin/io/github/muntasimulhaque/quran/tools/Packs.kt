@@ -10,7 +10,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
-import io.github.muntasimulhaque.quran.core.RichText
 import io.github.muntasimulhaque.quran.core.Search
 import io.github.muntasimulhaque.quran.core.SegmentCodec
 import java.io.File
@@ -712,16 +711,14 @@ class Packs(private val root: File) {
     }
 
     /**
-     * Rewrites a downloadable pack's `text_search` column in place, from the
-     * words a reader can see.
-     *
-     * The tafsir is the pack that keeps its column: its release tag is its
-     * hash, so a tafsir whose shape changed would be a new download for every
-     * reader, and the index it carries was built from this column and is
-     * published as it stands. The fold is the same [Search.readableForIndex] a
-     * query goes through, so the index and the drawn text meet (owner
-     * decision, 24.4). The shipped packs derive their indexes without the
-     * column (owner decision, 2.0).
+     * Rewrites the tafsir pack's `text_search` column in place, from the
+     * words a reader can see. The tafsir is the one pack that keeps the
+     * column: its release tag is its hash, so a tafsir whose shape changed
+     * would be a new download for every reader, and the index it carries was
+     * built from this column and is published as it stands. The fold is the
+     * same [Search.readableForIndex] a query goes through, so the index and
+     * the drawn text meet (owner decision, 24.4). The shipped packs derive
+     * their indexes without the column (owner decision, 2.0).
      */
     private fun recomputeSearchColumn(target: Connection, table: String, textColumn: String) {
         val rows = normalizedRows(target, table, textColumn)

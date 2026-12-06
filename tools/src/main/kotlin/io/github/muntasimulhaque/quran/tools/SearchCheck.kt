@@ -487,6 +487,44 @@ class SearchCheck(private val root: File) {
     }
 
     /**
+     * The vocabulary a pack stores against a recount from its own visible
+     * text, folded the way the build folds it. The vocabulary is counted from
+     * exactly the strings the index was built from, so a recount that matches
+     * proves every row's fold and not a sample of them (owner decision, 2.0).
+     * Zero when the pack carries no vocabulary, which the caller reports
+     * on its own.
+     */
+    private fun vocabularyAgainstText(connection: Connection, table: String, textColumn: String): Int {
+        if (!hasTable(connection, "term_frequency")) return 0
+        val markup = table == "tafsir_passage" || table == "translation"
+        val counted = HashMap<String, Int>()
+        connection.createStatement().use { statement ->
+            statement.executeQuery("SELECT $textColumn FROM $table").use { rs ->
+                while (rs.next()) {
+                    val raw = rs.getString(1) ?: ""
+                    val visible = if (markup) Search.readableForIndex(raw) else Search.normalizeForIndex(raw)
+                    for (token in Search.indexTokens(visible, legacy = false).toSet()) {
+                        if (token.length < 2) continue
+                        counted[token] = (counted[token] ?: 0) + 1
+                    }
+                }
+            }
+        }
+        var differing = 0
+        val seen = HashSet<String>()
+        connection.createStatement().use { statement ->
+            statement.executeQuery("SELECT term, documents FROM term_frequency").use { rs ->
+                while (rs.next()) {
+                    val term = rs.getString(1) ?: continue
+                    seen += term
+                    if (counted[term] != rs.getInt(2)) differing++
+                }
+            }
+        }
+        return differing + counted.keys.count { it !in seen }
+    }
+
+    /**
      * The pack's search schema, and the promise it makes about its text.
      *
      * A pack built by schema 2 carries three things a pack before it does not:
@@ -577,14 +615,19 @@ class SearchCheck(private val root: File) {
                     val indexColumn = if (table == "word_meaning") "meaning_search" else "text_search"
                     // The shipped packs carry no stored search column: the
                     // index is built from the fold at build time and the
-                    // vocabulary is counted from the same strings, so there is
-                    // nothing to compare here and the round trips below are
-                    // what prove the index answers a reader's own words (owner
-                    // decision, 2.0). A downloadable pack still carries its
-                    // column, and this is where it is held to the text.
+                    // vocabulary is counted from the same strings, so the
+                    // stored shape is proved by recounting the vocabulary from
+                    // the text, row for row, and the round trips below prove
+                    // the index answers a reader's own words (owner decision,
+                    // 2.0). A downloadable pack still carries its column, and
+                    // this is where it is held to the text.
                     val stored = hasColumn(connection, table, indexColumn)
                     if (!stored) {
                         println("search: ${file.name} $table derives its index text; the round trips prove it")
+                        val differing = vocabularyAgainstText(connection, table, textColumn)
+                        if (differing != 0) {
+                            problems += "${file.name}: $differing vocabulary term(s) do not match a recount of the $table text"
+                        }
                     } else {
                         var bad = 0
                         connection.createStatement().use { statement ->
