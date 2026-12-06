@@ -76,15 +76,24 @@ class DownloadService : Service() {
                 }
             }
             ACTION_CANCEL -> {
+                // The service's own door: the work stops here and the message
+                // is never sent back to the service. Telling the downloader
+                // to cancel used to end with the downloader starting this
+                // service with the same cancel intent, so the phone relayed
+                // that intent to itself for as long as it lived: the main
+                // thread never settled, and a test that waits for an idle app
+                // gave up after a minute. A cancel is one-way (owner
+                // decision, 2.0).
                 intent.getStringExtra(EXTRA_ID)?.let { id ->
-                    DownloadCenter.cancel(this, id)
+                    DownloadCenter.stop(id)
                 }
                 if (!DownloadCenter.hasWork()) stopSelf()
             }
         }
-        // A process that dies mid-transfer is restarted with the same intent.
-        // The spec on disk and the part file are the state; the queue is not.
-        return START_REDELIVER_INTENT
+        // A transfer the process was carrying is redelivered so the part file
+        // is picked up again. A cancel is not: the reader asked for it, and
+        // there is no work to restore (owner decision, 2.0).
+        return if (intent?.action == ACTION_CANCEL) START_NOT_STICKY else START_REDELIVER_INTENT
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -246,6 +255,12 @@ class DownloadService : Service() {
             }.isSuccess
         }
 
+        /**
+         * Tells the service to let go of a job. One-way: the service's own
+         * handling stops the work and never starts the service again, so this
+         * message can arrive once and only once per cancel (owner decision,
+         * 2.0).
+         */
         fun cancel(context: Context, id: String) {
             val intent = Intent(context, DownloadService::class.java)
                 .setAction(ACTION_CANCEL)

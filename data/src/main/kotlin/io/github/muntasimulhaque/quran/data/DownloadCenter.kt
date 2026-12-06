@@ -152,11 +152,24 @@ object DownloadCenter {
     }
 
     /**
-     * The reader's Cancel. A waiting job leaves the queue; a running job is
-     * cancelled where it stands. The part file is kept, because the next tap
-     * is the same transfer and should not begin at zero.
+     * The reader's Cancel, from the app. A waiting job leaves the queue; a
+     * running job is cancelled where it stands. The part file is kept, because
+     * the next tap is the same transfer and should not begin at zero. The
+     * service is told afterwards so the notification and the transfer let go
+     * together, and that message is one-way (owner decision, 2.0).
      */
     fun cancel(context: Context, id: String) {
+        stop(id)
+        DownloadService.cancel(context, id)
+    }
+
+    /**
+     * The cancel itself, without a word to the service: the half both doors
+     * share. The service calls this one, because telling the service from
+     * inside the service would be the service starting itself again, which is
+     * the loop this shape removes (owner decision, 2.0).
+     */
+    internal fun stop(id: String) {
         var waiting = false
         synchronized(lock) {
             val iterator = queue.iterator()
@@ -171,7 +184,6 @@ object DownloadCenter {
         if (waiting) {
             complete(id, DownloadResult(id, success = false, cancelled = true))
         }
-        DownloadService.cancel(context, id)
     }
 
     /**
