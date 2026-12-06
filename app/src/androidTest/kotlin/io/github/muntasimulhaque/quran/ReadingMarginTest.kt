@@ -100,7 +100,7 @@ class ReadingMarginTest {
 
     /** Every ayah block on the page: the nodes that offer the ayah's actions. */
     private fun ayahStops() = compose.onAllNodes(
-        hasCustomAction(context.getString(ReadingR.string.reading_ayah_actions)),
+        hasCustomAction(context.getString(ReadingR.string.reading_paper_actions)),
         useUnmergedTree = true,
     )
 

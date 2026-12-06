@@ -12,11 +12,14 @@
     <string name="reading_surah_complete">%1$s সম্পূর্ণ</string>
     <string name="reading_next_surah">পরের সূরা</string>
     <string name="reading_end_of_quran">এটি কুরআনের শেষ</string>
-    <string name="reading_ayah_actions">আয়াতের কাজগুলো</string>
     <string name="reading_paper_actions">উপরের বার দেখান</string>
     <string name="reading_ayah_reference">আয়াত %1$s</string>
-    <string name="reading_door">আয়াত %1$s, কাজগুলো</string>
-    <string name="reading_door_saved">সংরক্ষিত</string>
+    <string name="reading_ayah_saved">সংরক্ষিত</string>
+    <string name="reading_action_play">শুনুন</string>
+    <string name="reading_action_tafsir">তাফসীর</string>
+    <string name="reading_action_save">সংরক্ষণ</string>
+    <string name="reading_action_note">নোট</string>
+    <string name="reading_action_share">শেয়ার</string>
 
     <string name="card_tafsir_label">তাফসীর</string>
     <string name="card_tafsir_reference">%1$s %2$s</string>
@@ -55,7 +58,7 @@
     <string name="reading_word_voice_missing">এই শব্দের আলাদা কোনো রেকর্ডিং নেই।</string>
     <string name="reading_word_voice_failed">এই সূরার উচ্চারণ আসেনি। আবার চেষ্টা করতে স্পিকার চাপুন।</string>
     <string name="reading_sheet_where">%1$s %2$s</string>
-    <string name="reading_door_noted">নোট আছে</string>
+    <string name="reading_ayah_noted">নোট আছে</string>
     <string name="reading_grammar_pos_noun">ইসম (বিশেষ্য)</string>
     <string name="reading_grammar_pos_past_verb">মাদি (অতীতকালীন ক্রিয়া)</string>
     <string name="reading_grammar_pos_present_verb">মুদারি (বর্তমান ও ভবিষ্যৎকালীন ক্রিয়া)</string>

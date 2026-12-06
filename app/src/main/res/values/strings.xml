@@ -38,27 +38,14 @@
     <string name="action_search">Search</string>
     <string name="action_settings">Settings</string>
     <string name="action_surah_top">Back to the top of the surah</string>
-    <string name="action_save">Save</string>
     <string name="action_removed">Removed</string>
     <string name="note_saved">Note saved</string>
     <string name="note_cleared">Note cleared</string>
 
     <string name="action_saved">Saved</string>
-    <string name="action_play">Play</string>
-    <string name="action_share">Share</string>
-    <!-- The ayah menu's own name, spoken by a screen reader when it opens and
-         never drawn: the door and the rows say the rest. -->
-    <string name="ayah_menu_title">Ayah %1$s actions</string>
-    <string name="action_tafsir">Tafsir</string>
-    <string name="action_note">Note</string>
     <string name="action_retry">Retry</string>
     <string name="action_close">Close</string>
     <string name="action_cancel">Cancel</string>
-
-    <!-- What an ayah's own two marks say about themselves, so a lit glyph is
-         not the only way a reader learns that an ayah is noted or saved. -->
-    <string name="action_state_on">on</string>
-    <string name="action_state_off">off</string>
 
     <!-- The question before a save that carries a note is removed: the note
          is the reader's own writing, so it is asked about, never taken by

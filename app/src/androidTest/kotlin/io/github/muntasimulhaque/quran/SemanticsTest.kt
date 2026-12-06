@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -131,8 +132,7 @@ class SemanticsTest {
 
         // The note sheet says its name, keeps an unsaved draft after it
         // closes, and the share sheet names its preview.
-        openDoor()
-        compose.onAllNodesWithText(context.getString(R.string.action_note)).onFirst().performClick()
+        tapAction("note")
         waitForTag("note-sheet")
         assertPaneTitle("Note")
         compose.onNode(hasSetTextAction()).performTextInput("A draft kept")
@@ -140,16 +140,14 @@ class SemanticsTest {
         Espresso.pressBack()
         waitForTagGone("note-sheet")
 
-        openDoor()
-        compose.onAllNodesWithText(context.getString(R.string.action_note)).onFirst().performClick()
+        tapAction("note")
         waitForTag("note-sheet")
         compose.onNode(androidx.compose.ui.test.hasText("A draft kept")).assertExists()
         Espresso.closeSoftKeyboard()
         Espresso.pressBack()
         waitForTagGone("note-sheet")
 
-        openDoor()
-        compose.onAllNodesWithText(context.getString(R.string.action_share)).onFirst().performClick()
+        tapAction("share")
         waitForTag("share-sheet")
         assertPaneTitle("Share ayah")
         compose.onNodeWithContentDescription(context.getString(R.string.share_preview)).assertExists()
@@ -189,19 +187,16 @@ class SemanticsTest {
         waitForTag("browse-sheet")
     }
 
-    private fun openDoor() {
+    /** One of the first verse's actions, the way a finger taps it. */
+    private fun tapAction(name: String) {
         compose.waitUntil(30_000) {
-            compose.onAllNodesWithTag(doorName()).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onAllNodesWithTag(doorName()).onFirst().performClick()
-        compose.waitUntil(30_000) {
-            compose.onAllNodesWithText(context.getString(R.string.action_play))
+            compose.onAllNodesWithTag("action-$name-1:1", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
+        compose.onNodeWithTag("action-$name-1:1", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
     }
-
-    /** The first verse's own node, the tap the head door used to answer. */
-    private fun doorName(): String = "door-1:1"
 
     private fun waitForTag(tag: String, timeout: Long = 20_000) {
         compose.waitUntil(timeout) {

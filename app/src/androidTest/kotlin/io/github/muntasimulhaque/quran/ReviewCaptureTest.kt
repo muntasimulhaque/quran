@@ -3,7 +3,6 @@ package io.github.muntasimulhaque.quran
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -11,8 +10,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -21,6 +20,7 @@ import io.github.muntasimulhaque.quran.data.AppTheme
 import io.github.muntasimulhaque.quran.data.SettingsStore
 import io.github.muntasimulhaque.quran.data.UiLanguage
 import io.github.muntasimulhaque.quran.feature.reading.R as ReadingR
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +28,6 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * The five reading surfaces a release review needs and the store set does not
@@ -108,8 +107,9 @@ class ReviewCaptureTest {
             waitForTagGone("settings-hub")
 
             revealChrome()
-            rule.onNodeWithTag("door-1:1").performClick()
-            rule.onAllNodesWithText(activityString(R.string.action_play)).onFirst().performClick()
+            rule.onNodeWithTag("action-play-1:1", useUnmergedTree = true)
+                .performScrollTo()
+                .performClick()
             waitForTag("playback-bar", timeout = 60_000)
             Thread.sleep(1_500)
             captureTheScreen("review-playback-default")

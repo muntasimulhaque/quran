@@ -13,20 +13,18 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.muntasimulhaque.quran.data.LanguagePreference
+import io.github.muntasimulhaque.quran.data.PackCatalog
 import io.github.muntasimulhaque.quran.data.PackStore
 import io.github.muntasimulhaque.quran.data.SettingsStore
 import io.github.muntasimulhaque.quran.feature.reading.R as ReadingR
-import io.github.muntasimulhaque.quran.data.PackCatalog
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +32,6 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * One tafsir is a page, not a list of one.
@@ -137,14 +134,11 @@ class TafsirCardHeadTest {
         }
     }
 
-    /** The card, from the ayah's own door: a tap on the number at its head. */
+    /** The card, from the ayah's own Tafsir action. */
     private fun openTheCard() {
-        compose.onNodeWithTag("door-1:1").performClick()
-        val tafsir = compose.activity.getString(R.string.action_tafsir)
-        compose.waitUntil(timeoutMillis = 60_000) {
-            compose.onAllNodesWithText(tafsir).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText(tafsir).performClick()
+        compose.onNodeWithTag("action-tafsir-1:1", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
         compose.waitUntil(timeoutMillis = 30_000) {
             compose.onAllNodesWithTag("ayah-card").fetchSemanticsNodes().isNotEmpty()
         }

@@ -8,15 +8,15 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.muntasimulhaque.quran.data.LanguagePreference
+import io.github.muntasimulhaque.quran.data.PackCatalog
 import io.github.muntasimulhaque.quran.data.PackStore
 import io.github.muntasimulhaque.quran.data.SettingsStore
 import io.github.muntasimulhaque.quran.feature.reading.R as ReadingR
-import io.github.muntasimulhaque.quran.data.PackCatalog
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -115,12 +115,9 @@ class TafsirSourcesTest {
     private fun openTheCard() {
         val page = compose.activity.getString(ReadingR.string.reading_page_description)
         compose.onAllNodesWithContentDescription(page).onFirst().tapThePaper()
-        compose.onNodeWithTag("door-1:1").performClick()
-        val tafsir = compose.activity.getString(R.string.action_tafsir)
-        compose.waitUntil(timeoutMillis = 60_000) {
-            compose.onAllNodesWithText(tafsir).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText(tafsir).performClick()
+        compose.onNodeWithTag("action-tafsir-1:1", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
         compose.waitUntil(timeoutMillis = 30_000) {
             compose.onAllNodesWithTag("ayah-card").fetchSemanticsNodes().isNotEmpty()
         }

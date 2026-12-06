@@ -5,15 +5,13 @@ import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -80,16 +78,14 @@ class ReadingSavedStateTest {
     }
 
     @Test
-    fun theSaveIsDrawnNowhereAndSaidAtTheRowThatMadeIt() {
+    fun theVerseSpeaksTheSaveAndTheSameActionTakesItBack() {
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java))
         rule.waitUntil(timeoutMillis = 60_000) {
-            rule.onAllNodesWithTag("door-2:255", useUnmergedTree = true)
+            rule.onAllNodesWithTag("action-save-2:255", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        // The page draws nothing of the reader's Save.
-        rule.onAllNodesWithTag("door-saved", useUnmergedTree = true).assertCountEquals(0)
-        // The verse still speaks it, so a reader who cannot see the menu's
-        // lit row learns it while reading.
+        // The verse speaks the keep, so a reader who cannot see the action's
+        // lit mark learns it while reading (owner decision, 2.1).
         rule.onNode(
             hasTestTag("ayah-2:255") and
                 SemanticsMatcher("saved in the verse's state") { node ->
@@ -97,19 +93,23 @@ class ReadingSavedStateTest {
                         ?.contains("Saved") == true
                 },
         ).assertExists()
-        // The row that made the keep is where the state is read, in a word.
-        rule.onNodeWithTag("door-2:255").performClick()
-        rule.onNodeWithText("Saved").assertIsDisplayed()
-        // And it is the same row that takes the keep away.
-        rule.onNodeWithText("Saved").performClick()
+        // The action that made the keep is the one that takes it away, and the
+        // sentence says which.
+        tapSave()
         rule.waitUntil(timeoutMillis = 30_000) {
             rule.onAllNodesWithText("Removed").fetchSemanticsNodes().isNotEmpty()
         }
-        rule.onNodeWithTag("door-2:255").performClick()
+        tapSave()
         rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithText("Save").fetchSemanticsNodes().isNotEmpty()
+            rule.onAllNodesWithText("Saved").fetchSemanticsNodes().isNotEmpty()
         }
-        rule.onNodeWithText("Save").assertIsDisplayed()
+    }
+
+    /** The verse's Save action, the way a finger taps it. */
+    private fun tapSave() {
+        rule.onNodeWithTag("action-save-2:255", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
     }
 
     private companion object {

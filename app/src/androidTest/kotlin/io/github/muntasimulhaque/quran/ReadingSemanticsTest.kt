@@ -86,15 +86,26 @@ class ReadingSemanticsTest {
             compose.onAllNodesWithText("\u0628\u0650\u0633\u06e1\u0645\u0650", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        // Every ayah on screen carries the two doors a finger has.
-        val ayahActions = compose.activity.getString(ReadingR.string.reading_ayah_actions)
+        // Every ayah on screen offers the acts a finger has: the row's five,
+        // and the paper's own tap (owner decision, 2.1).
         val paperActions = compose.activity.getString(ReadingR.string.reading_paper_actions)
-        val stops = compose.onAllNodes(hasCustomAction(ayahActions), useUnmergedTree = true)
+        val acts = listOf(
+            ReadingR.string.reading_action_play,
+            ReadingR.string.reading_action_tafsir,
+            ReadingR.string.reading_action_save,
+            ReadingR.string.reading_action_note,
+            ReadingR.string.reading_action_share,
+            ReadingR.string.reading_paper_actions,
+        ).map { compose.activity.getString(it) }
+        val stops = compose.onAllNodes(hasCustomAction(paperActions), useUnmergedTree = true)
             .fetchSemanticsNodes()
         assertTrue("at least one ayah must be its own stop", stops.size >= 1)
-        val paperStops = compose.onAllNodes(hasCustomAction(paperActions), useUnmergedTree = true)
-            .fetchSemanticsNodes()
-        assertTrue("the paper's own action must be offered too", paperStops.size >= 1)
+        stops.forEach { stop ->
+            val offered = stop.config.getOrNull(SemanticsActions.CustomActions)
+                ?.map { it.label }
+                .orEmpty()
+            assertTrue("every ayah offers every act, found " + offered, offered.containsAll(acts))
+        }
     }
 
     /** A node that carries one named custom accessibility action. */

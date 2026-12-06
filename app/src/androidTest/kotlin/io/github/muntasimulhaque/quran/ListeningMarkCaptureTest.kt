@@ -9,12 +9,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.muntasimulhaque.quran.data.AppTheme
@@ -25,6 +23,7 @@ import io.github.muntasimulhaque.quran.data.RecitationStore
 import io.github.muntasimulhaque.quran.data.SettingsStore
 import io.github.muntasimulhaque.quran.feature.reading.R as ReadingR
 import io.github.muntasimulhaque.quran.playback.PlaybackService
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -34,7 +33,6 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * The listening mark, as it is drawn: the reciter's word wearing the page's
@@ -109,12 +107,9 @@ class ListeningMarkCaptureTest {
         compose.waitUntil(timeoutMillis = 180_000) {
             compose.onAllNodesWithContentDescription(page).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("door-1:1").performClick()
-        val play = compose.activity.getString(R.string.action_play)
-        compose.waitUntil(timeoutMillis = 60_000) {
-            compose.onAllNodesWithText(play).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText(play).performClick()
+        compose.onNodeWithTag("action-play-1:1", useUnmergedTree = true)
+            .performScrollTo()
+            .performClick()
         compose.waitUntil(timeoutMillis = 60_000) {
             compose.onAllNodesWithTag("playback-bar").fetchSemanticsNodes().isNotEmpty()
         }

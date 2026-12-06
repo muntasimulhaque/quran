@@ -8,14 +8,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntRect
 import io.github.muntasimulhaque.quran.data.Ayah
 import io.github.muntasimulhaque.quran.data.ContentDatabase
 import io.github.muntasimulhaque.quran.data.ReadingMetrics
@@ -60,16 +59,11 @@ data class ReadingListState(
     /** The reader's language: the reading reads it, and so does the opening. */
     val contentLanguage: String,
     val nextSurahName: String?,
-    /**
-     * The ayah whose ground the page paints: the one whose menu is open, or
-     * the one whose note is open over it.
-     */
+    /** The ayah whose ground the page paints: the one whose note is open over it. */
     val selectedAyah: Int?,
-    /** The ayah whose menu is open, so its door's turn says which way. */
-    val menuAyah: Int? = null,
-    /** The ayahs the reader wrote a note on, so their head can say so. */
+    /** The ayahs the reader wrote a note on, so their Note action can say so. */
     val notedAyahs: Set<Int> = emptySet(),
-    /** The ayahs the reader has pressed Save on, so their doors say so. */
+    /** The ayahs the reader has pressed Save on, so their Save action says so. */
     val savedAyahs: Set<Int> = emptySet(),
     val playingAyah: Int?,
     /** The word being recited, read only by the ayah being heard. */
@@ -111,7 +105,7 @@ data class ReadingListActions(
     /** The surah's own name at a reference, for the word sheet's head. */
     val surahNameOf: (Int) -> String = { "" },
     val onAddWords: () -> Unit = {},
-    val onAyahMenu: (Ayah, IntRect) -> Unit,
+    val onAyahAction: (Ayah, AyahAction) -> Unit,
     val onBackgroundTap: () -> Unit,
     val onScrolled: () -> Unit,
     /**
@@ -155,9 +149,8 @@ data class ReadingListActions(
  *
  * A surah is the unit the Quran itself gives, and readers read it as one:
  * this view ends where the surah ends, instead of sliding into the next one
- * without a word. The number at each ayah's head is its own door: the menu it
- * opens holds the ayah's actions, and the paper around it brings the chrome
- * (owner decision, 13.3).
+ * without a word. Each ayah's actions stand in a row under the verse, and the
+ * paper around it brings the chrome (owner decision, 2.1).
  */
 @Composable
 fun ReadingList(
@@ -247,7 +240,6 @@ fun ReadingList(
         contentLanguage = state.contentLanguage,
         nextSurahName = state.nextSurahName,
         selectedAyah = state.selectedAyah,
-        menuAyah = state.menuAyah,
         notedAyahs = state.notedAyahs,
         savedAyahs = state.savedAyahs,
         playingAyah = state.playingAyah,
@@ -256,7 +248,7 @@ fun ReadingList(
         hearingWord = state.hearingWord,
         hafs = hafs,
         pageDescription = pageDescription,
-        onAyahMenu = actions.onAyahMenu,
+        onAyahAction = actions.onAyahAction,
         onBackgroundTap = actions.onBackgroundTap,
         onScrolled = actions.onScrolled,
         onBarScroll = actions.onBarScroll,
