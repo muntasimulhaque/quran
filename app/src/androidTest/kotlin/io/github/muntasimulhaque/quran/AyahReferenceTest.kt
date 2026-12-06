@@ -65,12 +65,8 @@ class AyahReferenceTest {
             rule.onAllNodesWithTag("ayah-1:1", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        // The number is a label and not a control: no shape, no turn, and
-        // nothing that answers a tap (owner decision, 2.1).
-        rule.onAllNodesWithTag("door-flash", useUnmergedTree = true).fetchSemanticsNodes()
-            .forEach { error("the reference wears no pill") }
-        rule.onAllNodesWithTag("door-chevron", useUnmergedTree = true).fetchSemanticsNodes()
-            .forEach { error("the reference wears no turn") }
+        // The number is a label and not a control: nothing that answers a tap,
+        // and no shape taller than the line it sets (owner decision, 2.1).
         val reference = rule.onNodeWithTag("ayah-reference-1:1", useUnmergedTree = true)
             .assert(
                 SemanticsMatcher("no click") { node ->

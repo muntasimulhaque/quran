@@ -63,7 +63,7 @@ enum class AyahAction { Play, Tafsir, Save, Note, Share }
  * problem: a door has to be found before it can be opened. The actions now
  * stand where the reader's eye lands after the verse, and need no finding.
  * Muslim Pro and Greentech's Al Quran, two of the most installed Quran
- * readers, keep the same row under every ayah of their translated page. On
+ * readers, keep a row of actions under every ayah of their translated page. On
  * the page that draws the Quran alone the row stands too, where the printed
  * medallion used to be the door and the reader's note rode the first line in
  * a rail: the medallion closes the verse the way the print closes it and
