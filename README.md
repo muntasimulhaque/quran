@@ -215,48 +215,42 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 
 ## Status
 
-**2.0 (versionCode 261).** The same Book, about a quarter smaller. The
-download is 10.3 MB where 1.9 was 13.7, and the phone keeps about ten megabytes
-less after the update, with nothing removed from the Quran, its translations,
-its tafsirs, or its recitations. The app now ships only the two interface
-languages it speaks, the three Latin typefaces carry only the letters the
-content uses, and each shipped pack holds one copy of a word where it held two
-or three. A cancelled download now reaches the service once and stops there,
-so the phone settles at once.
+**2.1 (versionCode 262).** Every ayah's actions stand under the verse, one tap
+each. Play, Tafsir, Save, Note, and Share are five controls at the foot of
+every ayah, on the page that carries a translation and on the page that draws
+the Quran alone, and nothing has to be found before it can be used. The number
+at the verse's head is a plain citation again, the printed medallion closes the
+verse and answers no tap, and the reader's note no longer rides the first line
+in the margin. A screen reader is offered the same five acts from the verse
+itself, so a page of four ayahs is four stops and not twenty.
 
 **The numbering.** The name is the reader's number and the code is Play's,
 which never goes back. 1.0 was the first public release, on 251, and the line
-goes 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, and on, up one tenth
-within the major line.
+goes 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, and on, up one
+tenth within the major line.
 
 **The legs.** The release gate is green on this machine: the whole JVM suite,
 `checkdb`, `search`, `storecards --check`, `graphic --check`, lint,
-`assembleDebug`, and `assembleRelease`, every one by exit code. The session
-touches `core/`, `data/`, `tools/`, the typefaces, and one test, and no file
-under the reading, the search sheet, the settings pages, `ui-kit`, or the
-reader's screen changed, so the accessibility leg is not owed. No visible
-surface moved, so the three committed store sets stand. The four classes that
-carry search, the capture, Al-Fatiha, and the pill ran on `quran_phone` from a
-clean install: 89 tests, none failed or ignored, the first green run that
-quad had. The upgrade from 1.9 was rehearsed on the same phone: the stored
-data replaced itself, the reading reopened at its place, and playback and the
-word wash followed the voice.
+`assembleDebug`, and `assembleRelease`, every one by exit code. The diff
+touches `feature-reading/`, `ui-kit/`, and the reader's screen, so the
+accessibility leg is owed and green: `quran_phone` took a clean install and the
+four classes counted 10 tests, none failed or ignored. The reading's foot moved,
+so all three store sets were captured again on this machine's own AVDs at the
+sizes in This machine, 4 tests each and green, and the eight frames of each were
+read and committed with the 24 cards `storecards` composed. The twelve classes
+that carry the reading's actions, its reference, the save sentence, the note and
+share sheets, the tafsir card, the verse gap, and the reading's margins ran on
+`quran_phone` from a clean install: 20 tests, none failed or ignored.
 
-**The bundle.** The signed bundle comes from `build` run 47620285157, green on
-`main` for the commit `77ece9af`: the gates job passed the whole JVM suite,
-`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
-workflow rendered the feature graphic as evidence. The signed bundle
-`quran-2.0-vc261.aab` has SHA-256
-`91ff7e766e5601b090398724b33fd5983f6b2acef25be00d7b3157703e75487b`.
-`jarsigner` says `jar verified` and names the signer `CN=Count & Play Admin`:
-the upload certificate is the same key every release since 21.4 shipped under.
-It measures 10,293,156 bytes to download for an arm64 phone at the store set's
-device spec, against 13,687,209 for 1.9: 3,394,053 bytes smaller, a cut of 24.8
-percent. The debug APK built from this commit declares versionCode 261 and
-versionName 2.0. The content database is untouched at
+**The bundle.** The release bundle builds on this machine, signed with the
+upload key every release since 21.4 shipped under, and the signed copy for the
+store comes from the `build` run on `main` for this commit; its hash, its
+signer's words, and its download size join this record when the run is green.
+The debug APK built from this commit declares versionCode 262 and versionName
+2.1. The content database is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
-library is the one 1.1 shipped; the five shipped packs are new, and their
-releases carry their hashes.
+library is the one 1.1 shipped; the five shipped packs are the ones 2.0
+shipped.
 
 The 2.0 bundle was submitted for Play review on 6 December 2026, with the change
 in review on Production, and the hand-off copy in `play-store/aab/` was deleted
@@ -265,18 +259,22 @@ was submitted for Play review on 5 December 2026, the 1.8 bundle on 5 December
 2026, and the 1.7 bundle on 4 December 2026; every one of those copies is
 already gone.
 
-**What changed in 2.0.** The same Book, about a quarter smaller, with nothing a
-reader must relearn. The download is 10.3 MB where 1.9 was 13.7, and the phone
-keeps about ten megabytes less after the update. Three things gave the room
-back: the package carries the libraries' own labels in the two languages the
-app speaks and no others; the three Latin typefaces are cut to the letters the
-interface and the English content use, with the same outlines and the same
-axes; and each shipped pack stores one copy of a word where it held two or
-three, because the fold a search needs is computed on the phone for the few
-ayahs a page shows. The Quran text, both translations, both tafsirs, the
-recitations, the word lists, and the Arabic typeface are untouched, the two
-languages both ship whole, and a cancelled download now reaches the service
-once so the phone settles at once.
+**What changed in 2.1.** The ayah's actions came out from behind a door. They
+opened from the number at the verse's head, which wore the app's turn from 16.8
+and the quiet pill from 19.5 so a reader would know that it answered a tap.
+Three releases taught that door, and the teaching was the problem: a door has
+to be found before it can be opened. Play, Tafsir, Save, Note, and Share stand
+in a row under every ayah now, on the page that carries a translation and on
+the page that draws the Quran alone. The row is five of the app's round
+controls in the quiet ink, the accent on the Save and Note marks while the
+reader has kept or noted the verse, and a screen reader never stops on them:
+the verse offers the same five acts as its own actions, so a page of four
+ayahs is four stops and not twenty. The number is bare type in the lapis it has
+worn since 16.4, the printed medallion closes every verse and answers no tap,
+and the note that rode the first line in the margin is gone with the door it
+belonged to. The popup menu, its five rows, and its own back handler retired
+with it. The Quran text, both translations, both tafsirs, the recitations, the
+word lists, and the content database are unchanged.
 
 **What changed in 1.8.** A reader going from surah to surah tapped Play and
 then Download every time, because a surah whose audio was not on the device was

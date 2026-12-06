@@ -7,6 +7,22 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 2.0
+
+**2.0 (versionCode 261).** The same Book, about a quarter smaller, with nothing a
+reader must relearn. The download is 10.3 MB where 1.9 was 13.7, and the phone
+keeps about ten megabytes less after the update. Three things gave the room
+back: the package carries the libraries' own labels in the two languages the
+app speaks and no others; the three Latin typefaces are cut to the letters the
+interface and the English content use, with the same outlines and the same
+axes; and each shipped pack stores one copy of a word where it held two or
+three, because the fold a search needs is computed on the phone for the few
+ayahs a page shows. The Quran text, both translations, both tafsirs, the
+recitations, the word lists, and the Arabic typeface are untouched, the two
+languages both ship whole, and a cancelled download now reaches the service
+once so the phone settles at once.
+The bundle for 2.0 was submitted for Play review on 6 December 2026.
+
 ## 1.9
 
 **1.9 (versionCode 260).** A consistency pass, and nothing a reader must learn.
