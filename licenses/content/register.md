@@ -17,7 +17,7 @@ https://github.com/muntasimulhaque/quran.
 | QPC Hafs text and tajweed, word by word and ayah by ayah | KFGQPC, via QUL | info@qurancomplex.gov.sa | granted 3 Dec 2026; Arabic letter sent 29 Nov; the reply permits the Complex's electronic publications with the usage policy, no modification, IP rights preserved, the font attributed to KFGQPC, and no commercial use or income | Covers QUL resources 58, 87, and the Hafs font 245; the font is byte-identical to the official hafs-2.2.zip/UthmanicHafs_V22.ttf (SHA-256 aa68bffce289b4c0ebac68e90502eb69e42356abcd1603cb2b8e99c2c723f145). Evidence: licenses/content/permissions/kfgqpc.md |
 | Saheeh International | Noor International Center, via QuranEnc | info@quranenc.com | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | Discloses the 3:32 published reading and the missing 7:143 note 403 |
 | Ibn Kathir, English | Dar-us-Salam, via QUL | riyadh@dar-us-salam.com, info@darussalamksa.com | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | Asks who the rights holder is if Dar-us-Salam is not |
-| Ibn Kathir, Bangla | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | The support inbox auto-replied that it is not monitored |
+| Ibn Kathir, Bangla | Tawheed Publications, Dhaka (named by QUL), via QUL | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | The support inbox auto-replied that it is not monitored |
 | Word-by-word English and Bangla, roots | QUL, credited to Quran.com | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | The same email also asks Quran Foundation |
 | Recitations, Minshawi and Husary | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | Ask for the upstream publisher if QUL is not the rights holder |
 | Word pronunciation, Alafasy | QUL, upstream unknown | naveed.ahmad@tarteel.ai; issue 1145 | sent 29 Nov; follow-up sent 3 Dec 2026; awaiting reply | The same email covers the recording |
@@ -30,6 +30,16 @@ https://github.com/muntasimulhaque/quran.
 
 The QUL public record is issue 1145:
 https://github.com/TarteelAI/quranic-universal-library/issues/1145
+
+## Sent on 2026-12-07
+
+| Dataset | Rights holder | Contact | Result |
+|---|---|---|---|
+| English Tafsir Ibn Kathir | Dar-us-Salam | riyadh@dar-us-salam.com, info@darussalamksa.com | follow-up sent 20:45, quoting the 3 December message; awaiting reply |
+| Saheeh International | Noor International Center, via QuranEnc | info@quranenc.com | follow-up sent 20:46, quoting the 3 December message; awaiting reply |
+| Word-by-word data and Quranic Arabic Corpus | Quran Foundation | info@quran.foundation | follow-up sent 20:48, quoting the 3 December message; awaiting reply |
+| QUL resources: word lists, roots, Bangla Ibn Kathir, recitations, word audio, metadata | QUL and Tarteel | issue 1145 | comment posted 14:42 UTC; the issue is open with no maintainer reply yet |
+| Bangla Tafsir Ibn Kathir | Tawheed Publications, Dhaka | tawheedpp2020@gmail.com | first letter sent 21:12, in Bangla and English; awaiting reply |
 
 ## Bounces and replies
 
@@ -64,6 +74,11 @@ https://github.com/TarteelAI/quranic-universal-library/issues/1145
   Tarteel for the QUL-hosted sets, and Quran Foundation for the word-by-word
   data and the corpus GPL question. The QUL public record remains issue 1145.
   No reply has arrived yet.
+- On 7 December 2026, a follow-up was sent to each open email thread and a
+  comment was posted on QUL issue 1145. The 3 December follow-ups are quoted
+  inside the 7 December threads, which is where their text is kept. The
+  Tawheed Publications letter is the first request to that publisher; QUL
+  lists it as the author of the Bangla Ibn Kathir, resource 31.
 
 ## If a reply arrives
 
