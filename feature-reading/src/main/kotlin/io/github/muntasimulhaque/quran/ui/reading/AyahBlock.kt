@@ -129,6 +129,8 @@ internal fun AyahBlock(
     val ayahActions = stringResource(R.string.reading_ayah_actions)
     val savedState = stringResource(R.string.reading_door_saved)
     val notedState = stringResource(R.string.reading_door_noted)
+    val sajdahState = stringResource(R.string.reading_door_sajdah)
+    val sajdah = remember(row.ayah.text) { Arabic.hasSajdah(row.ayah.text) }
     val paperActions = stringResource(R.string.reading_paper_actions)
     // The end of an ayah: the KFGQPC face's own printed medallion, in the
     // ornament gold, closing the verse it belongs to. The face draws the
@@ -323,10 +325,15 @@ internal fun AyahBlock(
                     // page draws nothing for it: a reader who cannot see the
                     // menu's lit row still learns, while reading, that this
                     // ayah is one of their own (owner decision, 17.7).
-                    if (saved || noted) {
+                    // The print's sajda sign is spoken here as well, because
+                    // a reader who cannot see the mark has no other way to
+                    // learn that the verse is one of prostration (owner
+                    // decision, 2.4).
+                    if (saved || noted || sajdah) {
                         stateDescription = buildList {
                             if (saved) add(savedState)
                             if (noted) add(notedState)
+                            if (sajdah) add(sajdahState)
                         }.joinToString(", ")
                     }
                     customActions = listOf(

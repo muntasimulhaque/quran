@@ -8,6 +8,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import io.github.muntasimulhaque.quran.core.PartOfSpeech
 import io.github.muntasimulhaque.quran.core.Arabic
+import io.github.muntasimulhaque.quran.core.PageMark
 import io.github.muntasimulhaque.quran.core.SegmentCodec
 import io.github.muntasimulhaque.quran.core.TajweedCodec
 import java.io.File
@@ -111,6 +112,7 @@ class CheckDb(private val root: File) {
             failures += checkSkeleton(connection)
             failures += checkSurahNames(connection)
             failures += checkBookMap(connection)
+            failures += checkPageMarks(connection)
             failures += checkRecitationSegments(connection, catalogReciters)
             failures += checkPackShapes()
             failures += checkBundledAudio(connection)
@@ -910,6 +912,47 @@ class CheckDb(private val root: File) {
         }
         if (failures == 0) {
             println("checkdb: the Book's own map is pinned: 114 surahs, 30 juz, 15 sajdah")
+        }
+        return failures
+    }
+
+    /**
+     * The Marks page cuts its samples out of named ayahs of this database, so
+     * every sign the page names must still stand on the ayah it reads, and the
+     * sajda sign must stand on exactly the fifteen verses of prostration the
+     * map above pins (owner decision, 2.4).
+     */
+    private fun checkPageMarks(connection: java.sql.Connection): Int {
+        var failures = 0
+        for (mark in PageMark.entries) {
+            if (mark.sign == null) continue
+            val text = connection.prepareStatement("SELECT text FROM ayah WHERE number = ?").use { statement ->
+                statement.setInt(1, mark.sampleAyah)
+                statement.executeQuery().use { rs -> if (rs.next()) rs.getString(1) else null }
+            }.orEmpty()
+            if (mark.sample(text) == null) {
+                println("checkdb: the ${mark.name} mark is not on ayah ${mark.sampleAyah}")
+                failures++
+            }
+        }
+        val signAyahs = ArrayList<Int>(15)
+        connection.each(
+            "SELECT number FROM ayah WHERE instr(text, char(1769)) > 0 ORDER BY number",
+        ) { rs -> signAyahs.add(rs.getInt(1)) }
+        if (signAyahs.size != 15) {
+            println("checkdb: ${signAyahs.size} ayah(s) carry the sajda sign, expected 15")
+            failures++
+        }
+        val marked = ArrayList<Int>(15)
+        connection.each("SELECT number FROM ayah WHERE sajdah > 0 ORDER BY number") { rs ->
+            marked.add(rs.getInt(1))
+        }
+        if (signAyahs.sorted() != marked.sorted()) {
+            println("checkdb: the sajda sign and the sajdah map name different verses")
+            failures++
+        }
+        if (failures == 0) {
+            println("checkdb: every page mark stands on its sample ayah, and the sajda sign on all fifteen")
         }
         return failures
     }

@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.muntasimulhaque.quran.core.Arabic
 import io.github.muntasimulhaque.quran.core.EndOfAudio
+import io.github.muntasimulhaque.quran.core.PageMark
 import io.github.muntasimulhaque.quran.core.RichText
 import io.github.muntasimulhaque.quran.core.ShareText
 import io.github.muntasimulhaque.quran.core.localizedDigits
@@ -1136,6 +1137,17 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
      */
     suspend fun tajweedSampleAyah(): Ayah? = withContext(Dispatchers.IO) {
         library.database?.ayah(TAJWEED_SAMPLE_AYAH)
+    }
+
+    /**
+     * The ayahs the Marks page samples, by the numbers PageMark names. They
+     * are read from the same audited content the reading draws, so a sample
+     * on that page is the print's own word and never a word typed into the
+     * app (owner decision, 2.4).
+     */
+    suspend fun pageMarksAyahs(): List<Ayah> = withContext(Dispatchers.IO) {
+        val database = library.database ?: return@withContext emptyList()
+        PageMark.SAMPLE_AYAHS.mapNotNull { database.ayah(it) }
     }
 
     /**

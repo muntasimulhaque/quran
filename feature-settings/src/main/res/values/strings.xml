@@ -184,4 +184,35 @@
     <string name="settings_tajweed_rule_madda_necessary">Madd Necessary</string>
     <string name="settings_tajweed_rule_madda_necessary_note">A stretch of six counts required by a sukoon or a doubled letter after the madd.</string>
 
+    <!-- The page that names the signs the printed page carries beside its
+         words: the quarter hizb, the sajda, where to stop and where not to,
+         and the saktah. Every sample is cut from the reading's own ayahs
+         (owner decision, 2.4). -->
+    <string name="settings_title_marks">Marks on the page</string>
+    <string name="settings_marks_lead">Each mark is a sign of the printed page, shown on a word from the reading.</string>
+    <string name="settings_marks_group_places">Places</string>
+    <string name="settings_marks_group_stops">Where to stop</string>
+    <string name="settings_marks_group_pause">A brief pause</string>
+    <string name="settings_marks_ayah_end">End of ayah</string>
+    <string name="settings_marks_ayah_end_note">The end of one ayah. The number inside the ornament is the ayah\'s number.</string>
+    <string name="settings_marks_quarter">Quarter hizb</string>
+    <string name="settings_marks_quarter_note">The ayah that opens a quarter of a hizb, one eighth of a juz, begins with this sign.</string>
+    <string name="settings_marks_sajdah">Sajdah</string>
+    <string name="settings_marks_sajdah_note">A verse of prostration: after it, one prostration is made. The print marks fifteen verses, and schools count them differently, from eleven to fifteen, so follow the reading you were taught.</string>
+    <string name="settings_marks_stop">Stop</string>
+    <string name="settings_marks_stop_note">Stop here; carrying on would change the meaning.</string>
+    <string name="settings_marks_no_stop">Do not stop</string>
+    <string name="settings_marks_no_stop_note">Carry on; the meaning runs into the next word.</string>
+    <string name="settings_marks_either">Either</string>
+    <string name="settings_marks_either_note">Stopping and carrying on are both allowed.</string>
+    <string name="settings_marks_carry_on">Better to carry on</string>
+    <string name="settings_marks_carry_on_note">Carrying on is preferred; stopping is allowed.</string>
+    <string name="settings_marks_stop_preferred">Better to stop</string>
+    <string name="settings_marks_stop_preferred_note">Stopping is preferred; carrying on is allowed.</string>
+    <string name="settings_marks_one_of_pair">One of the pair</string>
+    <string name="settings_marks_one_of_pair_note">Two marks close together: stop at one of them, never at both.</string>
+    <string name="settings_marks_saktah">Saktah</string>
+    <string name="settings_marks_saktah_note">A short pause without taking a breath, then carry on.</string>
+    <string name="settings_marks_closing">A few other small marks, each on one or two words, are the print\'s own notes on how that word is read, and they are best learned from a teacher.</string>
+
 </resources>

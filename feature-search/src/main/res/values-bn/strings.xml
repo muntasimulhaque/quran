@@ -2,7 +2,7 @@
 <resources>
     <string name="search_sheet_name">খুঁজুন</string>
     <string name="search_hint">কুরআনে খুঁজুন</string>
-    <string name="search_clear">খোঁজা মুছুন</string>
+    <string name="search_clear">লেখা মুছুন</string>
     <string name="search_empty_title">শব্দ বা রেফারেন্স দিয়ে খুঁজুন</string>
     <string name="search_empty_body">আরবিতে বা নিজের ভাষায় যেকোনো শব্দ লিখুন। 2:255 বা কাহফ&#160;10-এর মতো রেফারেন্স দিলে সোজা সেই আয়াতে পৌঁছে যাবেন। একসাথে থাকা শব্দ খুঁজতে চাইলে সেগুলোকে &quot;কোটেশন চিহ্নে&quot; দিন।</string>
     <string name="search_empty_body_quran">কুরআনের যেকোনো শব্দ লিখুন। 2:255 বা কাহফ&#160;10-এর মতো রেফারেন্স দিলে সোজা সেই আয়াতে পৌঁছে যাবেন। একসাথে থাকা শব্দ খুঁজতে চাইলে সেগুলোকে &quot;কোটেশন চিহ্নে&quot; দিন।</string>

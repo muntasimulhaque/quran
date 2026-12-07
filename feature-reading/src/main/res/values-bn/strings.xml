@@ -40,7 +40,7 @@
 
 
     <string name="reading_reminder_title">প্রতিদিন একটি আয়াত</string>
-    <string name="reading_reminder_body">প্রতিদিন একটি নীরব আয়াত, আপনি যে সময় বেছে নেবেন।</string>
+    <string name="reading_reminder_body">প্রতিদিন একটি আয়াত, আপনার বেছে নেওয়া সময়ে, একটি নরম অনুস্মারক।</string>
     <string name="reading_reminder_turn_on">চালু করুন</string>
     <string name="reading_reminder_not_now">এখন নয়</string>
 
@@ -57,6 +57,7 @@
     <string name="reading_word_voice_failed">এই সূরার উচ্চারণ আসেনি। আবার চেষ্টা করতে স্পিকার চাপুন।</string>
     <string name="reading_sheet_where">%1$s %2$s</string>
     <string name="reading_door_noted">নোট আছে</string>
+    <string name="reading_door_sajdah">সিজদার আয়াত</string>
     <string name="reading_grammar_pos_noun">ইসম (বিশেষ্য)</string>
     <string name="reading_grammar_pos_past_verb">মাদি (অতীতকালীন ক্রিয়া)</string>
     <string name="reading_grammar_pos_present_verb">মুদারি (বর্তমান ও ভবিষ্যৎকালীন ক্রিয়া)</string>

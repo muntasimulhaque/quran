@@ -155,4 +155,31 @@
     <string name="settings_tajweed_rule_madda_necessary">মাদ লাজিম</string>
     <string name="settings_tajweed_rule_madda_necessary_note">মাদ হরফের পরে সাকিন বা দ্বিগুণ হরফ এলে ছয় মাত্রার আবশ্যক টান।</string>
 
+    <string name="settings_title_marks">পাতার চিহ্ন</string>
+    <string name="settings_marks_lead">প্রতিটি চিহ্ন ছাপা মুসহাফের একটি নিদর্শন, পড়ার একটি শব্দে দেখানো হয়েছে।</string>
+    <string name="settings_marks_group_places">স্থান</string>
+    <string name="settings_marks_group_stops">কোথায় থামবেন</string>
+    <string name="settings_marks_group_pause">সংক্ষিপ্ত বিরতি</string>
+    <string name="settings_marks_ayah_end">আয়াতের শেষ</string>
+    <string name="settings_marks_ayah_end_note">একটি আয়াতের শেষ। অলংকারের ভেতরের সংখ্যাটি ওই আয়াতের নম্বর।</string>
+    <string name="settings_marks_quarter">হিযবের চতুর্থাংশ</string>
+    <string name="settings_marks_quarter_note">হিযবের এক-চতুর্থাংশ, অর্থাৎ এক পারার এক-অষ্টমাংশ, যে আয়াত থেকে শুরু হয় সেই আয়াতের শুরুতে এই চিহ্ন থাকে।</string>
+    <string name="settings_marks_sajdah">সিজদা</string>
+    <string name="settings_marks_sajdah_note">সিজদার আয়াত: এটি পড়ার পর একবার সিজদা দেওয়া হয়। ছাপা মুসহাফে পনেরোটি আয়াত চিহ্নিত আছে, আর কতটি গণ্য হবে তাতে মতভেদ আছে, এগারো থেকে পনেরো; তাই যে পাঠ আপনি শিখেছেন সেটিই অনুসরণ করুন।</string>
+    <string name="settings_marks_stop">থামান</string>
+    <string name="settings_marks_stop_note">এখানে থামুন; এগিয়ে গেলে অর্থ বদলে যাবে।</string>
+    <string name="settings_marks_no_stop">থামবেন না</string>
+    <string name="settings_marks_no_stop_note">এগিয়ে যান; অর্থ পরের শব্দের সাথে যুক্ত।</string>
+    <string name="settings_marks_either">যেকোনোটি</string>
+    <string name="settings_marks_either_note">থামাও যায়, আবার এগিয়েও যাওয়া যায়।</string>
+    <string name="settings_marks_carry_on">এগিয়ে যাওয়া ভালো</string>
+    <string name="settings_marks_carry_on_note">এগিয়ে যাওয়াই ভালো, তবে থামা চলে।</string>
+    <string name="settings_marks_stop_preferred">থামা ভালো</string>
+    <string name="settings_marks_stop_preferred_note">থামাই ভালো, তবে এগিয়ে যাওয়া চলে।</string>
+    <string name="settings_marks_one_of_pair">জোড়ার একটি</string>
+    <string name="settings_marks_one_of_pair_note">কাছাকাছি দুটি চিহ্ন: একটিতে থামুন, দুটোতে নয়।</string>
+    <string name="settings_marks_saktah">সাকতা</string>
+    <string name="settings_marks_saktah_note">নিঃশ্বাস না নিয়ে সামান্য থেমে আবার এগিয়ে যান।</string>
+    <string name="settings_marks_closing">আরও কয়েকটি ছোট চিহ্ন, এক-দুটি শব্দে, ছাপা মুসহাফের নিজের নোট, যে শব্দটি কীভাবে পড়তে হবে; সেগুলো একজন শিক্ষকের কাছ থেকে শেখাই ভালো।</string>
+
 </resources>

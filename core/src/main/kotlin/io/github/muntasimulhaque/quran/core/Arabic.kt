@@ -122,6 +122,16 @@ object Arabic {
     fun isPageSign(codePoint: Int): Boolean =
         codePoint == 0x06DD || codePoint == 0x06DE || codePoint == 0x06E9
 
+    /** The print's sajda sign, U+06E9, which stands at the end of each verse of prostration. */
+    const val SAJDAH: Char = '\u06E9'
+
+    /**
+     * True when [text] carries the print's sajda sign. The sign is the print's
+     * own mark and the only one a verse of prostration has, so the verse's text
+     * is the whole test and nothing else is stored (owner decision, 2.4).
+     */
+    fun hasSajdah(text: String): Boolean = text.indexOf(SAJDAH) >= 0
+
     /**
      * True when the search shape does not carry [codePoint] at all: a mark, a
      * format character, one of the print's small letters, or a page sign.

@@ -85,6 +85,7 @@ fun SettingsSheet(
     version: String,
     preview: suspend () -> ReadingRow?,
     tajweedSample: suspend () -> Ayah?,
+    marksAyahs: suspend () -> List<Ayah>,
     notificationsBlocked: () -> Boolean,
     /**
      * Whether this phone has no screen for the notification settings at all.
@@ -222,6 +223,7 @@ fun SettingsSheet(
                         wordAudio = wordAudio,
                     )
                     SettingsPage.Tajweed -> TajweedPage(sample = tajweedSample)
+                    SettingsPage.Marks -> MarksPage(ayahs = marksAyahs)
                     SettingsPage.About -> AboutPage(
                         packs = packs,
                         version = version,

@@ -24,7 +24,7 @@ import io.github.muntasimulhaque.quran.ui.theme.Literata
 
 /** The pages the settings hub opens, one at a time. */
 enum class SettingsPage {
-    Language, Theme, FontSize, Reciters, Daily, Translations, Tafsirs, Words, Tajweed, About,
+    Language, Theme, FontSize, Reciters, Daily, Translations, Tafsirs, Words, Tajweed, Marks, About,
 }
 
 @Composable
@@ -39,6 +39,7 @@ fun SettingsPage.title(): String = stringResource(
         SettingsPage.Tafsirs -> R.string.settings_title_tafsirs
         SettingsPage.Words -> R.string.settings_title_words
         SettingsPage.Tajweed -> R.string.settings_title_tajweed
+        SettingsPage.Marks -> R.string.settings_title_marks
         SettingsPage.About -> R.string.settings_title_about
     },
 )
@@ -56,7 +57,7 @@ private fun themeSummary(settings: AppSettings): String = settings.theme.name()
  * The hub: one row per setting, each carrying where it stands, so a reader
  * can see their own setup at a glance and open only what they came to change.
  *
- * The ten rows read as one list, ordered by what a reader comes to change: the
+ * The eleven rows read as one list, ordered by what a reader comes to change: the
  * size of the text first, because that is the row this list is opened for most,
  * then the ground and the language, then the reading's own choices, the voice,
  * the reminder, and the app. It used to lead with the app's own surfaces on the
@@ -114,6 +115,13 @@ fun SettingsHub(
             summary = onOff(settings.tajweed),
             modifier = Modifier.testTag("row-tajweed"),
         ) { onOpen(SettingsPage.Tajweed) }
+        // The marks of the page follow the colors, because they explain the
+        // rest of what the print draws beside the words (owner decision, 2.4).
+        PageRow(
+            title = stringResource(R.string.settings_title_marks),
+            summary = null,
+            modifier = Modifier.testTag("row-marks"),
+        ) { onOpen(SettingsPage.Marks) }
         PageRow(
             title = stringResource(R.string.settings_row_words),
             summary = wordsSummary(settings, packs, packSetup),

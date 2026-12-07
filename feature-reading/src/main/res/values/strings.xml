@@ -71,6 +71,10 @@
     <string name="reading_word_voice_failed">The voices for this surah did not arrive. Tap the speaker to try again.</string>
     <string name="reading_sheet_where">%1$s %2$s</string>
     <string name="reading_door_noted">Has a note</string>
+    <!-- The print's sajda sign is spoken on the verse it closes, because a
+         reader who cannot see the mark has no other way to learn that the
+         verse is one of prostration (owner decision, 2.4). -->
+    <string name="reading_door_sajdah">Sajdah verse</string>
     <string name="reading_grammar_pos_noun">Noun</string>
     <string name="reading_grammar_pos_past_verb">Past verb</string>
     <string name="reading_grammar_pos_present_verb">Present verb</string>

@@ -159,6 +159,7 @@ internal fun ReaderSheets(
             version = BuildConfig.VERSION_NAME,
             preview = { viewModel.sizePreviewRow() },
             tajweedSample = { viewModel.tajweedSampleAyah() },
+            marksAyahs = { viewModel.pageMarksAyahs() },
             // Read where it is drawn, so the Daily page tells the truth about
             // the phone's own switch even when the reader comes back from the
             // system settings without the app restarting.

@@ -127,6 +127,16 @@ class ArabicTest {
     }
 
     @Test
+    fun `the print's sajda sign names a verse of prostration`() {
+        // The sign stands after the verse's last word, so the verse's text is
+        // the whole test. A pause sign is not a sajda, and a verse without the
+        // sign is not one (owner decision, 2.4).
+        assertTrue(Arabic.hasSajdah("وَهُمۡ لَا يَسۡــَٔمُونَ ۩"))
+        assertFalse(Arabic.hasSajdah("وَهُمۡ لَا يَسۡــَٔمُونَ"))
+        assertFalse(Arabic.hasSajdah("مَثَلًا\u200Cۘ"))
+    }
+
+    @Test
     fun `the ayah number is written in Arabic-Indic digits`() {
         // The reading closes a verse with its own number, and the KFGQPC Hafs
         // face draws the print's medallion around a run of these digits, so
