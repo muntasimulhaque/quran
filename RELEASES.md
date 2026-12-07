@@ -52,7 +52,9 @@ graphic as evidence. The signed bundle `quran-2.4-vc265.aab` has SHA-256
 the same key every release since 21.4 shipped under. The debug APK built from
 this commit declares versionCode 265 and versionName 2.4. The content database
 is `dd61712f250cedbfc152741050f1ebb320f71ede11e76efbdc5324d3e385941e`, and the
-core pack is `pack-core-29b9b469`.
+core pack is `pack-core-29b9b469`. The 2.4 bundle was submitted for Play review
+on 7 December 2026, and the hand-off copy in `play-store/aab/` was deleted once
+Play had it, so a stale bundle can never be uploaded twice.
 
 **What changed in 2.4.** 2.4 explains the marks on the page. A new page in
 Settings names each sign the printed mushaf carries, on a word from the

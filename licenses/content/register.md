@@ -39,7 +39,7 @@ https://github.com/TarteelAI/quranic-universal-library/issues/1145
 | Saheeh International | Noor International Center, via QuranEnc | info@quranenc.com | follow-up sent 20:46, quoting the 3 December message; awaiting reply |
 | Word-by-word data and Quranic Arabic Corpus | Quran Foundation | info@quran.foundation | follow-up sent 20:48, quoting the 3 December message; awaiting reply |
 | QUL resources: word lists, roots, Bangla Ibn Kathir, recitations, word audio, metadata | QUL and Tarteel | issue 1145 | comment posted 14:42 UTC; the issue is open with no maintainer reply yet |
-| Bangla Tafsir Ibn Kathir | Tawheed Publications, Dhaka | tawheedpp2020@gmail.com | first letter sent 21:12, in Bangla and English; awaiting reply |
+| Bangla Tafsir Ibn Kathir | Tawheed Publications, Dhaka | tawheedpp2020@gmail.com | first letter sent 21:12, in English; awaiting reply |
 
 ## Bounces and replies
 
