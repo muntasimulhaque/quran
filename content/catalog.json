@@ -28,9 +28,9 @@
             "shipped": true,
             "ayahs": 6236,
             "bytes": 8044544,
-            "sha256": "a1d7a0fccd90a1f056c0315f0f6f751e5151d212bb4c7edfb7aeb218d83e0106",
-            "tag": "pack-core-a1d7a0fc",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-core-a1d7a0fc/core.db"
+            "sha256": "29b9b46910399712c9f54e1b730bb20a21e506c843477c4b93d8896d3ef0ad14",
+            "tag": "pack-core-29b9b469",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-core-29b9b469/core.db"
         },
         {
             "id": "translation-saheeh-en",
@@ -63,10 +63,10 @@
             "version": "QUL 2",
             "shipped": false,
             "ayahs": 6236,
-            "bytes": 29233152,
-            "sha256": "b2666f5e5b47f4810bc7885e1866b894023f634a52b587c36a4b520fd22c0de5",
-            "tag": "pack-tafsir-ibn-kathir-en-b2666f5e",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-tafsir-ibn-kathir-en-b2666f5e/tafsir-ibn-kathir-en.db"
+            "bytes": 28889088,
+            "sha256": "ef78d44d5983612d2dbf4d17b37a3cce1ed23288be45f558be41ce36ced27872",
+            "tag": "pack-tafsir-ibn-kathir-en-ef78d44d",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-tafsir-ibn-kathir-en-ef78d44d/tafsir-ibn-kathir-en.db"
         },
         {
             "id": "translation-al-bayan-bn",
@@ -99,10 +99,10 @@
             "version": "QUL 2",
             "shipped": false,
             "ayahs": 6236,
-            "bytes": 55070720,
-            "sha256": "260b043cf06968f3c50df29b39e391bdc8172cac08a2ca3e439f210254e64bd7",
-            "tag": "pack-tafsir-ibn-kathir-bn-260b043c",
-            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-tafsir-ibn-kathir-bn-260b043c/tafsir-ibn-kathir-bn.db"
+            "bytes": 55054336,
+            "sha256": "7cf08f9465db0e41d77b74760b4a39464557215664cdbde7f5eb04f7ba31dda1",
+            "tag": "pack-tafsir-ibn-kathir-bn-7cf08f94",
+            "url": "https://github.com/muntasimulhaque/quran/releases/download/pack-tafsir-ibn-kathir-bn-7cf08f94/tafsir-ibn-kathir-bn.db"
         },
         {
             "id": "reciter-minshawi",
