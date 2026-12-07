@@ -7,6 +7,70 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 2.1
+
+**2.1 (versionCode 262).** Every ayah's actions stand under the verse, one tap
+each. Play, Tafsir, Save, Note, and Share are five controls at the foot of
+every ayah, on the page that carries a translation and on the page that draws
+the Quran alone, and nothing has to be found before it can be used. The number
+at the verse's head is a plain citation again, the printed medallion closes the
+verse and answers no tap, and the reader's note no longer rides the first line
+in the margin. A screen reader is offered the same five acts from the verse
+itself, so a page of four ayahs is four stops and not twenty.
+
+**The legs.** The release gate is green on this machine: the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, `graphic --check`, lint,
+`assembleDebug`, and `assembleRelease`, every one by exit code. The diff
+touches `feature-reading/`, `ui-kit/`, and the reader's screen, so the
+accessibility leg is owed and green: `quran_phone` took a clean install and the
+four classes counted 10 tests, none failed or ignored. The reading's foot moved,
+so all three store sets were captured again on this machine's own AVDs at the
+sizes in This machine, 4 tests each and green, and the eight frames of each were
+read and committed with the 24 cards `storecards` composed. The twelve classes
+that carry the reading's actions, its reference, the save sentence, the note and
+share sheets, the tafsir card, the verse gap, and the reading's margins ran on
+`quran_phone` from a clean install: 20 tests, none failed or ignored.
+
+**The bundle.** The signed bundle comes from `build` run 47686148976, green on
+`main` for the commit `90169a8c`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-2.1-vc262.aab` has SHA-256
+`288cfa8ff7b080120069c25c937d09c303fcac87be454381e316bc384056f8e1` and measures
+14,861,895 bytes. `jarsigner` says `jar verified` and names the signer
+`CN=Count & Play Admin`, certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under. The debug APK built from
+this commit declares versionCode 262 and versionName 2.1. The content database
+is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+library is the one 1.1 shipped; the five shipped packs are the ones 2.0
+shipped.
+
+The 2.1 bundle was submitted for Play review on 7 December 2026, and the
+hand-off copy in `play-store/aab/` was deleted once Play had it, so a stale
+bundle can never be uploaded twice. The 2.0 bundle was submitted on 6 December
+2026, with the change in review on Production; the 1.9 bundle on 5 December
+2026, the 1.8 bundle on 5 December 2026, and the 1.7 bundle on 4 December 2026,
+and every one of those copies is already gone.
+
+**What changed in 2.1.** The ayah's actions came out from behind a door. They
+opened from the number at the verse's head, which wore the app's turn from 16.8
+and the quiet pill from 19.5 so a reader would know that it answered a tap.
+Three releases taught that door, and the teaching was the problem: a door has
+to be found before it can be opened. Play, Tafsir, Save, Note, and Share stand
+in a row under every ayah now, on the page that carries a translation and on
+the page that draws the Quran alone. The row is five of the app's round
+controls in the quiet ink, the accent on the Save and Note marks while the
+reader has kept or noted the verse, and a screen reader never stops on them:
+the verse offers the same five acts as its own actions, so a page of four
+ayahs is four stops and not twenty. The number is bare type in the lapis it has
+worn since 16.4, the printed medallion closes every verse and answers no tap,
+and the note that rode the first line in the margin is gone with the door it
+belonged to. The popup menu, its five rows, and its own back handler retired
+with it. The Quran text, both translations, both tafsirs, the recitations, the
+word lists, and the content database are unchanged.
+
 ## 2.0
 
 **2.0 (versionCode 261).** The same Book, about a quarter smaller, with nothing a

@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 2.1 (versionCode 262)
+Version: 2.2 (versionCode 263)
 
 ## Listing
 
@@ -318,6 +318,9 @@ The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (2.2, 398 characters)
+The ayah's actions are back behind its number. Tap an ayah's number for Play, Tafsir, Save, Note, and Share, and the first time you read, one line under the number says so until you have opened it. The page itself is quieter: nothing stands under a verse but its words. The Quran, both translations, both tafsirs, the recitations, and the word lists are unchanged. No ads, no trackers, no accounts.
 
 ## Release notes (2.1, 473 characters)
 Every ayah now carries its actions under it: Play, Tafsir, Save, Note, and Share, one tap each, on the page with a translation and on the page that draws the Quran alone. The number at the verse's head is a plain citation again, the printed medallion closes the verse and answers no tap, and a screen reader is offered the same five acts from the verse itself. The Quran text, translations, tafsirs, recitations, and content are unchanged. No ads, no trackers, no accounts.
