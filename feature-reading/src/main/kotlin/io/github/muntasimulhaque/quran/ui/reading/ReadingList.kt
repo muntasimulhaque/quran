@@ -57,6 +57,12 @@ data class ReadingListState(
      * (owner decision, 23.9).
      */
     val wordHoldTaught: Boolean = true,
+    /**
+     * True once the reader has opened an ayah's door. While it is false the
+     * ayah the reader is on carries the sentence that says what its number
+     * opens (owner decision, 2.2).
+     */
+    val doorTaught: Boolean = true,
     /** The reader's language: the reading reads it, and so does the opening. */
     val contentLanguage: String,
     val nextSurahName: String?,
@@ -243,6 +249,7 @@ fun ReadingList(
         place = state.place,
         wordsInstalled = state.wordsInstalled,
         wordHoldTaught = state.wordHoldTaught,
+        doorTaught = state.doorTaught,
         onAddWords = actions.onAddWords,
         contentLanguage = state.contentLanguage,
         nextSurahName = state.nextSurahName,

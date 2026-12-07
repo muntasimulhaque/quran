@@ -109,6 +109,12 @@ internal fun ReadingRows(
      * head teaches the gesture once (owner decision, 23.9).
      */
     wordHoldTaught: Boolean = true,
+    /**
+     * True once the reader has opened an ayah's door. While it is false the
+     * ayah the reader is on carries the sentence that says what its number
+     * opens (owner decision, 2.2).
+     */
+    doorTaught: Boolean = true,
     /** The reader's tap on the head's invitation: the page with the list. */
     onAddWords: () -> Unit = {},
     contentLanguage: String,
@@ -458,6 +464,7 @@ internal fun ReadingRows(
                 noted = row.ayah.number in notedAyahs,
                 saved = row.ayah.number in savedAyahs,
                 menuOpen = menuAyah == row.ayah.number,
+                teach = !doorTaught && row.ayah.number == place,
                 focusRequester = if (jumpAyah == row.ayah.number) jumpFocus else null,
                 onMenu = onAyahMenu,
                 onBackgroundTap = dismissAbout,

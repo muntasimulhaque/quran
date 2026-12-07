@@ -188,6 +188,18 @@ data class AppSettings(
      */
     val wordHoldTaught: Boolean = true,
     /**
+     * Whether the reader has opened an ayah's door since the door came back.
+     * The reading says once, under the number of the ayah the reader is on,
+     * what that number opens, and opening one door is the answer that takes
+     * the sentence away for good (owner decision, 2.2).
+     *
+     * The store's own default is false and the fresh install's seed writes
+     * nothing, so every reader who has not opened a door in this version is
+     * taught: an older install cannot be known to have found the door, and
+     * 2.1 taught the opposite.
+     */
+    val doorTaught: Boolean = false,
+    /**
      * The one boundary the reader has answered with Not now: the surah whose
      * end the offer was standing on when they tapped it. Zero means no Not
      * now yet, so the offer stands at every boundary; the first Not now
@@ -408,6 +420,7 @@ class SettingsStore(private val context: Context) {
             dailyAyah = preferences[DAILY_AYAH] ?: false,
             reminderAnswered = preferences[REMINDER_ANSWERED] ?: true,
             wordHoldTaught = preferences[WORD_HOLD_TAUGHT] ?: true,
+            doorTaught = preferences[DOOR_TAUGHT] ?: false,
             reminderDismissedSurah = preferences[REMINDER_DISMISSED_SURAH] ?: 0,
             dailyAyahMinute = storedDailyMinute(preferences),
         )
@@ -633,6 +646,15 @@ class SettingsStore(private val context: Context) {
      */
     suspend fun setWordHoldTaught(taught: Boolean) {
         context.settingsStore.edit { it[WORD_HOLD_TAUGHT] = taught }
+    }
+
+    /**
+     * Writes the ayah's door as taught. The reading draws the sentence until
+     * this is true, and opening one door is what writes it (owner decision,
+     * 2.2).
+     */
+    suspend fun setDoorTaught(taught: Boolean) {
+        context.settingsStore.edit { it[DOOR_TAUGHT] = taught }
     }
 
     /**
@@ -873,6 +895,7 @@ class SettingsStore(private val context: Context) {
         /** Whether the one-time reminder offer has been answered. */
         val REMINDER_ANSWERED = booleanPreferencesKey("reminder_answered")
         val WORD_HOLD_TAUGHT = booleanPreferencesKey("word_hold_taught")
+        val DOOR_TAUGHT = booleanPreferencesKey("door_taught")
         /** The surah whose end the reader answered with Not now, 0 for none. */
         val REMINDER_DISMISSED_SURAH = intPreferencesKey("reminder_dismissed_surah")
 

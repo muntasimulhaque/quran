@@ -603,6 +603,18 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
+     * Notes that the reader has opened an ayah's door, so the sentence that
+     * said what the number opens leaves the reading for good (owner decision,
+     * 2.2). Nothing is said back: the menu arriving under the number is the
+     * answer the reader asked for.
+     */
+    fun markDoorTaught() {
+        if (settings.doorTaught) return
+        settings = settings.copy(doorTaught = true)
+        viewModelScope.launch { settingsStore.setDoorTaught(true) }
+    }
+
+    /**
      * Notes that the reader rested on this ayah. A scroll writes many of
      * these in a row, so only the last one inside a short window is kept: the
      * list is readings the reader moved through, not a log of every ayah

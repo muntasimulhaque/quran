@@ -12,6 +12,11 @@
          door: opening a word's sheet is what puts it away (owner decision,
          23.9). -->
     <string name="reading_hold_a_word">Press and hold any word to read its meaning</string>
+    <!-- What an ayah's number opens, said under the number of the ayah the
+         reader is on, once, until one door has been opened. It is a sentence
+         and not a door: opening the number is what puts it away (owner
+         decision, 2.2). -->
+    <string name="reading_door_teach">Tap an ayah\'s number to hear it, read its tafsir, save it, or share it</string>
     <string name="reading_revelation_makki">Makki</string>
     <string name="reading_revelation_madani">Madani</string>
     <string name="reading_surah_meta">%1$s · %2$d ayahs</string>

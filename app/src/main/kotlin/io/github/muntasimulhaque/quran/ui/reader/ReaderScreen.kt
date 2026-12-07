@@ -767,6 +767,9 @@ fun ReaderScreen(
                         // the head until the reader has held a word, and then
                         // never again (owner decision, 23.9).
                         wordHoldTaught = settings.wordHoldTaught,
+                        // The door is taught on the ayah the reader is on
+                        // until one door has been opened (owner decision, 2.2).
+                        doorTaught = settings.doorTaught,
                         contentLanguage = viewModel.readingLanguage,
                         nextSurahName = nextSurahName,
                         selectedAyah = washedAyah,
@@ -838,6 +841,7 @@ fun ReaderScreen(
                         },
                         onAddWords = { openSheet(ReaderSheet.Settings, SettingsPage.Words) },
                         onAyahMenu = { ayah, anchor ->
+                            viewModel.markDoorTaught()
                             menu = AyahMenuRequest(ayah, anchor)
                             reveal = null
                             touch++

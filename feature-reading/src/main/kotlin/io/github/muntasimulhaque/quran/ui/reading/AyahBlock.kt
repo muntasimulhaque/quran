@@ -106,6 +106,8 @@ internal fun AyahBlock(
     saved: Boolean = false,
     /** True while this ayah's menu is open, so its door can turn. */
     menuOpen: Boolean = false,
+    /** True while this ayah carries the sentence that teaches its door. */
+    teach: Boolean = false,
     /** The focus target a jump lands on, when this is the ayah it landed on. */
     focusRequester: FocusRequester? = null,
     /** The ayah's door was tapped, with its own place on the glass. */
@@ -155,6 +157,7 @@ internal fun AyahBlock(
     // (owner decision, 9.1).
     val reference = localizedDigits(row.ayah.verseKey)
     val referenceLabel = stringResource(R.string.reading_ayah_reference, reference)
+    val teachSentence = stringResource(R.string.reading_door_teach)
     val revealWords = reveal?.words.orEmpty()
     // A search that matched a word's meaning marks the word it matched, by
     // its text. The reading used to draw the whole aid to show this; the
@@ -174,6 +177,8 @@ internal fun AyahBlock(
         row.meanings,
         metrics.showTranslation,
         showWordAid,
+        teach,
+        teachSentence,
     ) {
         buildString {
             append(referenceLabel)
@@ -191,6 +196,10 @@ internal fun AyahBlock(
                     append(". ")
                     append(glosses.joinToString(", "))
                 }
+            }
+            if (teach) {
+                append(". ")
+                append(teachSentence)
             }
         }
     }
@@ -355,6 +364,9 @@ internal fun AyahBlock(
                     open = menuOpen,
                     onOpen = { onMenu(row.ayah, it) },
                 )
+                if (teach) {
+                    DoorTeach(sentence = teachSentence, metrics = metrics)
+                }
             }
             // The roundel's own span is a key as well as the words: the
             // reader's size change and a change of ground both reach the line
@@ -568,6 +580,9 @@ internal fun AyahBlock(
                             }
                         },
                 )
+            }
+            if (arabicOnly && teach) {
+                DoorTeach(sentence = teachSentence, metrics = metrics)
             }
             // More than one translation may be on, and each is drawn in its
             // own column; a column is named when there is more than one, and
