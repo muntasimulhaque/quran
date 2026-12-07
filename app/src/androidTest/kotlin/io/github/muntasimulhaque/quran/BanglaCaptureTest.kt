@@ -113,6 +113,8 @@ class BanglaCaptureTest {
         runBlocking {
             SettingsStore(context).apply {
                 setUiLanguage(UiLanguage.Bangla.tag)
+                // The frames photograph the settled reading, never the teaching sentence.
+                setDoorTaught(true)
                 setTheme(AppTheme.Light)
                 setTranslationPacks(setOf("translation-al-bayan-bn"))
                 setTafsirPacks(setOf("tafsir-ibn-kathir-bn"))

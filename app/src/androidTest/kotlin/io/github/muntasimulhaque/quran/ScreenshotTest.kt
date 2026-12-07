@@ -495,6 +495,8 @@ class ScreenshotTest {
         val settings = SettingsStore(context)
         runBlocking {
             settings.setUiLanguage("en")
+            // The tour photographs the settled reading, never the teaching sentence.
+            settings.setDoorTaught(true)
             // The tour photographs 2:255, and it is here rather than at 1:1
             // because the verse is one a reader who has never seen the app
             // can recognise. The frames are the store, and the store's

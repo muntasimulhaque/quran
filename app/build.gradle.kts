@@ -375,7 +375,7 @@ android {
         // the floor the first public release stands on (owner decision, 1.0).
         versionCode = 262
         versionName = "2.1"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "io.github.muntasimulhaque.quran.QuranTestRunner"
     }
 
     compileOptions {

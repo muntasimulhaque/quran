@@ -218,6 +218,8 @@ class ScreenshotVariantsTest {
         runBlocking {
             SettingsStore(context).apply {
                 setUiLanguage("en")
+                // The tour photographs the settled reading, never the teaching sentence.
+                setDoorTaught(true)
                 setAyah(262)
                 setTranslationPacks(setOf("translation-saheeh-en"))
                 setTafsirPacks(setOf("tafsir-ibn-kathir-en", "tafsir-ibn-kathir-bn"))

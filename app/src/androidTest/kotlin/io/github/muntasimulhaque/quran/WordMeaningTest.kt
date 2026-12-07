@@ -67,6 +67,8 @@ class WordMeaningTest {
             runBlocking {
                 SettingsStore(context).apply {
                     setUiLanguage("bn")
+                    // The frame photographs the settled reading, never the teaching sentence.
+                    setDoorTaught(true)
                     // The frame is the page's own day, so the sheet is judged
                     // on the ground the store set is captured on and the frame
                     // does not change with whatever the last class left behind
