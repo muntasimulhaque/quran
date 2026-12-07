@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 2.3 (versionCode 264)
+Version: 2.4 (versionCode 265)
 
 ## Listing
 
@@ -35,7 +35,7 @@ The Madani mushaf's own text: the QPC Hafs print of the King Fahd Glorious Quran
 
 Listen and follow
 
-Recitation by Al-Husary and Al-Minshawi, murattal, with the page following the reciter and the word being recited marked as it sounds. Five speeds, repeat an ayah or a surah, stop after this ayah, or continue to the next surah; it plays on with the screen off. Al-Fatiha is already on your phone; every other surah downloads once when you tap Play, then works offline.
+Recitation by Al-Husary and Al-Minshawi, murattal, with the page following the reciter and the word being recited marked as it sounds. Five speeds, repeat an ayah or a surah, stop after this ayah, or continue to the next surah; it plays on with the screen off. Al-Fatihah is already on your phone; every other surah downloads once when you tap Play, then works offline.
 
 Understand every word
 
@@ -51,7 +51,7 @@ Tap an ayah's number to open its card and read Tafsir Ibn Kathir in English or i
 
 Tajweed, explained
 
-The rules of recitation are drawn on the words in the printed mushaf's seven color families, and the Tajweed page explains each color with a word from the reading and a plain sentence for each of its eighteen rules.
+The rules of recitation are drawn on the words in the printed mushaf's seven color families, and the Tajweed page explains each color with a word from the reading and a plain sentence for each of its eighteen rules. A Marks page explains the signs printed on the page, each on a word from the reading: the quarter hizb, the fifteen verses of prostration, where to stop and where not to, and the brief pause.
 
 Gentle after dark
 
@@ -297,6 +297,9 @@ The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (2.4, 473 characters)
+2.4 explains the marks on the page. A new page in Settings names each sign the printed mushaf carries, on a word from the reading: the quarter hizb, the fifteen verses of prostration and why schools count them differently, where to stop and where not to, and the brief pause. A verse of prostration is now spoken to TalkBack. The Bangla name of Surah 11 is হূদ, the spelling of its source index, and two Bangla sentences read more plainly. No ads, no trackers, no accounts.
 
 ## Release notes (2.3, 421 characters)
 The app icon's Book is now lit: its pages are solid warm paper, filled in the line that drew them, so the icon reads as an open Book on its stand at the smallest launcher size, where the outline had thinned to a gray ring. The stand, the drawing's outline, and the reading are unchanged. The Quran, both translations, both tafsirs, the recitations, and the content database are the same. No ads, no trackers, no accounts.
@@ -574,7 +577,7 @@ something Play would reject.
 ## What the app carries, and what a reader adds
 
 The app ships the Quran text, both translations, every reciter's word
-timings, and Al-Fatiha's audio in the default voice: a complete offline
+timings, and Al-Fatihah's audio in the default voice: a complete offline
 reading that needs no network and no account. The tafsir, the word lists,
 and every other surah's recitation are added by the reader, from the project's
 own GitHub Releases, with the size named before a tap or on the player while a
@@ -585,7 +588,7 @@ Continue package downloads, and a SHA-256 check before it is used:
 | English | Saheeh International (ships) | Ibn Kathir (29.5 MB) | 6.3 MB |
 | Bangla | Al-Bayan Simple Translation (ships) | Ibn Kathir (56.0 MB) | 8.4 MB |
 
-Recitations: Al-Fatiha ships in Husary's voice; the other voices' Al-Fatiha
+Recitations: Al-Fatihah ships in Husary's voice; the other voices' Al-Fatihah
 and every other surah download one at a time (about 0.2 to 185 MB each).
 The 1.7 MB of word timings per reciter ships with the app.
 

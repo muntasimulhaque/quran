@@ -101,7 +101,7 @@ The same reading on a 7 inch and a 10 inch tablet:
 |---|---|
 | **The page** | The QPC Hafs print, word by word, set in the King Fahd Complex's own typeface. Every ayah's number is the door to its card. |
 | **Translations** | Saheeh International in English and Al-Bayan in Bangla ship inside the app, so the first page is readable offline with no download and no language screen. More than one may be on at once, and each column says which pack it is. |
-| **Tajweed** | The printed mushaf's seven color families, drawn on the words themselves, with a Tajweed page that explains every color and its rules in English and Bangla. |
+| **Tajweed** | The printed mushaf's seven color families, drawn on the words themselves, with a Tajweed page that explains every color and its rules in English and Bangla. A Marks page explains the signs printed on the page, including the fifteen verses of prostration. |
 | **Word by word** | Press and hold any word for its meaning, its root, its dictionary form, its grammar, and its own pronunciation. A root or a form says how often it stands in the Book. |
 | **Tafsir** | Ibn Kathir opens in the ayah card, in English or Bangla, with the Quran quotations set apart from the commentary. |
 | **Search** | Arabic is read without diacritics, and a spelling the print does not carry still finds its verse; English is read without accents. A reference like `2:255` or `kahf 10` goes straight to the ayah, whatever the filters say, because a place you typed is not a place to narrow. Search in the Quran text, translations, word meanings, tafsirs, your notes, or surah names. |
@@ -115,7 +115,7 @@ The same reading on a 7 inch and a 10 inch tablet:
 
 The Book is here before the first tap. The app installs with the QPC Hafs text
 and its tajweed, both translations, the surah names, the recitation timings for
-every reciter, and Al-Fatiha's audio in the default voice, so the first Play
+every reciter, and Al-Fatihah's audio in the default voice, so the first Play
 on 1:1 works with the phone in airplane mode.
 
 Everything else is fetched from this project's GitHub Releases, only when you
@@ -126,7 +126,7 @@ ask for it:
 | Tafsir Ibn Kathir | When you open the ayah card and ask for it, in the language you read | 30 MB English, 56 MB Bangla |
 | Word meanings | With the switch that turns word by word on | 11 MB English, 13 MB Bangla, plus 3 MB of roots |
 | Word pronunciation | The surah being read, when you press a word's speaker or turn the feature on | 352 MB for the Book, one surah at a time |
-| Recitation | One surah, fetched when you tap Play, with its size and progress on the pill (Al-Fatiha is already here in Husary's voice) | Under 1 MB to 186 MB for Al-Baqarah |
+| Recitation | One surah, fetched when you tap Play, with its size and progress on the pill (Al-Fatihah is already here in Husary's voice) | Under 1 MB to 186 MB for Al-Baqarah |
 
 A pack you already hold refreshes quietly when a newer version of the app ships,
 on an unmetered connection only, and only after the first page is readable.
