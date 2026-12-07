@@ -1,59 +1,102 @@
-# Quran: The Noble Book
-
-<img align="right" width="96" src="play-store/icon-512.png" alt="The app icon: an open book on its stand, drawn in warm paper and old gold on deep blue">
-
-A free Quran reader for Android, built to be read. It opens on the ayah you
-left, with the QPC Hafs text, color-coded tajweed, the Saheeh International and
-Al-Bayan translations, word-by-word meanings with roots and grammar, Tafsir Ibn
-Kathir, and recitation by Minshawi and Husary. In
-English and বাংলা.
-
-There is one reading and no home screen. No ads, no trackers, no accounts, and
-no network beyond the project's own release page.
-
-- **Platform:** Android 7.0 and newer (API 24), phone and tablet, either orientation
-- **Package:** `io.github.muntasimulhaque.quran`, app name `Quran`
-- **Price:** free, no ads, no purchases, no account, no donations
-- **License:** MIT for the code; each content dataset keeps its own, recorded in [`content/manifest.json`](content/manifest.json)
-- **Privacy policy:** [online](https://muntasimulhaque.github.io/quran/privacy.html) · [in this repo](docs/privacy.html)
-
 <p align="center">
-  <img src="play-store/screenshots/phone/01-reading.png" width="180" alt="Quran reading with Arabic text, English translation, tajweed colors, and the surah and juz above.">
-  <img src="play-store/screenshots/phone/02-recitation.png" width="180" alt="Al-Fatihah with the recitation pill and the word being recited highlighted on the page.">
-  <img src="play-store/screenshots/phone/03-word-meaning.png" width="180" alt="A held Arabic word with its English meaning, root, dictionary form, and pronunciation.">
-  <img src="play-store/screenshots/phone/04-search.png" width="180" alt="Search results for mercy with matching words highlighted in English translations.">
+  <img src="play-store/icon-512.png" width="128" alt="The app icon: an open book on its stand, drawn in warm paper and old gold on deep blue">
+</p>
+<h1 align="center">Quran: The Noble Book</h1>
+<p align="center">A free, offline Quran reader for Android, built to be read.<br>English and বাংলা.</p>
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=io.github.muntasimulhaque.quran">
+    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="56">
+  </a>
 </p>
 <p align="center">
-  <img src="play-store/screenshots/phone/05-tafsir.png" width="180" alt="Ibn Kathir tafsir in English open on Al-Baqarah 2:255.">
-  <img src="play-store/screenshots/phone/06-tajweed.png" width="180" alt="The Tajweed colors page explaining each color family with an Arabic example and its rules.">
-  <img src="play-store/screenshots/phone/07-dark-reading.png" width="180" alt="The same Quran reading in the night theme, with calm text and tajweed colors on a dark page.">
-  <img src="play-store/screenshots/phone/08-share-card.png" width="180" alt="The ayah share sheet with a designed image card, English translation, and Share image action.">
+  <a href="https://github.com/muntasimulhaque/quran/actions/workflows/build.yml"><img src="https://github.com/muntasimulhaque/quran/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-1F3D76" alt="Code license: MIT"></a>
+  <a href="content/manifest.json"><img src="https://img.shields.io/badge/content-each%20dataset%20its%20own%20license-8A6D1F" alt="Content: each dataset keeps its own license"></a>
+</p>
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#the-reading">The reading</a> ·
+  <a href="#what-ships-and-what-arrives-on-your-word">Offline</a> ·
+  <a href="#private-by-construction">Privacy</a> ·
+  <a href="#the-book-is-not-ours-to-change">Content</a> ·
+  <a href="#build-it">Build</a> ·
+  <a href="#status">Status</a> ·
+  <a href="#corrections-and-contributions">Contribute</a>
+</p>
+
+The app opens on the ayah you left off. There is one reading and no home
+screen: the surah and its juz stand at the head of the page, the bar steps
+aside as you read, and Browse, Search, and Settings are sheets raised from it.
+The whole Quran and both translations are on the phone from the first tap, with
+no account and no network. No ads, no trackers, and nothing collected.
+
+- **Platform:** Android 7.0 and newer (API 24), phone and tablet, either
+  orientation
+- **Package:** `io.github.muntasimulhaque.quran`, app name `Quran`
+- **Price:** free, no ads, no purchases, no account, no donations
+- **Code:** MIT; each content dataset keeps its own license, recorded in
+  [`content/manifest.json`](content/manifest.json)
+- **Privacy policy:** [online](https://muntasimulhaque.github.io/quran/privacy.html) ·
+  [in this repo](docs/privacy.html)
+
+## Install
+
+**From Google Play.** Search for "Quran: The Noble Book" on Play, or follow the
+badge above to the app's page. The download is about 10 MB and the first page
+needs no network.
+
+**From the source.** The release gates build a debug APK from a fresh clone
+with no secrets; see [Build it](#build-it). The bundle Play ships is signed in
+the project's own workflow and is never published here.
+
+## Screenshots
+
+Every screen below is a real capture from an Android system, taken by the
+project's own screenshot test on a phone and on two tablets. The card around
+it is drawn by the project's own tools from the app's fonts and the theme's
+colors. No screen is a mockup.
+
+<p align="center">
+  <a href="play-store/screenshots/phone/01-reading.png"><img src="play-store/screenshots/phone/01-reading.png" width="180" alt="Quran reading with Arabic text, English translation, tajweed colors, and the surah and juz above."></a>
+  <a href="play-store/screenshots/phone/02-recitation.png"><img src="play-store/screenshots/phone/02-recitation.png" width="180" alt="Al-Fatihah with the recitation pill and the word being recited highlighted on the page."></a>
+  <a href="play-store/screenshots/phone/03-word-meaning.png"><img src="play-store/screenshots/phone/03-word-meaning.png" width="180" alt="A held Arabic word with its English meaning, root, dictionary form, and pronunciation."></a>
+  <a href="play-store/screenshots/phone/04-search.png"><img src="play-store/screenshots/phone/04-search.png" width="180" alt="Search results for mercy with matching words highlighted in English translations."></a>
+</p>
+<p align="center">
+  <a href="play-store/screenshots/phone/05-tafsir.png"><img src="play-store/screenshots/phone/05-tafsir.png" width="180" alt="Ibn Kathir tafsir in English open on Al-Baqarah 2:255."></a>
+  <a href="play-store/screenshots/phone/06-tajweed.png"><img src="play-store/screenshots/phone/06-tajweed.png" width="180" alt="The Tajweed colors page explaining each color family with an Arabic example and its rules."></a>
+  <a href="play-store/screenshots/phone/07-dark-reading.png"><img src="play-store/screenshots/phone/07-dark-reading.png" width="180" alt="The same Quran reading in the night theme, with calm text and tajweed colors on a dark page."></a>
+  <a href="play-store/screenshots/phone/08-share-card.png"><img src="play-store/screenshots/phone/08-share-card.png" width="180" alt="The ayah share sheet with a designed image card, English translation, and Share image action."></a>
 </p>
 
 The same reading on a 7 inch and a 10 inch tablet:
 
 <p align="center">
-  <img src="play-store/screenshots/tablet7/01-reading.png" width="230" alt="The reading on a 7 inch tablet">
-  <img src="play-store/screenshots/tablet10/01-reading.png" width="230" alt="The reading on a 10 inch tablet standing up">
+  <a href="play-store/screenshots/tablet7/01-reading.png"><img src="play-store/screenshots/tablet7/01-reading.png" width="230" alt="The reading on a 7 inch tablet"></a>
+  <a href="play-store/screenshots/tablet10/01-reading.png"><img src="play-store/screenshots/tablet10/01-reading.png" width="230" alt="The reading on a 10 inch tablet standing up"></a>
 </p>
 
-Every screen inside every card is a real capture from an Android system, taken
-by the project's own screenshot test on a phone and on two tablets. The card
-around it, its caption, its gold rule, and its device outline are drawn by the
-project's own tools from the app's own fonts and the theme's own colors. The
-capture is scaled uniformly to the card's width and, on most cards, runs past
-the card's foot, so the page is the picture and the paper is its margin. The
-system bar is dropped at paint time, so the card starts at the app's own head;
-the recitation and share cards fit their whole page because their action is at
-the foot. The frame itself is the whole display, unretouched. No screen is a
-mockup.
+## Built to be read
+
+- **No screen before the text.** No wizard, no dialog, and no feature that
+  asks for a choice before the reading. A cold start lands on readable text
+  with no spinner, and the reading is a scroll through rows already measured.
+- **The chrome steps aside.** There is no home screen, no dashboard, and no
+  permanent tab bar. The bar carries the place and is the page's head, and it
+  leaves as you read forward.
+- **Offline, and honest about it.** The Book and both translations ship inside
+  the app. Recitation, tafsir, and word meanings are added one surah or one
+  pack at a time, with the size shown, and then work forever without a network.
+- **Built for TalkBack.** Every control is named, an ayah's card is spoken as
+  one, and the reading works end to end without sight.
+- **Measured, not eyeballed.** Contrast targets live in the theme and a test
+  measures them. The seven tajweed families sit in one band of lightness, so
+  no rule outshouts its neighbor over a long sitting.
+- **Nothing borrowed.** Every icon is drawn for this app, the switch and the
+  pill are its own shapes, and the typefaces are chosen rather than inherited
+  from the platform.
 
 ## The reading
-
-The app opens where you left off. The bar is the page's head: it carries the
-surah and the juz, it steps aside as you read forward, and it comes back on your
-first backward scroll or a tap. Browse, Search, and Settings are raised from it
-as sheets, so nothing stands between you and the text.
 
 | | |
 |---|---|
@@ -69,24 +112,7 @@ as sheets, so nothing stands between you and the text.
 | **Daily ayah** | One ayah a day, around an hour you choose, dealt by the day number from a reshuffled deck of all 6,236. A notification, no streaks and no guilt. |
 | **Type and theme** | Light, dark, or the phone's own setting, with five sizes each for the Quran text, the translation, and the tafsir, and the system font scale honored on top of them. |
 
-## Reader first
-
-- **No screen before the text.** No wizard, no dialog, and no feature that
-  asks for a choice before the reading. A cold start lands on readable text
-  with no spinner, and the reading is a scroll through rows already measured.
-- **The chrome steps aside.** There is no home screen, no dashboard, and no
-  permanent tab bar. The bar carries the place and is the page's head, and it
-  leaves as you read forward.
-- **Built for TalkBack.** Every control is named, an ayah's card is spoken as
-  one, and the reading works end to end without sight.
-- **Measured, not eyeballed.** Contrast targets live in the theme and a test
-  measures them. The seven tajweed families sit in one band of lightness, so
-  no rule outshouts its neighbor over a long sitting.
-- **Nothing borrowed.** Every icon is drawn for this app, the switch and the
-  pill are its own shapes, and the typefaces are chosen rather than inherited
-  from the platform.
-
-## What ships inside, and what arrives on your word
+## What ships, and what arrives on your word
 
 The Book is here before the first tap. The app installs with the QPC Hafs text
 and its tajweed, both translations, the surah names, the recitation timings for
@@ -133,6 +159,9 @@ data.
   the request itself. See the [privacy policy](docs/privacy.html).
 - **No WebView.** The reading is native Jetpack Compose end to end.
 
+Google Play's Data safety label for the app says the same thing in its own
+words: no data collected, no data shared.
+
 ## Two languages, one Book
 
 English is the default and the fallback, and the app follows the phone's
@@ -142,8 +171,7 @@ and the word meanings, with the surah names written in Bengali script. A reader
 who wants the other language chooses it in Settings, where it also sets the
 translation, the tafsir, and the word meanings. On Android 13 and later the
 same choice stands in the phone's own per-app language settings, and either
-row sets the other. Arabic is data, not a locale, so
-right-to-left stays on.
+row sets the other. Arabic is data, not a locale, so right-to-left stays on.
 
 ## The Book is not ours to change
 
@@ -211,7 +239,9 @@ read `content/raw/`, the owner's own exports, which are not in the repository.
 
 Every settled design decision lives in the KDoc beside the code it decided,
 tagged `owner decision`, and a test measures the ones that can be measured, so
-`git grep "owner decision"` is the record of why the app is the way it is.
+`git grep "owner decision"` is the record of why the app is the way it is. The
+working rules, the release procedure, and the map of the repository are in
+[`AGENTS.md`](AGENTS.md).
 
 ## Status
 
@@ -287,133 +317,8 @@ comment and the color role's comment now describe the solid Book, and
 them. The Quran text, both translations, both tafsirs, the recitations, the
 word lists, and the content database are unchanged.
 
-**What changed in 1.8.** A reader going from surah to surah tapped Play and
-then Download every time, because a surah whose audio was not on the device was
-offered rather than fetched. Play is now the word: the timings and the surah's
-audio come at once, on whatever network the phone is on, under the pill's one
-line with the surah, the size, and the percent, and the X stops the download
-itself. The listening panel used to close when the ayah changed, the surah
-changed, or the recitation ended, so a slow reader had a few seconds to choose
-a reciter or a pace; it now stays until it is answered or put away, and after
-the last ayah the pill stays as its anchor. The carry-on into the next surah
-still asks on mobile data, because nobody tapped.
-
-**What changed in 1.7.** The store's eight frames were drawn again around the
-app's two differences: the recitation that follows every word, and the word
-sheet that explains it. They stand second and third, ahead of search, tafsir,
-tajweed, the night page, and the share card. Every card is 9:16, the app fills
-most of the card, the system bar is dropped at paint time, and the 10 inch set
-is a portrait capture. The app itself did not move: the same Quran text, both
-translations, both tafsirs, the recitations, the word lists, and the content
-database.
-
-**What changed in 1.6.** The app carries the King Fahd Complex's permission of
-3 December 2026. The QPC Hafs text and the Hafs font are used unmodified and
-credited to the Complex, and neither is sold or used commercially. The About
-page's content terms and the font credit name the Complex, the font's version,
-and the no-sale condition. The README and the store listing state the same
-terms, and the app is free, with no ads, purchases, accounts, or donations.
-Only the SIL Open Font License text ships with the six open faces; the
-correspondence and the rights register stay in the repository, and the build
-now refuses a Hafs font that is not the official 2.2 file.
-
-**What changed in 1.1.** The app icon and the store's feature graphic wear the
-cover's palette, and the mark stands one step larger on the store and legacy
-tiles. The drawing's outline did not move: every path the launcher, the store
-icon, and the share card carry is the one they carried. Text, translations,
-tafsirs, recitations, and the content database are unchanged.
-
-**What changed in 1.0.** The version starts here. This is the first public
-release: the app is the one 24.8 shipped, and the numbering begins the public
-line, 1.0, then 1.1, 1.2, and on. Every version before 1.0 was the private
-pre-release line. The Quran text, translations, tafsirs, recitations, and
-content database are unchanged.
-
-**What changed in 24.8.** The Bangla interface is audited end to end, its
-six wrong or unclear sentences are set right, the word তাফসীর is spelled one way
-everywhere, and the store set is captured again at all three form factors.
-
-**What changed in 24.7.** The Book's own map is a release gate, the player's
-two shared-state races are closed, the reading's face is kept with the reason
-recorded beside it, and the minified build is measured against the unminified
-one.
-
-**What changed in 24.6.** The launch reads its choices once and asks the Book
-for one juz, search opens on Android 7, the chooser names the whole voice and
-its style, and the first word's wash begins with the voice.
-
-**What changed in 24.4.** Search is a page instead of a pass: forty rows read
-on demand, every match reachable, a count that is the answer's, a 40 ms
-pause, cancellation that reaches SQLite, and indexes rebuilt for Unicode
-punctuation, readable tafsir prose, and a vocabulary made at build time.
-
-**What changed in 24.3.** The store's feature graphic is the cover drawn from
-the content database: the app's lapis field, its mark and name, one gold rule,
-and 96:1 with its translation and its reference, every mark inside the band
-Google keeps, with the old crop of the ten inch capture gone from the
-generator.
-
-**What changed in 22.7.** The page follows the reciter by measured time
-(owner decision, 22.7). The word timings of both recitations were cut against a
-different edit of the recordings than the files the app plays: on 284 Husary and
-283 Minshawi ayahs the first region began up to a second after the voice, so the
-page rested through the first word, and the boundaries inside an ayah wandered
-by a median of about half a second. Both voices now read cpfair's quran-align
-timings, cut against the same takes the app ships and verified against their
-audio, and the page's word stands within tens of milliseconds of the voice.
-Three smaller rules came with it: a one-word ayah, which is every muqata'ah
-that stands alone, now spans its file's whole voice instead of the aligner's
-guess; the wash rests at the last sound's own millisecond, so the last word no
-longer stands through the closing pause when the reading wakes exactly on it;
-and the wash carries its ayah, so a turn can no longer light a word on the
-wrong row for a frame. `tools audio words` measures a sampled ayah against its
-own audio for both voices, and `checkdb` compares every first region to the
-measured voice. The voice edges were re-measured in the same
-change: one line per file, taken from the file's whole energy instead of a
-window that decoder noise could fool, which pulled 518 closing pauses back out
-of the last word's wash and put every head that opens in long silence at its
-true voice. The Quran text, both translations, both tafsirs, the word
-lists, and the word pronunciation pack are unchanged.
-
-**What changed in 22.6.** The app offers two recitation voices, Husary and
-Minshawi (owner decision, 22.6). Alafasy and Abdul Basit are retired: their
-catalog rows, shipped timing packs, database rows, voice edges, source pins,
-published manifest entries, About page credits, and tests are gone, and the
-core pack moves to version 8, whose recitation map names the two voices the
-catalog offers. The word pronunciation pack is unchanged. The Quran text,
-both translations, both tafsirs, and the word lists are unchanged.
-
-**What changed in 22.5.** Search says what the reader meant (owner
-decision, 22.5). A reader who typed `bakara` was offered `banana`, because
-the surah they meant was not in the vocabulary the suggestion is chosen
-from and the fruit was the only word within two edits; the surahs' names
-are part of that vocabulary now, offered as the name the interface draws,
-so `bakara` comes back as one tap on `Al-Baqarah`. A Latin term of five
-letters and up is ranked by how it sounds before how it is spelled: `q`
-folds into `k`, the vowels a transliteration never agrees on fall away, and
-a final `h` falls away with them, so `bakara` and `baqarah` are one shape
-and `koran` and `quran` another. A word that only sounds vaguely near is
-refused rather than offered. The surah match reads the keys a name may be
-typed by, so `yasin` finds Ya-Sin and `albaqarah` finds Al-Baqarah, whose
-stored names carry a hyphen the reader does not type, and the word `surah`
-no longer hides the surah it introduces: `surah baqarah` opens Al-Baqarah.
-The vocabulary is counted in the index's own tokens, so a count is a count
-of what search matches. The Quran text, both translations, both tafsirs,
-the recitations, and the content database are unchanged.
-
-**What changed in 22.4.** The store set is the app's own face (owner
-decision, 22.4). The eight screenshots Play shows are cards now: each is a
-real capture from the screenshot test, whole and unedited, laid on the app's
-own paper inside an outline drawn in its ink, under one line set in the app's
-Literata with the app's Inter beneath it. The card's gold rule is the feature
-graphic's, so the icon, the graphic, and the cards read as one face.
-`./gradlew :tools:run --args="storecards"` composes all three sets from the
-captures committed under `play-store/frames/`, and `storecards --check` is a
-release gate: it compares the pictures the command would draw with the ones
-the repository holds, at a tolerance wide enough for a platform's own font
-rasterizer and narrow enough that one changed word fails. The app itself is
-unchanged, and the accessibility classes were not owed: the diff touches
-`tools/`, `play-store/`, and the records, and no path the trigger names.
+Every release before this one is written in full in
+[`RELEASES.md`](RELEASES.md).
 
 ## Corrections and contributions
 
