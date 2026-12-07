@@ -3,14 +3,14 @@
     <color name="paper">#FBF9F4</color>
     <color name="night">#1C1A18</color>
     <!-- The cover's palette, for every surface that carries the mark: the
-         ultramarine the app acts in, the paper the book's line wears, and the
-         night page's gold for the stand. Each mirrors a ui-kit tone, which is
-         a Compose value and cannot be read from a drawable.
+         ultramarine the app acts in, the paper the book wears, fill and line,
+         and the night page's gold for the stand. Each mirrors a ui-kit tone,
+         which is a Compose value and cannot be read from a drawable.
 
          The mark was one ink on the reading's paper since 7.2, when a thin
          ornament gold beside a thin ink read as a shadow at 24 to 48 dp. That
-         was a gold line on a light field; this is a paper line on the field
-         the store cover and the theme's actions already wear, at 10.0:1, with
+         was a gold line on a light field; this is paper on the field the
+         store cover and the theme's actions already wear, at 10.0:1, with
          the stand in the night's gold at 5.6:1 against the same field. The day
          gold is not used here: on lapis it measures 2.1:1 (owner decision,
          1.1). -->

@@ -12,8 +12,8 @@
 # tiles, ic_share_mark and ic_book_mark at mdpi through xxxhdpi,
 # play-store/icon-512.png, and play-store/mark.png, the transparent mark the
 # store cover composites.
-# The icon is rebuilt in the cover's three tones: the paper line, the night's
-# gold, and the ultramarine field. The drawing is the owner's reference; 1.1
+# The icon is rebuilt in the cover's three tones: the paper, the night's gold,
+# and the ultramarine field. The drawing is the owner's reference; 1.1
 # moved only its tones and the tiles' span, and the foot's air was opened
 # along the plank without moving the foot tip, the crossing, or the book
 # (owner decision, 1.2).
@@ -48,6 +48,15 @@ WHITE = (255, 255, 255)
 # 2.1:1 and reads as a shadow. The share card keeps the ink, because the card
 # is paper and a lapis field on its foot would shout; the ground decides the
 # ink, the way the theme's lapis has its own night tone (owner decision, 1.1).
+# The book is solid: filled in its own line, with the stand left as line art.
+# A name the Quran bears is the light, and a lit book on a drawn stand is what
+# the fill says; the outline's book closed up at 32 px and under, where the
+# launcher shows it, and the solid shape reads at every size. The silhouette
+# does not move, because the fill runs under the line that already drew its
+# edge. The paper is the app's one white and not a purer one: 10.0:1 on the
+# field where pure white is 10.6:1, a difference no eye finds on lapis, and its
+# warmth sits with the gold. The share card and the shortcut door keep the
+# outline, because a paper fill cannot be lit on paper (owner decision, 2.3).
 ICON_FIELD = LAPIS
 ICON_LINE  = PAPER
 ICON_STAND = NIGHT_GOLD
@@ -472,13 +481,16 @@ def mono_pathdata():
     return bandA, bandB, faces, book
 
 def fg_xml(note):
-    return mark_xml(note, 108, S_FG, 54.0, 54.0, STROKE_CANVAS, HALO_CANVAS)
+    return mark_xml(note, 108, S_FG, 54.0, 54.0, STROKE_CANVAS, HALO_CANVAS, solid_book=True)
 
 
 def mark_xml(note, dp, scale, cx, cy, stroke, halo_w,
-             line='@color/icon_line', stand='@color/icon_stand', ground='@color/icon_background'):
+             line='@color/icon_line', stand='@color/icon_stand', ground='@color/icon_background',
+             solid_book=False):
     """The same mark on any canvas: the launcher's 108 dp and the shortcut
-    door's 48 dp are one drawing at two scales, never two drawings."""
+    door's 48 dp are one drawing at two scales, never two drawings.
+    [solid_book] fills the book in its own line, the launcher's lit book; the
+    shortcut door stands on paper and keeps the outline."""
     p = fg_pieces()
     parts = []
     def P(fill, stroke_c, sw, data):
@@ -499,7 +511,7 @@ def mark_xml(note, dp, scale, cx, cy, stroke, halo_w,
     for k in ('ca', 'cb'):
         parts.append(P(None, stand, stroke, svg_segs(p[k], scale, cx, cy)))
     for k in ('pc', 'pcM'):
-        parts.append(P(ground, line, stroke, svg_segs(p[k], scale, cx, cy)))
+        parts.append(P(line if solid_book else ground, line, stroke, svg_segs(p[k], scale, cx, cy)))
     body = '\n'.join(parts)
     return ('<?xml version="1.0" encoding="utf-8"?>\n'
             '<!--\n  ' + note + '\n-->\n'
@@ -563,8 +575,8 @@ def draw_fg(im, scale, cx, cy, ss=SS, dy=0.0, stroke=None, halo=None, stand=None
             line=None, field=None):
     """draw the full fg layer set on any canvas; the icon's surfaces pass the
     icon's own weight and three tones, and everything else takes the drawing's
-    own. [line] is the book's stroke and [field] the page's fill and the air
-    around it, which on the icon is the tile's ground."""
+    own. [line] is the book's fill and stroke, and [field] the air around it,
+    which on the icon is the tile's ground."""
     stroke = STROKE if stroke is None else stroke
     halo = HALO if halo is None else halo
     stand = GOLD if stand is None else stand
@@ -588,7 +600,7 @@ def draw_fg(im, scale, cx, cy, ss=SS, dy=0.0, stroke=None, halo=None, stand=None
     for k in ('ca', 'cb'):
         stroke_icon_pts(dr, m(p[k]), stand, max(1, round(lw)))
     for k in ('pc', 'pcM'):
-        pts = m(p[k]); fill_pts(dr, pts, field); stroke_icon_pts(dr, pts, line, max(1, round(lw)))
+        pts = m(p[k]); fill_pts(dr, pts, line); stroke_icon_pts(dr, pts, line, max(1, round(lw)))
     return im
 
 def draw_mono(im, scale, cx, cy, ycen, ss=SS, color=WHITE):
@@ -685,6 +697,7 @@ def mark_png(size=512, out=None, ss=4):
     for k in ('ca', 'cb'):
         stroke_icon_pts(od, m(p[k]), ICON_STAND, lw)
     for k in ('pc', 'pcM'):
+        od.polygon(m(p[k]), fill=ICON_LINE)
         stroke_icon_pts(od, m(p[k]), ICON_LINE, lw)
     # crop to the ink, with a stroke's air, so the height the graphic asks for
     # is the drawing's own and not the canvas's
@@ -872,14 +885,15 @@ def preview():
 def emit():
     root = ROOT
     fg_note = ('The app\'s mark: an open book on its rehal, redrawn from the\n'
-               '  owner\'s reference as uniform line art: the pages are sail arcs\n'
+               '  owner\'s reference: the pages are sail arcs\n'
                '  diving into a spine that hangs a short tail; each plank folds\n'
                '  onto the page\'s edge, runs down beside the book, and its lower\n'
                '  end fans into a closed wedge foot whose air opens along the\n'
                '  plank so the gap between the leg and the closing arc reads at\n'
                '  the smallest tiles. One drawing runs on every icon surface, in\n'
-               '  the cover\'s three tones: the paper line for the book, the night\'s\n'
-               '  gold for the stand, and the ultramarine field the app acts in,\n'
+               '  the cover\'s three tones: solid paper for the book, filled in its\n'
+               '  own line (owner decision, 2.3); the night\'s gold for the stand,\n'
+               '  which stays line art; and the ultramarine field the app acts in,\n'
                '  with the field\'s own strokes keeping air between the stand and\n'
                '  the book\'s edges. The 48 and 72 px legacy tiles take their own\n'
                '  optical weight for their size (owner decision, 1.2).')

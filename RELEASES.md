@@ -7,6 +7,78 @@ it decided, tagged `owner decision`, and in `git log`. Every version before 1.0
 was the app's private pre-release line; 1.0 is the first public release on
 Google Play.
 
+## 2.2
+
+**2.2 (versionCode 263).** The ayah's actions are back behind its number.
+Play, Tafsir, Save, Note, and Share open from the number at the verse's head,
+in the app's one popup, five rows with a mark and a word each. The reading
+says once what that number opens: one sentence under the number of the ayah
+the reader is on, in the reader's own language, which leaves for good the
+first time a door is opened. Nothing stands under a verse but its words.
+
+**The legs.** The release gate is green on this machine, every one of them by
+exit code: the whole JVM suite, `checkdb`, `search`, `storecards --check`,
+`graphic --check`, lint, and `assembleDebug`. The diff touches
+`feature-reading/` and the reader's screen, so the accessibility leg is owed
+and green: `quran_phone` took a clean install and the four classes counted 10
+tests, `AccessibilityTest` 1, `LargeTextTest` 6, `ReadingSemanticsTest` 2, and
+`KeyboardFocusTest` 1, none failed or ignored. The leg took four attempts: the
+first named the platform's runner, which the script now names the app's own,
+and two timed out on the AVD with the app never in front. The
+reading's head moved, so all three store sets were captured again on this
+machine's own AVDs at the sizes in This machine, 4 tests each and green, the
+eight frames of each were read and committed with the 24 cards `storecards`
+composed, and `storecards --check` says the committed cards are current. The
+fourteen classes that carry the reading's door, its menu, the medallion, the
+save sentence, the note and share sheets, the word hold, and the reading's
+margins ran on `quran_phone` from a clean install: 28 tests, none failed or
+ignored. The Bangla leg ran once, green, and its two frames were read: neither
+is committed and neither is in the store set.
+
+**The bundle.** The signed bundle comes from `build` run 47768694174, green on
+`main` for the commit `21b58b7f`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-2.2-vc263.aab` has SHA-256
+`17e90df830b84ee42e5e999a1d9c651cd498c7d007e73f7c3803431f746159bb` and measures
+14,880,146 bytes. `jarsigner` says `jar verified` and names the signer
+`CN=Count & Play Admin`, certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under. The debug APK built from
+this commit declares versionCode 263 and versionName 2.2. The content database
+is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+library is the one 1.1 shipped; the five shipped packs are the ones 2.0
+shipped. The 2.2 bundle was submitted for Play review on 7 December 2026, and
+the hand-off copy in `play-store/aab/` was deleted once Play had it, so a
+stale bundle can never be uploaded twice. The 2.1 bundle was submitted for
+Play review on 7 December 2026, and its hand-off copy was deleted once Play
+had it. The 2.0 bundle was submitted on 6 December 2026, with the change in
+review on Production; the 1.9 bundle on 5 December 2026, the 1.8 bundle on 5
+December 2026, and the 1.7 bundle on 4 December 2026, and every one of those
+copies is already gone.
+
+**What changed in 2.2.** The row of five controls under every ayah is gone and
+the number at the verse's head is the door again: the app's quiet pill with its
+turn, opening the five rows it opened before 2.1, on the page that carries a
+translation, with the printed medallion as the door on the page that draws the
+Quran alone. The saved mark stays where 17.7 put it: the page does not draw a
+save, and the menu's own row says the keep in its word.
+
+The teaching is the part that is new. Three releases taught the door by its
+shape, and a shape teaches only a reader who has already met it, so the reading
+now says it in words: one sentence under the number of the ayah the reader is
+on, in the reader's own language, in the reading's prose size and the quiet
+ink, which answers no tap and leaves for good the first time a door is opened.
+Every reader who has not opened a door in this version is taught, including a
+reader who updated through 2.1, because 2.1 taught the opposite. A screen
+reader hears the sentence with the verse it stands under.
+
+The instrumented run's own runner writes the door as taught before any test
+opens the app, and `DoorHintTest` writes it untaught, opens the first ayah's
+door, and proves the sentence leaves. The store sets photograph the settled
+reading, never the sentence.
+
 ## 2.1
 
 **2.1 (versionCode 262).** Every ayah's actions stand under the verse, one tap

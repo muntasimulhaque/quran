@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The app's mark: an open book on its rehal, redrawn from the
-  owner's reference as uniform line art: the pages are sail arcs
+  owner's reference: the pages are sail arcs
   diving into a spine that hangs a short tail; each plank folds
   onto the page's edge, runs down beside the book, and its lower
   end fans into a closed wedge foot whose air opens along the
   plank so the gap between the leg and the closing arc reads at
   the smallest tiles. One drawing runs on every icon surface, in
-  the cover's three tones: the paper line for the book, the night's
-  gold for the stand, and the ultramarine field the app acts in,
+  the cover's three tones: solid paper for the book, filled in its
+  own line (owner decision, 2.3); the night's gold for the stand,
+  which stays line art; and the ultramarine field the app acts in,
   with the field's own strokes keeping air between the stand and
   the book's edges. The 48 and 72 px legacy tiles take their own
   optical weight for their size (owner decision, 1.2).
@@ -43,11 +44,11 @@
         android:strokeColor="@color/icon_stand" android:strokeWidth="1.577" android:strokeLineJoin="round" android:strokeLineCap="round"
         android:pathData="M73.152,38.77 L74.709,38.77" />
     <path
-        android:fillColor="@color/icon_background"
+        android:fillColor="@color/icon_line"
         android:strokeColor="@color/icon_line" android:strokeWidth="1.577" android:strokeLineJoin="round" android:strokeLineCap="round"
         android:pathData="M54,39.351 C49.85,35.615 45.078,34.723 41.965,34.765 C39.06,34.785 35.001,34.786 34.952,36.944 L34.559,54.22 C34.546,54.797 34.93,55.307 35.488,55.453 C40.928,56.449 49.02,58.523 53.376,60.144 C53.691,60.227 54,59.989 54,59.663 L54,39.351 Z" />
     <path
-        android:fillColor="@color/icon_background"
+        android:fillColor="@color/icon_line"
         android:strokeColor="@color/icon_line" android:strokeWidth="1.577" android:strokeLineJoin="round" android:strokeLineCap="round"
         android:pathData="M54,39.351 C58.15,35.615 62.922,34.723 66.035,34.765 C68.94,34.785 72.999,34.786 73.049,36.944 L73.441,54.22 C73.454,54.797 73.07,55.307 72.512,55.453 C67.073,56.449 58.98,58.523 54.624,60.144 C54.309,60.227 54,59.989 54,59.663 L54,39.351 Z" />
 </vector>

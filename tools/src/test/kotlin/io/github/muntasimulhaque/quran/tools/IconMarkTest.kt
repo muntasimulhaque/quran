@@ -47,11 +47,22 @@ class IconMarkTest {
     }
 
     @Test
+    fun `the launcher's book is solid paper, not an outline`() {
+        val text = File(root, "app/src/main/res/drawable/ic_launcher_foreground.xml").readText()
+        val solid = Regex("android:fillColor=\"@color/icon_line\"\\s+android:strokeColor=\"@color/icon_line\"")
+            .findAll(text).count()
+        assertEquals("the two pages no longer fill with their own line", 2, solid)
+        val outlined = Regex("android:fillColor=\"@color/icon_background\"\\s+android:strokeColor=\"@color/icon_line\"")
+            .findAll(text).count()
+        assertEquals("a page is drawn as an outline again", 0, outlined)
+    }
+
+    @Test
     fun `the store icon is the mark in the cover's three tones`() {
         val icon = ImageIO.read(File(root, "play-store/icon-512.png"))
         assertEquals(512, icon.width)
         assertEquals(512, icon.height)
-        assertTrue("the store icon lost its warm paper line", count(icon, 0xFBF9F4) > 1000)
+        assertTrue("the store icon lost its solid paper book", count(icon, 0xFBF9F4) > 20_000)
         assertTrue("the store icon lost its old gold stand", count(icon, 0xDCB870) > 1000)
         assertTrue("the store icon lost its ultramarine field", count(icon, 0x1F3D76) > 100000)
     }

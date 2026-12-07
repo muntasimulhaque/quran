@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 2.2 (versionCode 263)
+Version: 2.3 (versionCode 264)
 
 ## Listing
 
@@ -216,17 +216,18 @@ Surah Al-'Alaq 96:1 and its English translation on deep blue."
 - 08-share-card: "The ayah share sheet with a designed image card, English translation, and Share image action."
 
 The icon is the app's own mark: an open book on its
-rehal, the owner's own reference drawing, redrawn clean for this app as
-uniform line art on the reference's own reading: the pages are sail arcs
-diving into a spine that ends at the V where the two pages meet, each plank
-folds onto the page's outer edge, runs down beside the book, crosses below
-it, and its leg and the closing arc meet at one shared tip, so each foot is
-one clean tapered face, its air opened along the plank so the gap between the
-leg and the closing arc still reads at 48 dp. The drawing wears the cover's
-three tones, the set the app's own actions and store face already use: the
-reading's warm paper `#FBF9F4` for the book, the night page's old gold
-`#DCB870` for the stand, and the ultramarine `#1F3D76` the app acts in for the
-field. The book line measures 10.0:1 on that field and the stand 5.6:1. The
+rehal, the owner's own reference drawing, redrawn clean for this app on the
+reference's own reading: the pages are sail arcs diving into a spine that
+ends at the V where the two pages meet, each plank folds onto the page's outer
+edge, runs down beside the book, crosses below it, and its leg and the closing
+arc meet at one shared tip, so each foot is one clean tapered face, its air
+opened along the plank so the gap between the leg and the closing arc still
+reads at 48 dp. The book is solid and the stand is line art. The drawing
+wears the cover's three tones, the set the app's own actions and store face
+already use: the reading's warm paper `#FBF9F4` for the book, filled in its
+own line so it reads as a lit book at the smallest tiles, the night page's old
+gold `#DCB870` for the stand, and the ultramarine `#1F3D76` the app acts in for
+the field. The book measures 10.0:1 on that field and the stand 5.6:1. The
 store, adaptive, and larger legacy tiles share one drawing and one weight; the
 48 and 72 px tiles take a heavier optical line for their size. The cover's
 burgundy belongs to the cover, and the store cards' ornament gold stays on the
@@ -318,6 +319,9 @@ The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (2.3, 421 characters)
+The app icon's Book is now lit: its pages are solid warm paper, filled in the line that drew them, so the icon reads as an open Book on its stand at the smallest launcher size, where the outline had thinned to a gray ring. The stand, the drawing's outline, and the reading are unchanged. The Quran, both translations, both tafsirs, the recitations, and the content database are the same. No ads, no trackers, no accounts.
 
 ## Release notes (2.2, 398 characters)
 The ayah's actions are back behind its number. Tap an ayah's number for Play, Tafsir, Save, Note, and Share, and the first time you read, one line under the number says so until you have opened it. The page itself is quieter: nothing stands under a verse but its words. The Quran, both translations, both tafsirs, the recitations, and the word lists are unchanged. No ads, no trackers, no accounts.

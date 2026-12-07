@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The app's mark: an open book on its rehal, drawn for this app as
-  uniform line art. The drawing is the owner's own reference. The foot's
-  closing arc leaves the plank farther along it, opening the foot's air
-  so the gap reads at the smallest tiles; the foot tip, the crossing,
-  and the book stay put (owner decision, 1.2). The three tones it wears
-  are the cover's, the
-  ones the store cover and the app's actions already use: the paper line
-  for the book, the night's gold for the stand, and the ultramarine field
-  behind both. The paper line measures 10.0:1 on
-  that field and the stand's gold 5.6:1, where the day gold would read
-  as a shadow at 2.1:1 (owner decision, 1.1). The mark is the same
-  drawing in the launcher, on the store page, in the share card, and in
-  the feature graphic. The background is the field alone, so the layers
-  can be masked to any shape, and the monochrome layer carries the
-  book's silhouette so a themed home screen keeps the shape.
+  The app's mark: an open book on its rehal, drawn for this app on the
+  owner's reference. The foot's closing arc leaves the plank farther along
+  it, opening the foot's air so the gap reads at the smallest tiles; the
+  foot tip, the crossing, and the book stay put (owner decision, 1.2). The
+  three tones it wears are the cover's, the ones the store cover and the
+  app's actions already use: the paper for the book, filled in its own line
+  so it reads as a lit book (owner decision, 2.3), the night's gold for the
+  stand, and the ultramarine field behind both. The paper measures 10.0:1
+  on that field and the stand's gold 5.6:1, where the day gold would read as
+  a shadow at 2.1:1 (owner decision, 1.1). The mark is the same drawing in
+  the launcher, on the store page, in the share card, and in the feature
+  graphic, and the one-ink surfaces keep the drawing's outline, which is the
+  same hand in the ink their ground asks for. The background is the field
+  alone, so the layers can be masked to any shape, and the monochrome layer
+  carries the book's silhouette so a themed home screen keeps the shape.
 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/icon_background" />
