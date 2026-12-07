@@ -246,17 +246,27 @@ margins ran on `quran_phone` from a clean install: 28 tests, none failed or
 ignored. The Bangla leg ran once, green, and its two frames were read: neither
 is committed and neither is in the store set.
 
-**The bundle.** The bundle for 2.2 has not been built yet; the hand-off record
-follows the run. The debug APK built from this commit declares versionCode 263
-and versionName 2.2. The content database is untouched at
+**The bundle.** The signed bundle comes from `build` run 47768694174, green on
+`main` for the commit `21b58b7f`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-2.2-vc263.aab` has SHA-256
+`17e90df830b84ee42e5e999a1d9c651cd498c7d007e73f7c3803431f746159bb` and measures
+14,880,146 bytes. `jarsigner` says `jar verified` and names the signer
+`CN=Count & Play Admin`, certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under. The debug APK built from
+this commit declares versionCode 263 and versionName 2.2. The content database
+is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 library is the one 1.1 shipped; the five shipped packs are the ones 2.0
-shipped. The 2.1 bundle was submitted for Play review on 7 December 2026, and
-its hand-off copy in `play-store/aab/` was deleted once Play had it. The 2.0
-bundle was submitted on 6 December 2026, with the change in review on
-Production; the 1.9 bundle on 5 December 2026, the 1.8 bundle on 5 December
-2026, and the 1.7 bundle on 4 December 2026, and every one of those copies is
-already gone.
+shipped. The 2.2 bundle is ready for Play review, and its hand-off copy stands in
+`play-store/aab/` until Play has it. The 2.1 bundle was submitted for Play
+review on 7 December 2026, and its hand-off copy in `play-store/aab/` was
+deleted once Play had it. The 2.0 bundle was submitted on 6 December 2026,
+with the change in review on Production; the 1.9 bundle on 5 December 2026,
+the 1.8 bundle on 5 December 2026, and the 1.7 bundle on 4 December 2026, and
+every one of those copies is already gone.
 
 **What changed in 2.2.** The row of five controls under every ayah is gone and
 the number at the verse's head is the door again: the app's quiet pill with its
