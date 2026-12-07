@@ -260,13 +260,14 @@ this commit declares versionCode 263 and versionName 2.2. The content database
 is untouched at
 `15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
 library is the one 1.1 shipped; the five shipped packs are the ones 2.0
-shipped. The 2.2 bundle is ready for Play review, and its hand-off copy stands in
-`play-store/aab/` until Play has it. The 2.1 bundle was submitted for Play
-review on 7 December 2026, and its hand-off copy in `play-store/aab/` was
-deleted once Play had it. The 2.0 bundle was submitted on 6 December 2026,
-with the change in review on Production; the 1.9 bundle on 5 December 2026,
-the 1.8 bundle on 5 December 2026, and the 1.7 bundle on 4 December 2026, and
-every one of those copies is already gone.
+shipped. The 2.2 bundle was submitted for Play review on 7 December 2026, and
+the hand-off copy in `play-store/aab/` was deleted once Play had it, so a
+stale bundle can never be uploaded twice. The 2.1 bundle was submitted for
+Play review on 7 December 2026, and its hand-off copy was deleted once Play
+had it. The 2.0 bundle was submitted on 6 December 2026, with the change in
+review on Production; the 1.9 bundle on 5 December 2026, the 1.8 bundle on 5
+December 2026, and the 1.7 bundle on 4 December 2026, and every one of those
+copies is already gone.
 
 **What changed in 2.2.** The row of five controls under every ayah is gone and
 the number at the verse's head is the door again: the app's quiet pill with its
