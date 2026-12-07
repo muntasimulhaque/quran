@@ -246,8 +246,30 @@ recitation frames carry the player's own state, which rested at 1:2 in the
 last set and at 1:1 in this one. `graphic --check` says the feature graphic
 is current, and `storecards --check` says the committed cards are current.
 
-**The bundle.** The signed bundle is built by `build.yml` from this commit;
-its run, hash, and signer join this record when the run is green.
+**The bundle.** The signed bundle comes from `build` run 47787606562, green on
+`main` for the commit `ba57adc5`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-2.3-vc264.aab` has SHA-256
+`400fc1ab58c823a25051f502f19f729ddab74422cd04a2ace92a5af5ad942b63` and measures
+14,874,446 bytes, and the workflow's own `.sha256` names the same hash.
+`jarsigner` says `jar verified` and names the signer
+`CN=Count & Play Admin, OU=Engineering, O=Count & Play, C=US`, certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under. The debug APK built from
+this commit declares versionCode 264 and versionName 2.3. The content database
+is untouched at
+`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
+library is the one 1.1 shipped; the five shipped packs are the ones 2.0
+shipped. The 2.3 bundle was submitted for Play review on 7 December 2026, and
+the hand-off copy in `play-store/aab/` was deleted once Play had it, so a
+stale bundle can never be uploaded twice. The 2.2 bundle was submitted for
+Play review on 7 December 2026, and its hand-off copy was deleted once Play
+had it. The 2.1 bundle was submitted for Play review on 7 December 2026, and
+its hand-off copy was deleted once Play had it. The 2.0 bundle was submitted on
+6 December 2026, with the change in review on Production; the 1.9 bundle on 5
+December 2026, the 1.8 bundle on 5 December 2026, and the 1.7 bundle on 4
+December 2026, and every one of those copies is already gone.
 
 **What changed in 2.3.** The icon's Book is a solid page. The fill runs under
 the line that already drew the book's edge, so the silhouette, the foot's air,
