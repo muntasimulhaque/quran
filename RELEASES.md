@@ -7,6 +7,65 @@ beside the code it decided, tagged `owner decision`, and in `git log`. Every
 version before 1.0 was the app's private pre-release line; 1.0 is the first
 public release on Google Play.
 
+## 2.4
+
+**2.4 (versionCode 265).** A Marks page in Settings names each sign the
+printed page carries beside its words: the verse's ornament, the quarter hizb,
+the fifteen verses of prostration, the six stop signs, and the saktah. Each
+sign is shown on a word cut from the audited text, and each has one sentence in
+English and Bangla. The sajda sentence says that the schools count the verses
+differently, from eleven to fifteen, and leaves the reader to the reading they
+were taught instead of turning one school's ruling into the app's. A verse of
+prostration is now spoken to TalkBack, because a reader who cannot see the
+sign had no other way to learn that the verse is one. The Bangla name of Surah
+11 is হূদ, the spelling its source index uses, and two Bangla sentences read
+more plainly: the daily ayah's invitation, and the search sheet's Clear.
+
+**The legs.** The release gate is green on this machine, every one of them by
+exit code: the whole JVM suite, `checkdb`, `search`, `storecards --check`,
+`graphic --check`, lint, and `assembleDebug`. The diff touches
+`feature-reading/` and `feature-settings/`, so the accessibility leg ran on
+`quran_phone` with its four classes counted. The content pipeline ran whole:
+`verify`, `build`, `packs`, and `audit`; the database rebuilds to
+`dd61712f250cedbfc152741050f1ebb320f71ede11e76efbdc5324d3e385941e`, and the
+only change to the text it carries is Surah 11's Bangla name. The build also
+carries the search shapes the code has promised since 24.4: a tafsir passage
+and a translation no longer keep markup or a footnote marker in their search
+column, and the Al-Bayan pack's credit now names IslamHouse.com with the
+material page, as the manifest has since 24.1.
+The new core pack is `pack-core-29b9b469`, and the two tafsir packs carry the
+manifest's current terms, so all three were published before this release.
+
+**The bundle.** The bundle comes from the newest green build run on main and is
+recorded here when it is downloaded.
+
+**What changed in 2.4.** 2.4 explains the marks on the page. A new page in
+Settings names each sign the printed mushaf carries, on a word from the
+reading: the quarter hizb, the fifteen verses of prostration and why schools
+count them differently, where to stop and where not to, and the brief pause. A
+verse of prostration is now spoken to TalkBack. The Bangla name of Surah 11 is
+হূদ, the spelling of its source index, and two Bangla sentences read more
+plainly. No ads, no trackers, no accounts. The content files that changed are
+`content/surah-names-bn.json`, `content/manifest.json`, `content/quran.db`,
+`content/packs/core.db`, `content/catalog.json`, and
+`content/build-report.json`.
+
+**What changed in 2.3.** The icon's Book is a solid page. The fill runs under
+the line that already drew the book's edge, so the silhouette, the foot's air,
+and every path are unchanged; only the paper inside the book is new. The
+outline's 1.05 px line had become a gray ring at 24 dp, where the launcher
+draws it, and the solid page survives the same reduction: at 48 dp the paper is
+16.6 percent of the tile where the outline's line was 0.5 percent, and at 24 dp
+the outline reached no paper white at all. The paper is the app's one white,
+10.0:1 on the field where pure white is 10.6:1, so the light is the mass and
+not a second white. The share card and the shortcut door keep the one-ink
+outline, because a solid ink book is a stamp and not a lit page, and the
+notification keeps the silhouette Android needs. The adaptive icon's own
+comment and the color role's comment now describe the solid Book, and
+`IconMarkTest` holds both pages' fill so a later edit cannot quietly reopen
+them. The Quran text, both translations, both tafsirs, the recitations, the
+word lists, and the content database are unchanged.
+
 ## 2.3
 
 **2.3 (versionCode 264).** The app icon's Book is lit. Its pages are solid
@@ -58,23 +117,10 @@ had it. The 2.1 bundle was submitted for Play review on 7 December 2026, and
 its hand-off copy was deleted once Play had it. The 2.0 bundle was submitted on
 6 December 2026, with the change in review on Production; the 1.9 bundle on 5
 December 2026, the 1.8 bundle on 5 December 2026, and the 1.7 bundle on 4
-December 2026, and every one of those copies is already gone.
-
-**What changed in 2.3.** The icon's Book is a solid page. The fill runs under
-the line that already drew the book's edge, so the silhouette, the foot's air,
-and every path are unchanged; only the paper inside the book is new. The
-outline's 1.05 px line had become a gray ring at 24 dp, where the launcher
-draws it, and the solid page survives the same reduction: at 48 dp the paper is
-16.6 percent of the tile where the outline's line was 0.5 percent, and at 24 dp
-the outline reached no paper white at all. The paper is the app's one white,
-10.0:1 on the field where pure white is 10.6:1, so the light is the mass and
-not a second white. The share card and the shortcut door keep the one-ink
-outline, because a solid ink book is a stamp and not a lit page, and the
-notification keeps the silhouette Android needs. The adaptive icon's own
-comment and the color role's comment now describe the solid Book, and
-`IconMarkTest` holds both pages' fill so a later edit cannot quietly reopen
-them. The Quran text, both translations, both tafsirs, the recitations, the
-word lists, and the content database are unchanged.
+December 2026, and every one of those copies is already gone. As of 7
+December 2026, 2.0 is the only version that has reached Production: every
+submission before it, and 2.1 and 2.2 after it, was superseded in review by
+the next before it was published.
 
 ## 2.2
 
