@@ -49,7 +49,7 @@ fi
 
 APP="io.github.muntasimulhaque.quran"
 TEST_APP="$APP.test"
-RUNNER="$TEST_APP/androidx.test.runner.AndroidJUnitRunner"
+RUNNER="$TEST_APP/io.github.muntasimulhaque.quran.QuranTestRunner"
 CLASSES="io.github.muntasimulhaque.quran.AccessibilityTest,io.github.muntasimulhaque.quran.LargeTextTest,io.github.muntasimulhaque.quran.ReadingSemanticsTest,io.github.muntasimulhaque.quran.KeyboardFocusTest"
 LOG_DIR="app/build/outputs/accessibility"
 CLEAN=$(mktemp)
