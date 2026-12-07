@@ -23,69 +23,47 @@ Title (21 characters):
 Quran: The Noble Book
 
 Short description (under 80 characters):
-The Quran, offline: translation, tafsir, search, recitation.
+Read the Quran offline with translation, recitation, tafsir, and word by word.
 
-Full description (plain prose; Play strips markdown):
+Full description (plain text; Play strips markdown):
 
-A Quran app built to be read. It opens where you left off and never asks
-you to learn its interface first. The English and Bangla translations ship
-with the app, so the first page is readable offline, with no account and no
-waiting.
+The Holy Quran, offline from the first tap. Read it with its translation, listen to its recitation with each word marked as the reciter says it, and press and hold any word for its meaning. No account, no ads, nothing collected.
 
-The Arabic is the QPC Hafs print, word by word, with the rules of recitation
-drawn in the printed mushaf's seven color families and a Tajweed page that
-explains every color in English and Bangla. The reading gives each ayah its
-Saheeh International translation with the original footnotes; when word
-meanings are turned on, pressing and holding any word opens its meaning in a
-quiet sheet, with the ayah named above it, the word's own recording a press
-away, and its root and dictionary form, with how often either stands in the
-Book; and the ayah card opens Ibn Kathir
-in English, with the Quran quotations set apart. Bangla readers
-get the Al-Bayan Simple Translation, Ibn Kathir in Bangla, Bangla word
-meanings, and the surah names in Bengali script, and the whole interface can
-be read in English or Bangla.
+Built to be read
 
-Search reads Arabic without diacritics, in the letters a reader types
-even where the print writes its small waw, small yeh, or dotless alef-maksura
-base, and past the page signs the print glues to a word. English is read
-without accents, so typing allah finds Allah and isa
-finds Isa. Save any ayah, add your own
-note to it, and find everything again under Browse: one list of the ayahs
-you kept, with your note under the ayah it was written on, and a Last read
-list that keeps the places you have been reading so you can return to one
-you left.
+The Madani mushaf's own text: the QPC Hafs print of the King Fahd Glorious Quran Printing Complex, in the Complex's own typeface, word by word, with the Saheeh International translation in English and the Al-Bayan translation in Bangla under it. The app opens where you stopped, keeps the places you have read, and introduces every surah in a few lines. The surah and its juz head the page; no home screen stands before it.
 
-Browse, Search, and Settings are one tap away in the reading's chrome: a tap
-on the page brings the bar, with the surah and juz, and a scroll puts it away.
-There is no bottom tab bar to learn. More than one translation may be on at
-once, and each one draws in its own place under the ayah.
+Listen and follow
 
-Recitation plays Minshawi or Husary, with the page
-following the reciter and the word being recited marked. Al-Fatiha is bundled
-in Husary's voice, so the first Play on 1:1 in the default recitation needs no
-network and asks for nothing; in another voice it downloads on your word, like
-every other surah. Nothing is streamed: when you tap Play, the app tells you
-its size and downloads that one surah from the project's own release page. The
-word timings for both reciters ship inside the app. If you turn on Continue
-to the next surah in the player's listening menu, the following surahs download
-as the recitation reaches them, each with its own name and size on the player.
-Everything you download works offline forever after.
+Recitation by Al-Husary and Al-Minshawi, murattal, with the page following the reciter and the word being recited marked as it sounds. Five speeds, repeat an ayah or a surah, stop after this ayah, or continue to the next surah; it plays on with the screen off. Al-Fatiha is already on your phone; every other surah downloads once when you tap Play, then works offline.
 
-There are no ads, no trackers, no analytics, and no account. The app is
-free and its source code is public. It reaches the project's own release
-page only for content: a pack, a surah's recitation, or a surah's word
-pronunciations you ask for, or a quiet refresh of a pack you already have
-when a newer version ships, on Wi-Fi only.
+Understand every word
 
-Credits: Quran text and the Hafs font by the King Fahd Glorious Quran Printing
-Complex, used unmodified with the Complex's permission of 3 December 2026 and
-not for sale or commercial use. The text is audited against the QUL QPC text,
-with Tanzil as the independent cross-reference. Translation by Saheeh
-International via QuranEnc, and the Bangla Al-Bayan translation via
-IslamHouse.com. Tafsir Ibn Kathir and the recitations via the Quranic Universal
-Library by Tarteel, and the recitations' word timings by quran-align.
-The app's About page names each source and records each dataset's licensing
-status from the content manifest. The source code is MIT; the content is not.
+Turn on word meanings, then press and hold any word for its meaning in your language, its root, its dictionary form, how many words in the Quran share it, its grammar, and a speaker that plays the word's own pronunciation.
+
+Search three languages
+
+Search the Arabic text, both translations, the word meanings, the tafsir, your notes, and the surah names. Arabic is found without diacritics and in the letters you type, even where the print writes a word differently; English is found without accents. Type a reference like 2:255 or kahf 10 to go straight to it.
+
+Tafsir, one tap away
+
+Tap an ayah's number to open its card and read Tafsir Ibn Kathir in English or in Bangla, with the Quran's verses set apart from the commentary. The Saheeh International translation keeps its footnotes, and each one opens on its own.
+
+Tajweed, explained
+
+The rules of recitation are drawn on the words in the printed mushaf's seven color families, and the Tajweed page explains each color with a word from the reading and a plain sentence for each of its eighteen rules.
+
+Gentle after dark
+
+A warm paper page by day and a night page after dark, or the phone's own setting. Five sizes each for the Arabic, the translation, and the tafsir. The whole app works with TalkBack.
+
+Keep and return
+
+Save or bookmark any ayah, write a note on it, and find them under Browse beside the places you have read, newest first. A daily ayah arrives around an hour you choose, the same ayah for everyone that day, with no streaks to keep. Share a verse as text or as an image card.
+
+Yours alone
+
+No account, no ads, no trackers, no analytics, no purchases, and no donations. Your saved ayahs, notes, and reading place stay on your phone. The app asks for no location, no camera, and no microphone, and its one internet permission fetches only this project's own releases. The source code is public and open source.
 
 ## Classification
 
