@@ -20,7 +20,6 @@
   <a href="#private-by-construction">Privacy</a> ·
   <a href="#the-book-is-not-ours-to-change">Content</a> ·
   <a href="#build-it">Build</a> ·
-  <a href="#status">Status</a> ·
   <a href="#corrections-and-contributions">Contribute</a>
 </p>
 
@@ -242,83 +241,6 @@ tagged `owner decision`, and a test measures the ones that can be measured, so
 `git grep "owner decision"` is the record of why the app is the way it is. The
 working rules, the release procedure, and the map of the repository are in
 [`AGENTS.md`](AGENTS.md).
-
-## Status
-
-**2.3 (versionCode 264).** The app icon's Book is lit. Its pages are solid
-warm paper, filled in the line that already drew their edge, so the icon reads
-as an open Book on its stand at the smallest launcher sizes, where the outline
-had thinned to a gray ring. The stand stays gold line art, and the drawing's
-outline did not move: every path the launcher, the store icon, and the mark
-carry is the one they carried. The share card and the shortcut door keep the
-ink outline, and the notification keeps its one-color silhouette, because
-those grounds ask for ink and not for a lit page. The reading is untouched.
-
-**The numbering.** The name is the reader's number and the code is Play's,
-which never goes back. 1.0 was the first public release, on 251, and the line
-goes 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, and on,
-up one tenth within the major line.
-
-**The legs.** The release gate is green on this machine, every one of them by
-exit code: the whole JVM suite, `checkdb`, `search`, `storecards --check`,
-`graphic --check`, lint, and `assembleDebug`. The diff touches the launcher's
-resources, the store copy, and the mark's generator; it touches no path the
-accessibility script watches, so that leg is skipped and the hand-off says so.
-The store cards carry none of the app icon, and the reading the frames show
-did not move, but this release's store set was drawn again on this machine's
-own AVDs at the sizes in This machine: 4 tests each and green, the eight
-frames of each read and committed with the 24 cards `storecards` composed.
-The 7 inch leg took two attempts: its first run found
-`com.android.systemui`'s own not-responding window over the first frame after
-a cold boot, and the same leg was green once that window was cleared. The
-reading frames are the committed ones to within the status bar's clock; the
-recitation frames carry the player's own state, which rested at 1:2 in the
-last set and at 1:1 in this one. `graphic --check` says the feature graphic
-is current, and `storecards --check` says the committed cards are current.
-
-**The bundle.** The signed bundle comes from `build` run 47787606562, green on
-`main` for the commit `ba57adc5`: the gates job passed the whole JVM suite,
-`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
-workflow rendered the feature graphic as evidence. The signed bundle
-`quran-2.3-vc264.aab` has SHA-256
-`400fc1ab58c823a25051f502f19f729ddab74422cd04a2ace92a5af5ad942b63` and measures
-14,874,446 bytes, and the workflow's own `.sha256` names the same hash.
-`jarsigner` says `jar verified` and names the signer
-`CN=Count & Play Admin, OU=Engineering, O=Count & Play, C=US`, certificate
-`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
-the same key every release since 21.4 shipped under. The debug APK built from
-this commit declares versionCode 264 and versionName 2.3. The content database
-is untouched at
-`15e4ac4a25388ddd7714b0c0b28522b6fa91f5fe7587581f25b8a5263f954208`, so the
-library is the one 1.1 shipped; the five shipped packs are the ones 2.0
-shipped. The 2.3 bundle was submitted for Play review on 7 December 2026, and
-the hand-off copy in `play-store/aab/` was deleted once Play had it, so a
-stale bundle can never be uploaded twice. The 2.2 bundle was submitted for
-Play review on 7 December 2026, and its hand-off copy was deleted once Play
-had it. The 2.1 bundle was submitted for Play review on 7 December 2026, and
-its hand-off copy was deleted once Play had it. The 2.0 bundle was submitted on
-6 December 2026, with the change in review on Production; the 1.9 bundle on 5
-December 2026, the 1.8 bundle on 5 December 2026, and the 1.7 bundle on 4
-December 2026, and every one of those copies is already gone.
-
-**What changed in 2.3.** The icon's Book is a solid page. The fill runs under
-the line that already drew the book's edge, so the silhouette, the foot's air,
-and every path are unchanged; only the paper inside the book is new. The
-outline's 1.05 px line had become a gray ring at 24 dp, where the launcher
-draws it, and the solid page survives the same reduction: at 48 dp the paper is
-16.6 percent of the tile where the outline's line was 0.5 percent, and at 24 dp
-the outline reached no paper white at all. The paper is the app's one white,
-10.0:1 on the field where pure white is 10.6:1, so the light is the mass and
-not a second white. The share card and the shortcut door keep the one-ink
-outline, because a solid ink book is a stamp and not a lit page, and the
-notification keeps the silhouette Android needs. The adaptive icon's own
-comment and the color role's comment now describe the solid Book, and
-`IconMarkTest` holds both pages' fill so a later edit cannot quietly reopen
-them. The Quran text, both translations, both tafsirs, the recitations, the
-word lists, and the content database are unchanged.
-
-Every release before this one is written in full in
-[`RELEASES.md`](RELEASES.md).
 
 ## Corrections and contributions
 

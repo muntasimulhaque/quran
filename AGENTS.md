@@ -35,8 +35,10 @@ as a dead letter.
    races the copy you are about to update.
 2. Do the work, then ask one question: anything else? The build waits for the
    owner's word, and no `versionCode` moves until the session is done.
-3. Session end: the README status and the release notes current, the map
-   checked against `settings.gradle.kts`, the tree clean. What may go:
+3. Session end: the release notes current in `RELEASES.md`, the map
+   checked against `settings.gradle.kts`, the tree clean. The README is not
+   a diary: it carries no status section, no version history, and no
+   hand-off record, now or ever (owner decision, 2.3). What may go:
    `build/` directories, `content/work/`, the hand-off AAB. What must stay:
    `content/raw/` (the owner's manual exports, the provenance of every pack),
    `content/quran.db`, `content/packs/`, `play-store/frames/`, and
@@ -161,8 +163,7 @@ as a dead letter.
 
 | Thing | Home |
 | --- | --- |
-| Status, version, and the release just shipped | `README.md` |
-| Every earlier release's notes | `RELEASES.md` |
+| Every release's notes, the current one first, with its legs and its bundle | `RELEASES.md` |
 | Store copy, the version line, the eight frames | `play-store/listing.md` |
 | Every dataset's source, version, checksum, license | `content/manifest.json` |
 | Every settled design decision and the road not taken | the KDoc tagged `owner decision` |
@@ -269,9 +270,8 @@ A release is three steps and no more.
    and not on a runner; the workflow renders the graphic and publishes it as
    evidence instead.
 2. **Version and record.** `versionCode` by 1, `versionName` up one tenth
-   within the major line. Write the release notes and the README status, and
-   move the release before this one into `RELEASES.md`; the hand-off record
-   follows the run.
+   within the major line. Write the release notes in `RELEASES.md`, newest
+   first; the hand-off record follows the run, in the same section.
 3. **Push and hand over.** The push to `main` lets `build.yml` produce the
    signed bundle. From the newest green run on `main`, download
    `quran-signed-aab` into `play-store/aab/` with its `.sha256`, and give the
