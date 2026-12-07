@@ -7,20 +7,19 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.muntasimulhaque.quran.data.LanguagePreference
 import io.github.muntasimulhaque.quran.data.PackStore
 import io.github.muntasimulhaque.quran.data.SettingsStore
 import io.github.muntasimulhaque.quran.feature.reading.R as ReadingR
-import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -28,6 +27,7 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
+import java.io.File
 
 /**
  * The share sheet's preview holds the whole card, not a scrollable slice.
@@ -101,9 +101,12 @@ class ShareSheetPreviewTest {
             compose.onAllNodesWithContentDescription(page).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodesWithContentDescription(page).onFirst().tapThePaper()
-        compose.onNodeWithTag("action-share-15:22", useUnmergedTree = true)
-            .performScrollTo()
-            .performClick()
+        compose.onNodeWithTag("door-15:22").performClick()
+        val share = compose.activity.getString(R.string.action_share)
+        compose.waitUntil(timeoutMillis = 60_000) {
+            compose.onAllNodesWithText(share).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(share).performClick()
         compose.waitUntil(timeoutMillis = 30_000) {
             compose.onAllNodesWithTag("share-sheet").fetchSemanticsNodes().isNotEmpty()
         }

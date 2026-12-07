@@ -3,13 +3,13 @@ package io.github.muntasimulhaque.quran
 import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -81,34 +81,32 @@ class SaveSentenceTest {
     fun aSaveSaysSoAndItsUndoTakesTheMarkBack() {
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java))
         rule.waitUntil(timeoutMillis = 60_000) {
-            rule.onAllNodesWithTag("action-save-2:255", useUnmergedTree = true)
+            rule.onAllNodesWithTag("door-2:255", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
 
         // The tap the reader makes, and the sentence it is owed.
-        tapSave()
+        rule.onNodeWithTag("door-2:255").performClick()
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithText("Save").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Save").performClick()
         rule.waitUntil(timeoutMillis = 30_000) {
             rule.onAllNodesWithText("Saved").fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("Saved").assertIsDisplayed()
 
         // The undo is the same one a removal offers, and it puts the mark back
-        // where it was: the action is unmarked again, so a second tap saves.
+        // where it was: the row is unmarked, so a door opened again offers Save.
         rule.onNodeWithText("Undo").assertIsDisplayed().performClick()
         rule.waitUntil(timeoutMillis = 30_000) {
             rule.onAllNodesWithText("Undo").fetchSemanticsNodes().isEmpty()
         }
-        tapSave()
+        rule.onNodeWithTag("door-2:255").performClick()
         rule.waitUntil(timeoutMillis = 30_000) {
-            rule.onAllNodesWithText("Saved").fetchSemanticsNodes().isNotEmpty()
+            rule.onAllNodesWithText("Save").fetchSemanticsNodes().isNotEmpty()
         }
-    }
-
-    /** The verse's Save action, the way a finger taps it. */
-    private fun tapSave() {
-        rule.onNodeWithTag("action-save-2:255", useUnmergedTree = true)
-            .performScrollTo()
-            .performClick()
+        rule.onNodeWithText("Save").assertIsDisplayed()
     }
 
     /**
@@ -131,10 +129,14 @@ class SaveSentenceTest {
         }
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java))
         rule.waitUntil(timeoutMillis = 60_000) {
-            rule.onAllNodesWithTag("action-save-2:255", useUnmergedTree = true)
+            rule.onAllNodesWithTag("door-2:255", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        tapSave()
+        rule.onNodeWithTag("door-2:255").performClick()
+        rule.waitUntil(timeoutMillis = 30_000) {
+            rule.onAllNodesWithText("Save").fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Save").performClick()
         rule.waitUntil(timeoutMillis = 30_000) {
             rule.onAllNodesWithText("Undo").fetchSemanticsNodes().isNotEmpty()
         }

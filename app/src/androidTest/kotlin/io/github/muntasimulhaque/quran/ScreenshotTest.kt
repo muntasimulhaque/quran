@@ -5,15 +5,23 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -555,7 +563,8 @@ class ScreenshotTest {
         // 5. The tafsir, open on its passage. One frame carries the card and
         // the commentary: the source line names the language and the
         // commentary, and the passage's own reference stands over its prose.
-        tapAction("tafsir", "2:255")
+        openTheAyahActions()
+        rule.onAllNodesWithText(TAFSIR).onFirst().performClick()
         waitForTag("ayah-card", timeout = 30_000)
         rule.onAllNodesWithText(TAFSIR_SOURCE, substring = true).onFirst().performClick()
         waitForTag("tafsir-panel", timeout = 30_000)
@@ -632,7 +641,8 @@ class ScreenshotTest {
         // 8. The card the app hands out: the picture of the ayah, its
         // translation, and the app's own mark, which is the one thing in this
         // app that leaves it.
-        tapAction("share", "2:255")
+        openTheAyahActions()
+        rule.onAllNodesWithText(SHARE).onFirst().performClick()
         waitForTag("share-sheet", timeout = 30_000)
         captureScreen("08-share-card")
         leave(SHARE_SHEET)
@@ -678,7 +688,8 @@ class ScreenshotTest {
     private fun captureTheRecitation() {
         waitForAReading()
         revealChrome()
-        tapAction("play", "1:1")
+        openTheAyahActions("1:1")
+        rule.onAllNodesWithText(PLAY).onFirst().performClick()
         waitForTag("playback-bar", timeout = 60_000)
         Thread.sleep(2_000)
         captureScreen("02-recitation")
@@ -743,11 +754,25 @@ class ScreenshotTest {
         Thread.sleep(900)
     }
 
-    /** One of an ayah's actions, scrolled into view and tapped the way a finger does. */
-    private fun tapAction(name: String, reference: String) {
-        rule.onNodeWithTag("action-$name-$reference", useUnmergedTree = true)
-            .performScrollTo()
-            .performClick()
+    /** The ayah's actions, opened from its own number. */
+    private fun openTheAyahActions(reference: String = "2:255") {
+        var raised = false
+        repeat(3) {
+            if (raised) return@repeat
+            runCatching {
+                rule.onNodeWithTag("door-$reference").performClick()
+            }
+            raised = runCatching {
+                rule.waitUntil(timeoutMillis = 20_000) {
+                    rule.onAllNodesWithText(TAFSIR).fetchSemanticsNodes().isNotEmpty()
+                }
+            }.isSuccess
+            if (!raised) back()
+        }
+        if (!raised) {
+            runCatching { capture("09-ayah-tap-failed") }
+            throw AssertionError("the door's tap did not open its menu")
+        }
     }
 
     /**
@@ -790,7 +815,10 @@ class ScreenshotTest {
 
     private companion object {
         /** The menu rows and page names the tour stands on. */
+        const val TAFSIR = "Tafsir"
         const val TAFSIR_SOURCE = "Ibn Kathir"
+        const val SHARE = "Share"
+        const val PLAY = "Play"
         const val TAJWEED_FAMILY = "Silent letters"
         const val THEME = "Theme"
         const val BACK = "Back"

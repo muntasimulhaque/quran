@@ -57,7 +57,7 @@ as sheets, so nothing stands between you and the text.
 
 | | |
 |---|---|
-| **The page** | The QPC Hafs print, word by word, set in the King Fahd Complex's own typeface. Every ayah carries its actions under it: Play, Tafsir, Save, Note, and Share. |
+| **The page** | The QPC Hafs print, word by word, set in the King Fahd Complex's own typeface. Every ayah's number is the door to its card. |
 | **Translations** | Saheeh International in English and Al-Bayan in Bangla ship inside the app, so the first page is readable offline with no download and no language screen. More than one may be on at once, and each column says which pack it is. |
 | **Tajweed** | The printed mushaf's seven color families, drawn on the words themselves, with a Tajweed page that explains every color and its rules in English and Bangla. |
 | **Word by word** | Press and hold any word for its meaning, its root, its dictionary form, its grammar, and its own pronunciation. A root or a form says how often it stands in the Book. |

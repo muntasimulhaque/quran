@@ -6,7 +6,6 @@ import androidx.compose.ui.test.ComposeAccessibilityValidator
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -18,10 +17,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.click
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -240,9 +239,13 @@ class AccessibilityTest {
 
         // The ayah's own actions, the note editor, and the share preview.
         revealChrome()
-        compose.onNodeWithTag("action-note-1:1", useUnmergedTree = true)
-            .performScrollTo()
-            .performClick()
+        compose.onNodeWithTag("door-1:1").performClick()
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText(compose.activity.getString(R.string.action_note))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodesWithText(compose.activity.getString(R.string.action_note))
+            .onFirst().performClick()
         waitForTag("note-sheet")
         // The note editor takes the focus a moment after the sheet opens,
         // and the keyboard follows it. Wait for the field so Back goes to the
@@ -257,9 +260,13 @@ class AccessibilityTest {
         waitForTagGone("note-sheet")
 
         revealChrome()
-        compose.onNodeWithTag("action-share-1:1", useUnmergedTree = true)
-            .performScrollTo()
-            .performClick()
+        compose.onNodeWithTag("door-1:1").performClick()
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText(compose.activity.getString(R.string.action_share))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodesWithText(compose.activity.getString(R.string.action_share))
+            .onFirst().performClick()
         waitForTag("share-sheet")
         back()
     }

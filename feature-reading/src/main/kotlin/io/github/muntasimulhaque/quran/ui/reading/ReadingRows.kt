@@ -1,21 +1,21 @@
 package io.github.muntasimulhaque.quran.ui.reading
 
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -29,14 +29,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.Dp
 import io.github.muntasimulhaque.quran.core.AyahList
 import io.github.muntasimulhaque.quran.data.Ayah
 import io.github.muntasimulhaque.quran.data.ContentDatabase
-import io.github.muntasimulhaque.quran.data.ReadingMetrics
-import io.github.muntasimulhaque.quran.data.ReadingRow
 import io.github.muntasimulhaque.quran.data.RecitedWord
 import io.github.muntasimulhaque.quran.data.Surah
+import io.github.muntasimulhaque.quran.data.ReadingMetrics
+import io.github.muntasimulhaque.quran.data.ReadingRow
 import io.github.muntasimulhaque.quran.data.WordAudioState
 import io.github.muntasimulhaque.quran.data.WordVoice
 import io.github.muntasimulhaque.quran.ui.kit.rememberPageSideMargins
@@ -112,11 +113,16 @@ internal fun ReadingRows(
     onAddWords: () -> Unit = {},
     contentLanguage: String,
     nextSurahName: String?,
-    /** The ayah whose ground the page paints: the one whose note is open over it. */
+    /**
+     * The ayah whose ground the page paints: the one whose menu is open, or
+     * the one whose note is open over it.
+     */
     selectedAyah: Int?,
-    /** The ayahs the reader wrote a note on, so their Note action can say so. */
+    /** The ayah whose menu is open, so its door's turn says which way. */
+    menuAyah: Int? = null,
+    /** The ayahs the reader wrote a note on, so their head can say so. */
     notedAyahs: Set<Int> = emptySet(),
-    /** The ayahs the reader has pressed Save on, so their Save action says so. */
+    /** The ayahs the reader has pressed Save on, so their doors say so. */
     savedAyahs: Set<Int> = emptySet(),
     playingAyah: Int?,
     /** The word being recited, read inside the one ayah being heard. */
@@ -127,7 +133,7 @@ internal fun ReadingRows(
     hearingWord: Int? = null,
     hafs: FontFamily,
     pageDescription: String,
-    onAyahAction: (Ayah, AyahAction) -> Unit,
+    onAyahMenu: (Ayah, IntRect) -> Unit,
     onBackgroundTap: () -> Unit,
     onScrolled: () -> Unit,
     /**
@@ -392,8 +398,7 @@ internal fun ReadingRows(
             .pointerInput(Unit) {
                 // The paper around the text brings the chrome, and so does the
                 // text: the whole page is the page's own tap, and an ayah's
-                // actions are the row under it, never the verse around it
-                // (owner decision, 2.1).
+                // actions are its number, never the verse around it.
                 detectTapGestures(onTap = { dismissAbout() })
             },
         contentPadding = PaddingValues(
@@ -452,8 +457,9 @@ internal fun ReadingRows(
                     (reveal?.wordByWord == true && reveal.ayah == row.ayah.number),
                 noted = row.ayah.number in notedAyahs,
                 saved = row.ayah.number in savedAyahs,
+                menuOpen = menuAyah == row.ayah.number,
                 focusRequester = if (jumpAyah == row.ayah.number) jumpFocus else null,
-                onAction = onAyahAction,
+                onMenu = onAyahMenu,
                 onBackgroundTap = dismissAbout,
                 onFootnote = { line, number ->
                     val note = line.text.footnotes.firstOrNull { it.number == number }

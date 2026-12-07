@@ -16,11 +16,12 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +29,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
@@ -54,24 +55,23 @@ import io.github.muntasimulhaque.quran.data.ContentDatabase
 import io.github.muntasimulhaque.quran.data.PackType
 import io.github.muntasimulhaque.quran.data.RecitedWord
 import io.github.muntasimulhaque.quran.data.readingMetrics
-import io.github.muntasimulhaque.quran.ui.PermissionNotice
 import io.github.muntasimulhaque.quran.ui.ReaderViewModel
+import io.github.muntasimulhaque.quran.ui.PermissionNotice
 import io.github.muntasimulhaque.quran.ui.kit.AppSnackbar
-import io.github.muntasimulhaque.quran.ui.kit.localizedDigits
 import io.github.muntasimulhaque.quran.ui.kit.putAwaySentence
-import io.github.muntasimulhaque.quran.ui.kit.reciterName
-import io.github.muntasimulhaque.quran.ui.kit.rememberReducedMotion
 import io.github.muntasimulhaque.quran.ui.kit.rememberSentence
-import io.github.muntasimulhaque.quran.ui.reading.AyahAction
+import io.github.muntasimulhaque.quran.ui.kit.localizedDigits
+import io.github.muntasimulhaque.quran.ui.kit.rememberReducedMotion
+import io.github.muntasimulhaque.quran.ui.kit.reciterName
+import io.github.muntasimulhaque.quran.ui.theme.Space
 import io.github.muntasimulhaque.quran.ui.reading.AyahCard
+import io.github.muntasimulhaque.quran.ui.reading.ReadingReveal
+import io.github.muntasimulhaque.quran.ui.search.SearchArrival
+import io.github.muntasimulhaque.quran.ui.settings.SettingsPage
 import io.github.muntasimulhaque.quran.ui.reading.AyahNoteSheet
 import io.github.muntasimulhaque.quran.ui.reading.ReadingList
 import io.github.muntasimulhaque.quran.ui.reading.ReadingListActions
 import io.github.muntasimulhaque.quran.ui.reading.ReadingListState
-import io.github.muntasimulhaque.quran.ui.reading.ReadingReveal
-import io.github.muntasimulhaque.quran.ui.search.SearchArrival
-import io.github.muntasimulhaque.quran.ui.settings.SettingsPage
-import io.github.muntasimulhaque.quran.ui.theme.Space
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -184,6 +184,10 @@ fun ReaderScreen(
     // a rotation, because a reader who arrives at the page has just arrived
     // (owner decision, 19.4).
     val bar = remember { ReaderBarState() }
+    // The ayah whose own menu is open, and the door it hangs from. One at a
+    // time, never across a rotation: a popup is a moment and not a place
+    // (owner decision, 13.3).
+    var menu by remember { mutableStateOf<AyahMenuRequest?>(null) }
     var cardAyah by remember { mutableStateOf<Ayah?>(null) }
     // The tafsir pack a search hit opened the card for; null for the normal
     // Tafsir pill, where the single enabled pack (or the door list) decides.
@@ -321,6 +325,7 @@ fun ReaderScreen(
     fun openSheet(target: ReaderSheet, page: SettingsPage? = null) {
         if (sheet == target) return
         returnTo = null
+        menu = null
         sheetStates.removeState(target.name)
         settingsPage = page
         sheet = target
@@ -368,6 +373,7 @@ fun ReaderScreen(
         returnTo = ReaderSheet.Search
         sheet = ReaderSheet.None
         bar.showNow()
+        menu = null
         cardAyah = null
         cardTafsirPack = null
         when (arrival) {
@@ -403,7 +409,7 @@ fun ReaderScreen(
     // app, not listening to it from across the room. Those keep the screen
     // awake; the plain reading and the plain listening are the two that give
     // it back after their own window (owner decision, 10.2).
-    val usingControls = sheet != ReaderSheet.None ||
+    val usingControls = sheet != ReaderSheet.None || menu != null ||
         cardAyah != null || cardNote != null || pendingRemove != null || sharing != null
 
     // The reading is the glass only when the window is started and no control
@@ -424,11 +430,16 @@ fun ReaderScreen(
         reveal = null
     }
 
-    // The wash under an ayah: the one whose note is open over it. A note
-    // opened from Browse has no action behind it, but the reader is still
-    // looking at the ayah the note belongs to, so it wears the same mark
-    // while the sheet is up.
-    val washedAyah = cardNote
+    // The ayah whose own door raised the menu, so that door's turn can say
+    // which way it went. It is read apart from the wash below, because the
+    // wash also marks an ayah whose note is open over it, and a note is not a
+    // menu.
+    val menuAyah = menu?.ayah?.number
+    // The wash under an ayah: the one whose menu is open, or the one whose
+    // note is open over it. A note opened from Browse has no door behind it,
+    // but the reader is still looking at the ayah the note belongs to, so it
+    // wears the same mark while the sheet is up.
+    val washedAyah = menuAyah ?: cardNote
 
     // What a tap on the page, and the phone's own Back, answer at the foot of
     // the reading. The pill wears no close any more, so this is the one way a
@@ -451,16 +462,22 @@ fun ReaderScreen(
         }
     }
 
-    // The phone's back button dismisses whatever the foot of the page has
-    // raised, and only closes the app when nothing is raised. The sheets (the
-    // ayah card, the note, Browse, Search, Settings) are their own windows and
-    // take back through their own handlers; this one is for the reading's own
+    // The phone's back button dismisses the ayah pill first, then whatever the
+    // foot of the page has raised, and only closes the app when nothing is
+    // raised. A reader who tapped an ayah's door means its menu, and back is
+    // the gesture they already use to put a thing away. The sheets (the ayah
+    // card, the note, Browse, Search, Settings) are their own windows and take
+    // back through their own handlers; this one is for the reading's own
     // raised surfaces.
     //
     // Back answers the page's own rule and nothing more: it never silences a
     // recitation that is playing, and it never aborts a package on its way.
+    androidx.activity.compose.BackHandler(enabled = menu != null) {
+        menu = null
+        touch++
+    }
     androidx.activity.compose.BackHandler(
-        enabled = raised != RaisedAnswer.Nothing,
+        enabled = menu == null && raised != RaisedAnswer.Nothing,
     ) {
         putAwayRaised()
         touch++
@@ -471,7 +488,7 @@ fun ReaderScreen(
     // they had asked for. The handler consumes Back while a content pack or
     // a recitation package is in flight, and does nothing else.
     androidx.activity.compose.BackHandler(
-        enabled = raised == RaisedAnswer.Nothing &&
+        enabled = menu == null && raised == RaisedAnswer.Nothing &&
             (viewModel.packSetup != null || playback.downloadProgress != null),
     ) {
         touch++
@@ -482,7 +499,7 @@ fun ReaderScreen(
     // wins over the in-flight guard above: a download may keep running while
     // the reader goes back to the results that started it.
     androidx.activity.compose.BackHandler(
-        enabled = raised == RaisedAnswer.Nothing && returnTo != null,
+        enabled = menu == null && raised == RaisedAnswer.Nothing && returnTo != null,
     ) {
         sheet = returnTo ?: ReaderSheet.None
         returnTo = null
@@ -731,43 +748,6 @@ fun ReaderScreen(
                 val notedAyahs = remember(saved) {
                     saved.filter { !it.note.isNullOrBlank() }.map { it.ayahNumber }.toSet()
                 }
-                // One of an ayah's five acts, from the row under it or from
-                // the verse's own action for a screen reader. Each act is the
-                // work the menu's row used to do, and there is no panel to put
-                // away first (owner decision, 2.1).
-                fun actOnAyah(ayah: Ayah, action: AyahAction) {
-                    reveal = null
-                    touch++
-                    val savedRow = saved.firstOrNull { it.ayahNumber == ayah.number }
-                    when (action) {
-                        AyahAction.Play -> viewModel.playAyah(ayah.number)
-                        AyahAction.Tafsir -> {
-                            cardTafsirPack = null
-                            cardAyah = ayah
-                        }
-                        AyahAction.Save -> {
-                            // A save of the reader's own, carrying a note, asks
-                            // before it goes, so the reader's own words are never
-                            // removed by one tap. An ayah that only a note kept has
-                            // no save to remove, and one tap of Save makes it.
-                            if (savedRow?.marked == true && !savedRow.note.isNullOrBlank()) {
-                                pendingRemove = ayah.number
-                                pendingRemoveUndoable = true
-                            } else {
-                                viewModel.toggleSaved(ayah)
-                            }
-                        }
-                        AyahAction.Note -> {
-                            noteSaving = false
-                            noteFailed = false
-                            cardNote = ayah.number
-                        }
-                        AyahAction.Share -> {
-                            capturing = false
-                            scope.launch { sharing = loadShareCard(context, viewModel, ayah) }
-                        }
-                    }
-                }
                 ReadingList(
                     content = content,
                     state = ReadingListState(
@@ -790,6 +770,7 @@ fun ReaderScreen(
                         contentLanguage = viewModel.readingLanguage,
                         nextSurahName = nextSurahName,
                         selectedAyah = washedAyah,
+                        menuAyah = menuAyah,
                         notedAyahs = notedAyahs,
                         savedAyahs = savedAyahs,
                         // A hidden reading is not driven: the reciter's
@@ -856,9 +837,14 @@ fun ReaderScreen(
                                 ?: number.toString()
                         },
                         onAddWords = { openSheet(ReaderSheet.Settings, SettingsPage.Words) },
-                        onAyahAction = { ayah, action -> actOnAyah(ayah, action) },
+                        onAyahMenu = { ayah, anchor ->
+                            menu = AyahMenuRequest(ayah, anchor)
+                            reveal = null
+                            touch++
+                        },
                         onBackgroundTap = {
                             bar.show(scope, reducedMotion)
+                            menu = null
                             reveal = null
                             // A tap on the page is how a raised control is put
                             // away: the paused recitation, a failure, a fetch
@@ -869,9 +855,14 @@ fun ReaderScreen(
                             touch++
                         },
                         onScrolled = {
+                            // The menu goes with the page: its door moves under
+                            // it, and a popup hung from a moving anchor is worse
+                            // than no popup (owner decision, 13.3).
+                            menu = null
                             // The bar's own distance is spent by the scroll
-                            // connection in the app; this is the reading still
-                            // being here (owner decision, 19.4).
+                            // connection in the app; this is the menu and the
+                            // reader still being here
+                            // (owner decision, 19.4).
                             touch++
                         },
                         onBarScroll = { delta ->
@@ -897,6 +888,7 @@ fun ReaderScreen(
                                 viewModel.jumpToReference(surah, ayah)
                             }
                             bar.showNow()
+                            menu = null
                             cardAyah = null
                             cardTafsirPack = null
                             cardNote = null
@@ -950,8 +942,9 @@ fun ReaderScreen(
         )
 
         // The long press and its one-time note are gone with the gesture: the
-        // ayah's actions stand under every verse, and a signifier that has to
-        // be taught is not a signifier (owner decisions, 13.3 and 2.1).
+        // ayah's own number is its door, visible on every ayah, and a
+        // signifier that has to be taught is not a signifier
+        // (owner decision, 13.3).
 
         val fetch = viewModel.listenFetch
         val showPlayback = footIsRaised(playback, fetch, viewModel.pillMenu)
@@ -984,6 +977,51 @@ fun ReaderScreen(
                 .padding(horizontal = Space.Gutter)
                 .padding(bottom = snackbarBottom),
         )
+
+        // The ayah's own menu, hung from its door. Every answer closes it and
+        // then does its work, so the reader is returned to the reading rather
+        // than to a panel they have to put away (owner decision, 13.3). The
+        // popup is the app's one popup, and it is the same one
+        // the playback pill opens.
+        menu?.let { request ->
+            val savedRow = saved.firstOrNull { it.ayahNumber == request.ayah.number }
+            AyahMenu(
+                reference = localizedDigits(request.ayah.verseKey),
+                anchor = request.anchor,
+                isSaved = savedRow?.marked == true,
+                hasNote = !savedRow?.note.isNullOrBlank(),
+                onDismiss = { menu = null },
+                onPlay = {
+                    viewModel.playAyah(request.ayah.number)
+                },
+                onTafsir = {
+                    cardTafsirPack = null
+                    cardAyah = request.ayah
+                },
+                onSave = {
+                    // A save of the reader's own, carrying a note, asks before
+                    // it goes, so the reader's own words are never removed by
+                    // one tap. An ayah that only a note kept has no save to
+                    // remove, and one tap of Save makes it.
+                    if (savedRow?.marked == true && !savedRow.note.isNullOrBlank()) {
+                        pendingRemove = request.ayah.number
+                        pendingRemoveUndoable = true
+                    } else {
+                        viewModel.toggleSaved(request.ayah)
+                    }
+                    touch++
+                },
+                onNote = {
+                    noteSaving = false
+                    noteFailed = false
+                    cardNote = request.ayah.number
+                },
+                onShare = {
+                    capturing = false
+                    scope.launch { sharing = loadShareCard(context, viewModel, request.ayah) }
+                },
+            )
+        }
 
         // The share card, composed for its capture alone. It never reaches
         // the screen: the layer it records into is read back and then the
@@ -1213,3 +1251,12 @@ private fun StatusBand(modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.background),
     )
 }
+
+/**
+ * The ayah whose own menu is open, and the door it hangs from.
+ *
+ * The door is a place on the glass and not a setting, so the pair lives in a
+ * plain `remember`: a rotation closes the menu, which is right, because the
+ * door has moved and the reader's attention has too.
+ */
+private data class AyahMenuRequest(val ayah: Ayah, val anchor: IntRect)

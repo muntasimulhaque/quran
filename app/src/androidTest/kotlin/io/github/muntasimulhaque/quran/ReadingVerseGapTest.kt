@@ -2,14 +2,11 @@ package io.github.muntasimulhaque.quran
 
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.sp
@@ -23,6 +20,7 @@ import io.github.muntasimulhaque.quran.data.SettingsStore
 import io.github.muntasimulhaque.quran.data.TextSize
 import io.github.muntasimulhaque.quran.data.TypeRole
 import io.github.muntasimulhaque.quran.feature.reading.R as ReadingR
+import io.github.muntasimulhaque.quran.ui.glyph.GlyphSize
 import io.github.muntasimulhaque.quran.ui.theme.Space
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -65,49 +63,30 @@ class ReadingVerseGapTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     /**
-     * The page that draws the Quran alone stands edge to edge, and every verse
-     * carries its own row of actions under its Arabic line (owner decision,
-     * 2.1). The block's room is unchanged: the wash keeps [Space.Tight] above
-     * the line and the row's own [Space.Line] under it, and two blocks still
-     * meet with no paper between them.
+     * The page that draws the Quran alone rides the line's own rhythm: the two
+     * blocks stand edge to edge, their wash keeps [Space.Tight] on each side,
+     * and the next verse's line begins within a line and a half of this one's.
      */
     @Test
-    fun theArabicOnlyPageCarriesItsRowUnderEveryVerse() = onReading(showTranslation = false) {
+    fun theArabicOnlyPageRidesTheLinesOwnRhythm() = onReading(showTranslation = false) {
         val verses = verseBlocks()
         val gap = verses[1].top.value - verses[0].bottom.value
         assertEquals(
-            "two Arabic-only blocks must stand edge to edge; the row is the verse's own and " +
-                "adds no paper between blocks",
+            "two Arabic-only blocks must stand edge to edge; the wash's own " +
+                "${Space.Tight.value} dp on each side is the air",
             0f,
             gap,
             1f,
         )
-        // The row stands inside the verse's own block, under its Arabic line
-        // and above the next verse, so a reader never mistakes one verse's
-        // actions for its neighbor's.
-        val firstRow = compose.onNodeWithTag("action-play-1:1", useUnmergedTree = true)
-            .getUnclippedBoundsInRoot()
+        val line = with(compose.density) {
+            TextSize.lineSp(TypeRole.Arabic, TextSize.DEFAULT).sp.toDp().value
+        }
+        val step = verses[1].top.value - verses[0].top.value
         assertTrue(
-            "the row stands under the Arabic line it belongs to",
-            firstRow.top.value >= verses[0].top.value,
-        )
-        assertTrue(
-            "the row stands above the next verse's block",
-            firstRow.top.value < verses[1].top.value,
-        )
-        // Every verse the list keeps in hand carries one row, and never two:
-        // the row belongs to the verse whose words stand above it.
-        val rows = compose.onAllNodes(
-            SemanticsMatcher("an actions row") { node ->
-                (node.config.getOrNull(SemanticsProperties.TestTag) ?: "")
-                    .startsWith("action-play-")
-            },
-            useUnmergedTree = true,
-        ).fetchSemanticsNodes()
-        assertEquals(
-            "every Arabic-only verse carries its own actions, one row each",
-            ayahStops().fetchSemanticsNodes().size,
-            rows.size,
+            "two verses stand $step dp apart on a $line dp line: the Arabic-only page rides the " +
+                "line's own rhythm, so a verse is a quarter of a line from the next and not most " +
+                "of a blank one",
+            step <= line * 1.5f,
         )
     }
 
@@ -157,11 +136,26 @@ class ReadingVerseGapTest {
                     verses[1].top.value - verses[0].bottom.value,
                     1f,
                 )
-                // The note is said by the verse and by its action's mark,
-                // and drawn nowhere else: no mark rides the first line
-                // (owner decision, 2.1).
-                compose.onAllNodesWithTag("door-noted", useUnmergedTree = true)
-                    .assertCountEquals(0)
+                compose.onNodeWithTag("door-noted", useUnmergedTree = true).assertExists()
+                // The mark rides the verse's own first line, at the leading
+                // edge the block's words keep, and adds no height.
+                val mark = compose.onNodeWithTag("door-noted", useUnmergedTree = true)
+                    .getUnclippedBoundsInRoot()
+                val line = with(compose.density) {
+                    TextSize.lineSp(TypeRole.Arabic, TextSize.DEFAULT).sp.toDp().value
+                }
+                assertEquals(
+                    "the mark stands on the wash's own words rail",
+                    Space.WashInset.value,
+                    mark.left.value - verses[0].left.value,
+                    1f,
+                )
+                assertEquals(
+                    "the mark is centered on the first line's box",
+                    Space.Tight.value + (line - GlyphSize.ChevronInline.value) / 2f,
+                    mark.top.value - verses[0].top.value,
+                    2f,
+                )
             }
         } finally {
             runBlocking {
@@ -219,9 +213,9 @@ class ReadingVerseGapTest {
         return blocks.take(2)
     }
 
-    /** Every ayah block on the page: the nodes that offer the paper's own tap. */
+    /** Every ayah block on the page: the nodes that offer the ayah's actions. */
     private fun ayahStops() = compose.onAllNodes(
-        hasCustomAction(context.getString(ReadingR.string.reading_paper_actions)),
+        hasCustomAction(context.getString(ReadingR.string.reading_ayah_actions)),
         useUnmergedTree = true,
     )
 

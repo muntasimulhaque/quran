@@ -272,8 +272,9 @@ the page wears the accent's own family, so the one block that says "this verse"
 says it in the accent's voice. The seven tajweed families hold one weight, the
 paper ink is the reading's own 12:1 tone, and the night page's colors sit below
 the ink instead of glowing above it. A verse's number is its head, in the app's
-lapis, the printed medallion closes it, and its five actions stand under it:
-Play, Tafsir, Save, Note, and Share, one tap each. The second frame is the recitation playing: the
+lapis, with the app's one chevron beside it, and the printed medallion closes a
+verse only on a page that draws the Quran alone: so a verse carries one number,
+and that number is the door. The second frame is the recitation playing: the
 pill names the voice and the place, and the word under the voice is washed on
 the verse. The share card closes the set, and its Share image is the solid
 accent, the one answer that surface exists to ask for.

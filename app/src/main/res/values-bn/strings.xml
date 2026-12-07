@@ -16,11 +16,15 @@
     <string name="action_search">খুঁজুন</string>
     <string name="action_settings">সেটিংস</string>
     <string name="action_surah_top">সূরার শুরুতে ফিরে যান</string>
+    <string name="action_save">সংরক্ষণ</string>
     <string name="action_removed">মুছে ফেলা হয়েছে</string>
     <string name="note_saved">নোট সংরক্ষিত হয়েছে</string>
     <string name="note_cleared">নোট মুছে ফেলা হয়েছে</string>
 
     <string name="action_saved">সংরক্ষিত</string>
+    <string name="action_play">শুনুন</string>
+    <string name="action_share">শেয়ার</string>
+    <string name="ayah_menu_title">আয়াত %1$s-এর কাজ</string>
     <string name="share_image">ছবি শেয়ার করুন</string>
     <string name="share_text">লেখা শেয়ার করুন</string>
     <string name="share_preview">আয়াত কার্ডের পূর্বরূপ</string>
@@ -28,6 +32,8 @@
     <string name="share_sheet_announcement">আয়াত শেয়ার</string>
     <string name="share_unavailable">এই ডিভাইসে শেয়ার করার মতো কোনো অ্যাপ নেই।</string>
     <string name="share_card_failed">ছবিটি তৈরি করা যায়নি, তাই এর বদলে লেখা শেয়ার করা হয়েছে।</string>
+    <string name="action_tafsir">তাফসীর</string>
+    <string name="action_note">নোট</string>
     <string name="action_retry">আবার চেষ্টা করুন</string>
     <string name="action_close">বন্ধ</string>
     <string name="action_cancel">বাতিল</string>
@@ -35,6 +41,11 @@
     <!-- The one-time note over the reading: an ayah's own actions are a long
          press, the richest gesture in the app and the least visible, so they
          are said once, quietly, and then never again. -->
+
+    <!-- What an ayah's own two marks say about themselves, so a lit glyph is
+         not the only way a reader learns that an ayah is noted or saved. -->
+    <string name="action_state_on">চালু</string>
+    <string name="action_state_off">বন্ধ</string>
 
     <!-- The question before a save that carries a note is removed: the note
          is the reader's own writing, so it is asked about, never taken by

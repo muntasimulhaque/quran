@@ -9,9 +9,9 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.muntasimulhaque.quran.data.AppSettings
@@ -96,9 +96,12 @@ class FatihaPlayTest {
         compose.waitUntil(timeoutMillis = 90_000) {
             compose.onAllNodesWithContentDescription(readingPage).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("action-play-1:1", useUnmergedTree = true)
-            .performScrollTo()
-            .performClick()
+        compose.onNodeWithTag("door-1:1").performClick()
+        val play = compose.activity.getString(R.string.action_play)
+        compose.waitUntil(timeoutMillis = 60_000) {
+            compose.onAllNodesWithText(play).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(play).performClick()
         compose.waitUntil(timeoutMillis = 60_000) {
             compose.onAllNodesWithTag("playback-bar").fetchSemanticsNodes().isNotEmpty()
         }
@@ -129,9 +132,12 @@ class FatihaPlayTest {
         compose.waitUntil(timeoutMillis = 90_000) {
             compose.onAllNodesWithContentDescription(readingPage).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("action-play-1:1", useUnmergedTree = true)
-            .performScrollTo()
-            .performClick()
+        compose.onNodeWithTag("door-1:1").performClick()
+        val play = compose.activity.getString(R.string.action_play)
+        compose.waitUntil(timeoutMillis = 60_000) {
+            compose.onAllNodesWithText(play).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(play).performClick()
         compose.waitUntil(timeoutMillis = 60_000) {
             compose.onAllNodesWithTag("playback-bar").fetchSemanticsNodes().isNotEmpty()
         }

@@ -1,41 +1,49 @@
 package io.github.muntasimulhaque.quran.ui.reading
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -43,6 +51,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.muntasimulhaque.quran.core.Arabic
@@ -50,6 +60,9 @@ import io.github.muntasimulhaque.quran.core.RichText
 import io.github.muntasimulhaque.quran.data.Ayah
 import io.github.muntasimulhaque.quran.data.ReadingMetrics
 import io.github.muntasimulhaque.quran.data.ReadingRow
+import io.github.muntasimulhaque.quran.ui.glyph.GlyphSize
+import io.github.muntasimulhaque.quran.ui.glyph.Icon
+import io.github.muntasimulhaque.quran.ui.glyph.IconGlyph
 import io.github.muntasimulhaque.quran.data.RecitedWord
 import io.github.muntasimulhaque.quran.data.TextSize
 import io.github.muntasimulhaque.quran.data.TranslationLine
@@ -57,13 +70,17 @@ import io.github.muntasimulhaque.quran.feature.reading.R
 import io.github.muntasimulhaque.quran.ui.kit.contentPackName
 import io.github.muntasimulhaque.quran.ui.kit.localizedDigits
 import io.github.muntasimulhaque.quran.ui.kit.translationIsNamed
-import io.github.muntasimulhaque.quran.ui.rich.TajweedPainter
 import io.github.muntasimulhaque.quran.ui.rich.TranslationBody
+import io.github.muntasimulhaque.quran.ui.rich.TajweedPainter
 import io.github.muntasimulhaque.quran.ui.rich.drawTajweed
-import io.github.muntasimulhaque.quran.ui.theme.LocalPagePalette
+import io.github.muntasimulhaque.quran.ui.rich.spanInk
+import io.github.muntasimulhaque.quran.ui.rich.spanPlace
+import io.github.muntasimulhaque.quran.ui.rich.spanTarget
+import io.github.muntasimulhaque.quran.ui.theme.ControlMetrics
 import io.github.muntasimulhaque.quran.ui.theme.Radii
-import io.github.muntasimulhaque.quran.ui.theme.Space
 import io.github.muntasimulhaque.quran.ui.theme.arabicStyle
+import io.github.muntasimulhaque.quran.ui.theme.LocalPagePalette
+import io.github.muntasimulhaque.quran.ui.theme.Space
 
 @Composable
 internal fun AyahBlock(
@@ -82,14 +99,17 @@ internal fun AyahBlock(
     reveal: ReadingReveal? = null,
     /** True when the reader's own word-by-word switch is on. */
     showWordAid: Boolean = metrics.wordByWord,
-    /** True when the reader has written a note on this ayah: the Note action colors, and the verse speaks it. */
+    /** True when the reader has written a note on this ayah. */
     noted: Boolean = false,
-    /** True when the reader has pressed Save on this ayah: the Save action fills, and the verse speaks it. */
+    /** True when the reader has pressed Save on this ayah. It is spoken, and
+     * no longer drawn: the save is said where the tap that made it lives. */
     saved: Boolean = false,
+    /** True while this ayah's menu is open, so its door can turn. */
+    menuOpen: Boolean = false,
     /** The focus target a jump lands on, when this is the ayah it landed on. */
     focusRequester: FocusRequester? = null,
-    /** One of the ayah's actions was tapped, from its row or from a screen reader's action. */
-    onAction: (Ayah, AyahAction) -> Unit,
+    /** The ayah's door was tapped, with its own place on the glass. */
+    onMenu: (Ayah, IntRect) -> Unit,
     onBackgroundTap: () -> Unit,
     onFootnote: (TranslationLine, Int) -> Unit,
     /** The word the reader pressed and held, with its own meaning. */
@@ -104,22 +124,31 @@ internal fun AyahBlock(
     // sheet (owner decision, 15.9).
     val currentWord by rememberUpdatedState(onWord)
     val currentVerseTap by rememberUpdatedState(onBackgroundTap)
-    val playAction = stringResource(R.string.reading_action_play)
-    val tafsirAction = stringResource(R.string.reading_action_tafsir)
-    val saveAction = stringResource(if (saved) R.string.reading_ayah_saved else R.string.reading_action_save)
-    val noteAction = stringResource(R.string.reading_action_note)
-    val shareAction = stringResource(R.string.reading_action_share)
-    val savedState = stringResource(R.string.reading_ayah_saved)
-    val notedState = stringResource(R.string.reading_ayah_noted)
+    val ayahActions = stringResource(R.string.reading_ayah_actions)
+    val savedState = stringResource(R.string.reading_door_saved)
+    val notedState = stringResource(R.string.reading_door_noted)
     val paperActions = stringResource(R.string.reading_paper_actions)
     // The end of an ayah: the KFGQPC face's own printed medallion, in the
     // ornament gold, closing the verse it belongs to. The face draws the
     // print's medallion around a run of Arabic-Indic digits, so the reading
     // appends the number alone and the medallion comes with the face (owner
-    // decision, 19.5). Every verse closes this way on every page, and the
-    // medallion answers no tap: the ayah's actions stand under it
-    // (owner decision, 2.1).
+    // decision, 19.5). Every verse closes this way now, on the
+    // page that carries a translation as well as on the one that draws the
+    // Quran alone: the same verse ended two ways depending on a setting, and
+    // the difference was the print's own roundel (owner decision, 19.5). On
+    // the page that draws the Quran alone the medallion is also
+    // the verse's only number and its door, and the reference line at the
+    // head is not drawn, so the screen holds the Quran and nothing else.
     val arabicOnly = !metrics.showTranslation && !showWordAid
+    // The page that draws the Quran alone keeps its line's rhythm, so the
+    // reader's own marks ride the verse's first line in a rail at its leading
+    // edge instead of standing in a head above it: the mark adds no height,
+    // and the block is the same height whether or not it carries one (owner
+    // decision, 16.9). The rail is the Arabic line's own box at the
+    // system's scale, the measure the mark is centered on.
+    val firstLine = with(LocalDensity.current) {
+        (metrics.arabicLineSp * fontScale).dp
+    }
     // The reader's digits, and a spoken name for them: the reference is a
     // number the reader reads, so it follows the interface's digits, and a
     // screen reader hears it named rather than as a bare key
@@ -219,17 +248,34 @@ internal fun AyahBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            // On a page that carries a translation the head is the reference's
-            // own line, and the actions row stands at the foot of every block
-            // (owner decision, 2.1). The card's own room above and below is
+            // The door is a 48 dp row, and it stands inside the head the
+            // block already kept: the card's own room above and below it is
             // untouched, so two blocks that carry more than the Arabic still
             // stand 24 dp apart (owner decision, 13.3).
             .padding(vertical = if (arabicOnly) 0.dp else Space.Row),
     ) {
         val press = remember { MutableInteractionSource() }
+        // The block's own place on the glass, for the screen reader's action:
+        // a reader who cannot reach the door still has the same door offered
+        // as an action, and it opens where the block stands.
+        val blockBounds = remember { mutableStateOf(IntRect.Zero) }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .onGloballyPositioned {
+                    // The block's place is read only when its door opens, but
+                    // the callback runs on every layout that moves it, which
+                    // is every frame of a scroll. It is written only when it
+                    // has changed (owner decision, 19.8).
+                    val box = it.boundsInWindow()
+                    val next = IntRect(
+                        box.left.toInt(),
+                        box.top.toInt(),
+                        box.right.toInt(),
+                        box.top.toInt() + 1,
+                    )
+                    if (next != blockBounds.value) blockBounds.value = next
+                }
                 .testTag("ayah-${row.ayah.verseKey}")
                 .clip(Radii.Card)
                 .background(wash)
@@ -255,19 +301,19 @@ internal fun AyahBlock(
                     indication = null,
                     onClick = { currentVerseTap.invoke() },
                 )
-                // Every ayah gives a screen reader the acts a finger has:
-                // the five the row draws under the verse, and the paper's
-                // own tap. The row is cleared from the semantics tree, so
-                // these actions are the row for a reader who cannot see it
-                // (owner decision, 2.1).
+                // Every ayah gives a screen reader the same two doors a finger
+                // has: the ayah's own actions, and the paper's own tap. The
+                // actions are offered here as well as through the door,
+                // because a reader who cannot see the number must still have
+                // the door.
                 .semantics {
                     contentDescription = spokenContent
                     // The reader's own mark is a state of the verse, not a
                     // drawing: the note is spoken here, where the verse is, as
-                    // it is on its action. The save is spoken too, though the
-                    // row draws a filled mark: a reader who cannot see the
-                    // lit mark still learns, while reading, that this ayah is
-                    // one of their own (owner decision, 17.7).
+                    // it is on the door. The save is spoken too, though the
+                    // page draws nothing for it: a reader who cannot see the
+                    // menu's lit row still learns, while reading, that this
+                    // ayah is one of their own (owner decision, 17.7).
                     if (saved || noted) {
                         stateDescription = buildList {
                             if (saved) add(savedState)
@@ -275,24 +321,8 @@ internal fun AyahBlock(
                         }.joinToString(", ")
                     }
                     customActions = listOf(
-                        CustomAccessibilityAction(playAction) {
-                            onAction(row.ayah, AyahAction.Play)
-                            true
-                        },
-                        CustomAccessibilityAction(tafsirAction) {
-                            onAction(row.ayah, AyahAction.Tafsir)
-                            true
-                        },
-                        CustomAccessibilityAction(saveAction) {
-                            onAction(row.ayah, AyahAction.Save)
-                            true
-                        },
-                        CustomAccessibilityAction(noteAction) {
-                            onAction(row.ayah, AyahAction.Note)
-                            true
-                        },
-                        CustomAccessibilityAction(shareAction) {
-                            onAction(row.ayah, AyahAction.Share)
+                        CustomAccessibilityAction(ayahActions) {
+                            onMenu(row.ayah, blockBounds.value)
                             true
                         },
                         CustomAccessibilityAction(paperActions) {
@@ -302,24 +332,29 @@ internal fun AyahBlock(
                     )
                 }
                 .padding(
-                    start = Space.WashInset,
-                    top = if (arabicOnly) Space.Tight else Space.Rim,
-                    end = Space.WashInset,
+                    horizontal = Space.WashInset,
                     // The wash's own room, and the tighter measure on a page
-                    // that draws the Quran alone: see the block above. That
-                    // page keeps a line under the actions, so the row reads as
-                    // its own verse's and not as the next verse's head (owner
-                    // decision, 2.1).
-                    bottom = if (arabicOnly) Space.Line else Space.Rim,
+                    // that draws the Quran alone: see the block above.
+                    vertical = if (arabicOnly) Space.Tight else Space.Rim,
                 ),
         ) {
-            // The head, on a page that carries a translation: the reference,
-            // bare type in the action color. On a page that draws the Quran
-            // alone there is no head: the verse's printed medallion is its
-            // number (owner decision, 19.5). The actions stand under the verse
-            // on both pages (owner decision, 2.1).
+            // The reader's own marks, and the reader's own door. On a page
+            // that carries a translation the head is the reference on the
+            // app's quiet pill, in the action color, with the turn that says
+            // it opens, and the note inside the pill when the reader wrote
+            // one. On a page that draws the Quran alone there is no reference
+            // line: the verse's printed medallion is its number and its door,
+            // and the reader's note rides the verse's first line in a rail at
+            // its leading edge, so nothing stands above the verse and the
+            // page keeps its rhythm (owner decision, 19.5).
             if (!arabicOnly) {
-                AyahReference(reference = reference, key = row.ayah.verseKey)
+                AyahDoor(
+                    reference = reference,
+                    key = row.ayah.verseKey,
+                    noted = noted,
+                    open = menuOpen,
+                    onOpen = { onMenu(row.ayah, it) },
+                )
             }
             // The roundel's own span is a key as well as the words: the
             // reader's size change and a change of ground both reach the line
@@ -352,18 +387,35 @@ internal fun AyahBlock(
             ) {
                 arabic(
                     row,
-                    // Every verse closes with the print's own medallion,
-                    // which answers no tap (owner decision, 2.1).
+                    // Every verse closes with the print's own medallion, and
+                    // on a page that carries a translation the medallion is a
+                    // mark and not a door: the head's pill is the door there,
+                    // and the roundel only closes the verse the way the
+                    // printed page closes it. On the page that draws the
+                    // Quran alone it is the number and the door both (owner
+                    // decision, 19.5).
                     ornamentStyle,
                     revealWords,
                     revealMeanings,
                 )
             }
             var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+            // The Arabic line's own place on the glass, so the medallion's tap
+            // can become the rect its menu hangs from.
+            val textBounds = remember { mutableStateOf(IntRect.Zero) }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
             ) {
+                // The rail is reserved on every Arabic-only verse, so a save
+                // never rewraps the Arabic: it is the width of a mark and its
+                // gap, and the words start after it on every verse alike.
+                if (arabicOnly) {
+                    MarksRail(
+                        noted = noted,
+                        lineHeight = firstLine,
+                    )
+                }
                 Text(
                     text = arabicLine.text,
                     style = arabicStyle(hafs, metrics.arabicSp, metrics.arabicLineSp, palette.ink),
@@ -371,6 +423,47 @@ internal fun AyahBlock(
                     onTextLayout = { textLayout = it },
                     modifier = Modifier
                         .weight(1f)
+                        .onGloballyPositioned {
+                            val box = it.boundsInWindow()
+                            val next = IntRect(
+                                box.left.toInt(),
+                                box.top.toInt(),
+                                box.right.toInt(),
+                                box.bottom.toInt(),
+                            )
+                            if (next != textBounds.value) textBounds.value = next
+                        }
+                        // In an Arabic-only reading there is no reference line, so
+                        // the verse's own printed medallion closes it and is the
+                        // ayah's only number and its door: a tap on the medallion
+                        // opens the actions, and a tap anywhere else on the line
+                        // is the page's own tap, exactly as it is on the paper
+                        // around it. The medallion is a few dp of ink, so its
+                        // target is grown around the ink to the 48 dp every
+                        // control owes a finger; the ink and the page do not move
+                        // (owner decision, 16.7).
+                        .then(
+                            if (arabicOnly) {
+                                Modifier.pointerInput(arabicLine.ornamentRange) {
+                                    detectTapGestures { position ->
+                                        val layout = textLayout
+                                        val range = arabicLine.ornamentRange
+                                        if (layout != null && range != null &&
+                                            ornamentTarget(layout, range).contains(position)
+                                        ) {
+                                            onMenu(
+                                                row.ayah,
+                                                ornamentAnchor(layout, range, textBounds.value),
+                                            )
+                                        } else {
+                                            currentVerseTap.invoke()
+                                        }
+                                    }
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
                         .then(
                             if (showWordAid) {
                                 Modifier.pointerInput(arabicLine.wordRanges, row.meanings) {
@@ -533,21 +626,55 @@ internal fun AyahBlock(
                     )
                 }
             }
-            // The ayah's own actions stand under the verse on every page
-            // (owner decision, 2.1): a line under the translation, and a
-            // tight gap under the Quran alone, where the verse's own line is
-            // the only text above them.
-            AyahActions(
-                key = row.ayah.verseKey,
-                saved = saved,
-                noted = noted,
-                onAction = { action -> onAction(row.ayah, action) },
-                modifier = Modifier.padding(top = if (arabicOnly) Space.Tight else Space.Line),
+        }
+    }
+}
+
+/**
+ * The reader's own note on a page that draws the Quran alone.
+ *
+ * The page has no head: the verse's printed medallion is its number and its
+ * door, so a note has nothing to sit in. It used to sit in a 48 dp row above
+ * the verse, the height the door's finger needs, which made a noted verse
+ * stand 48 dp apart from its neighbors on a page whose whole rhythm is
+ * [Space.Tight] on each side of the wash. The mark rides the verse's first
+ * line in a rail the width of the mark and its gap, reserved on every verse
+ * so a note never rewraps the Arabic, and the block keeps the verse's own
+ * height whether or not it carries a note (owner decision, 17.7).
+ *
+ * The rail is reserved on every verse, so it must never widen: it held two
+ * marks while the saved ayah wore a bookmark, and it holds the note's one now
+ * that the save is said where the tap that made it lives (owner decision,
+ * 17.7). The note stands centered on the first line's own box, so it
+ * reads as a note in the page's margin and never as part of the Quran.
+ */
+@Composable
+private fun MarksRail(
+    noted: Boolean,
+    /** The Arabic line's own box at the system's scale. */
+    lineHeight: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .width(MarkRail)
+            .height(lineHeight),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        if (noted) {
+            IconGlyph(
+                icon = Icon.Note,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .size(GlyphSize.ChevronInline)
+                    .testTag("door-noted"),
             )
         }
     }
 }
 
+/** The room the marks' rail keeps on a page that draws the Quran alone. */
+private val MarkRail = GlyphSize.ChevronInline + Space.Tight
 
 /** One Arabic line: its words, the reciter's ranges, and any search match. */
 private data class ArabicLine(
@@ -557,6 +684,11 @@ private data class ArabicLine(
     val wordRangeByPosition: Map<Int, IntRange>,
     /** Each word's own span, in the verse's order, for a long press to find its meaning. */
     val wordRanges: List<IntRange>,
+    /**
+     * The printed medallion's own span: the verse's close on every page, and
+     * the ayah's door on the page that carries no reference line.
+     */
+    val ornamentRange: IntRange?,
 )
 
 /**
@@ -572,10 +704,11 @@ private data class ArabicLine(
  *
  * Every verse closes with its own number, drawn in the face's own printed
  * medallion: the number is appended to the same line, where a printed page
- * puts it, and the KFGQPC face wraps it in the medallion. The medallion closes
- * the verse on every page, and it answers no tap: the reference stands at the
- * head of a page that carries a translation, and the ayah's actions stand
- * under the verse on both (owner decision, 2.1).
+ * puts it, and the KFGQPC face wraps it in the medallion. On a page that
+ * carries a translation the medallion is only the verse's close, and the
+ * reference and its door stand at the head; on the page that draws the Quran
+ * alone it is the number and the door both, so nothing is drawn above the
+ * verse (owner decision, 19.5).
  */
 private fun arabic(
     row: ReadingRow,
@@ -587,6 +720,7 @@ private fun arabic(
     val matchRanges = mutableListOf<IntRange>()
     val wordRanges = mutableListOf<IntRange>()
     val wordRangeByPosition = HashMap<Int, IntRange>(words.size)
+    var ornamentRange: IntRange? = null
     val text = buildAnnotatedString {
         if (words.isEmpty()) {
             append(row.ayah.text)
@@ -604,12 +738,53 @@ private fun arabic(
             }
         }
         append(' ')
+        val start = length
         withStyle(ornamentStyle) { append(Arabic.ayahNumber(row.ayah.ayah)) }
+        // The medallion's own span, handed up so the reading can make it the
+        // ayah's door on a page that carries no reference line (owner
+        // decision, 19.5).
+        ornamentRange = start until length
     }
     return ArabicLine(
         text = text,
         matchRanges = matchRanges,
         wordRangeByPosition = wordRangeByPosition,
         wordRanges = wordRanges,
+        ornamentRange = ornamentRange,
     )
 }
+
+/**
+ * The medallion's own box on the glass: the rect its menu hangs from.
+ *
+ * The box is read from the shaped line's own layout, where the medallion's ink
+ * stands, and moved by the line's place in the window, because the menu's
+ * placement is arithmetic in window coordinates and nothing else can read a
+ * text span back through a test. The two steps are [spanInk] and [spanPlace]
+ * in `ui-kit`, where that test pins them.
+ */
+private fun ornamentAnchor(
+    layout: TextLayoutResult,
+    range: IntRange,
+    text: IntRect,
+): IntRect = spanPlace(text, ornamentInk(layout, range))
+
+/**
+ * The medallion's own ink, as one rectangle over every character of its span.
+ * The face draws the medallion from several glyphs, so the first character's
+ * box alone is narrower than the mark the reader sees; the union is
+ * [spanInk]'s rule, pinned in `ui-kit`.
+ */
+private fun ornamentInk(layout: TextLayoutResult, range: IntRange): Rect =
+    spanInk(range.map { offset -> layout.getBoundingBox(offset) })
+
+/**
+ * The medallion's touch target: its ink, grown until the shorter side is 48 dp.
+ * The growth is even on both sides, so the target stays centered on the mark
+ * the reader sees; a tap that lands on the paper beside the medallion is the
+ * door, not a miss (owner decision, 13.8).
+ */
+private fun PointerInputScope.ornamentTarget(
+    layout: TextLayoutResult,
+    range: IntRange,
+): Rect = spanTarget(ornamentInk(layout, range), ControlMetrics.Target.toPx())

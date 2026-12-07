@@ -141,8 +141,7 @@ as a dead letter.
 | `core/` | pure JVM Kotlin, no `android.*`: references, search normalization, rich text, models |
 | `data/` | read-only content access, the downloads that fetch a pack from the project's Releases, the foreground download service, the saved-ayah and last-read databases, preferences |
 | `app/` | the shell: activity, view model, the reading's screen and chrome (the bar, the top bar, the sheets, the ayah menu, the share card), the screen that composes the features, the daily ayah's scheduler and notification |
-| `feature-reading/` | the reading's rows and blocks: the ayah, its reference, and its row of
-  actions, the word sheet, the surah frames, the footnotes |
+| `feature-reading/` | the reading's rows and blocks: the ayah and its door, the word sheet, the surah frames, the footnotes |
 | `feature-search/` | the search sheet |
 | `feature-browse/` | Surahs, Juz, Last read, Saved |
 | `feature-playback/` | the pill, the listening menu, the player |
