@@ -36,8 +36,23 @@ material page, as the manifest has since 24.1.
 The new core pack is `pack-core-29b9b469`, and the two tafsir packs carry the
 manifest's current terms, so all three were published before this release.
 
-**The bundle.** The bundle comes from the newest green build run on main and is
-recorded here when it is downloaded.
+**The bundle.** The first `build` run on `main` failed at `fetch`, because the
+content database comes from the release named for its hash and
+`content-db-dd61712f` did not exist yet; it was created, and the rerun of the
+same commit was green, which is the same step 22.6 records. The signed bundle
+comes from `build` run 47867078931, green on `main` for the commit `b8cf3c9e`:
+the gates job passed the whole JVM suite, `checkdb`, `search`, `storecards
+--check`, lint, and `assembleDebug`, and the workflow rendered the feature
+graphic as evidence. The signed bundle `quran-2.4-vc265.aab` has SHA-256
+`914b164e482ecf36a1ca088993f24290a7446167aff14607624b461f9be13f07` and measures
+14,888,235 bytes, and the workflow's own `.sha256` names the same hash.
+`jarsigner` says `jar verified` and names the signer
+`CN=Count & Play Admin, OU=Engineering, O=Count & Play, C=US`, certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under. The debug APK built from
+this commit declares versionCode 265 and versionName 2.4. The content database
+is `dd61712f250cedbfc152741050f1ebb320f71ede11e76efbdc5324d3e385941e`, and the
+core pack is `pack-core-29b9b469`.
 
 **What changed in 2.4.** 2.4 explains the marks on the page. A new page in
 Settings names each sign the printed mushaf carries, on a word from the
