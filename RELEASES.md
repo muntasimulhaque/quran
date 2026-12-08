@@ -36,6 +36,21 @@ trigger: the comment in `ReaderViewModel.kt` sits outside the reading's
 store capture ran, because no visible surface changed, and the Bangla leg
 was skipped, because no Bangla string changed.
 
+**The bundle.** The signed bundle comes from `build` run 48000748267, green
+on `main` for the commit `65953afe`: the gates job passed the whole JVM
+suite, `checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`,
+and the workflow rendered the feature graphic as evidence. The signed bundle
+`quran-2.5-vc266.aab` has SHA-256
+`a5a721458582cb4c82db6c3cbb1f8805d2eff7228efab6c11e28b232f5fcfdaa` and measures
+15,194,199 bytes, and the workflow's own `.sha256` names the same hash.
+`jarsigner` says `jar verified` and names the signer
+`CN=Count & Play Admin, OU=Engineering, O=Count & Play, C=US`, certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under. The debug APK built from
+this commit declares versionCode 266 and versionName 2.5, and its merged
+manifest requests the same permissions as 2.4 with no exact alarm. The
+hand-off copy waits in `play-store/aab/` for Play.
+
 **What did not change.** No permission moved. WorkManager merges
 `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, and `FOREGROUND_SERVICE`,
 and the merged manifest already carried all three, so the pinned set stands
