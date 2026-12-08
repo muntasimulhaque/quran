@@ -60,6 +60,10 @@ the same key every release since 21.4 shipped under, and says the certificate
 will expire on 2081-04-15. The debug APK built from this commit declares
 versionCode 268 and versionName 2.7.
 
+The 2.7 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 **What did not change.** No permission moved and no dependency was added. The
 Quran text, every dataset, every pack, the reading, the sheets, and the hub
 are unchanged.
