@@ -65,8 +65,9 @@ data class PackSetupState(
 
 /**
  * Settings: a hub of one row per setting, each carrying where it stands, and
- * a page behind every row. Nothing is more than one tap from the hub, and a
- * reader who only came to change one thing never scrolls past the rest.
+ * a page behind every row. Every page is one tap from the hub, and About's
+ * credits are one more, behind About's own row, so a reader who only came to
+ * change one thing never scrolls past the rest (owner decision, 2.7).
  *
  * The hub keeps its own scroll position, so closing a page returns the reader
  * to the row they came from.
@@ -108,8 +109,15 @@ fun SettingsSheet(
     // are written into the saved state, so the sheet comes back up where the
     // choice was made, in the language just chosen.
     var page by rememberSaveable { mutableStateOf<SettingsPage?>(initialPage) }
-    // A page opened from the hub steps back to the hub on Back.
-    val back: () -> Unit = { page = null }
+    // About's credits, one page further in. They are a page of this sheet and
+    // not a second sheet raised over it: the stack was tried once, read as two
+    // windows, and printed the same credits twice (owner decision, 2.7).
+    var credits by rememberSaveable { mutableStateOf(false) }
+    // A page opened from the hub steps back to the hub on Back, and the
+    // credits step back to About.
+    val back: () -> Unit = {
+        if (credits) credits = false else page = null
+    }
     val hubScroll = rememberScrollState()
 
     AppSheet(
@@ -154,6 +162,12 @@ fun SettingsSheet(
                         onOpen = { page = it },
                     )
                 }
+            } else if (credits && open == SettingsPage.About) {
+                PageHeader(
+                    title = stringResource(R.string.settings_title_credits),
+                    onBack = back,
+                )
+                CreditsPage(packs = packs)
             } else {
                 PageHeader(
                     title = open.title(),
@@ -215,8 +229,8 @@ fun SettingsSheet(
                     SettingsPage.Tajweed -> TajweedPage(sample = tajweedSample)
                     SettingsPage.Marks -> MarksPage(ayahs = marksAyahs)
                     SettingsPage.About -> AboutPage(
-                        packs = packs,
                         version = version,
+                        onCredits = { credits = true },
                     )
                 }
             }

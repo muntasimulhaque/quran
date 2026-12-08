@@ -46,6 +46,8 @@
     <string name="settings_pack_chosen_missing">নির্বাচিত, তবে এখনও ডিভাইসে নেই</string>
 
     <string name="settings_version">সংস্করণ</string>
+    <string name="settings_title_credits">কৃতিত্ব</string>
+    <string name="about_credits_subtitle">বিষয়বস্তু, ফন্ট ও তিলাওয়াত</string>
 
     <string name="about_group_content">বিষয়বস্তু</string>
     <string name="about_group_fonts">ফন্ট</string>

@@ -33,9 +33,9 @@ import java.util.Locale
  *
  * The page used to name the core text "Quran text" and print every pack's
  * credit and license from the English catalog beside its Bangla labels, and the
- * version wore Latin digits (owner report, 8.7). This opens it in a Bangla
- * interface and reads the version, the core pack's own name, and its credit
- * back in Bangla.
+ * version wore Latin digits (owner report, 8.7). The credits stand one page
+ * further in since 2.7, so this opens About for the version and the credits
+ * for the rest, and both speak the reader's language.
  */
 @RunWith(AndroidJUnit4::class)
 class AboutLanguageTest {
@@ -71,6 +71,8 @@ class AboutLanguageTest {
         // about the app itself.
         val version = localizedDigits(BuildConfig.VERSION_NAME, Locale.forLanguageTag("bn"))
         compose.onNodeWithText(version, substring = true).assertExists()
+
+        openCredits()
 
         assertTrue(
             "the core text must be named in Bangla",
@@ -112,6 +114,18 @@ class AboutLanguageTest {
             compose.onAllNodesWithText(about).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(about).performScrollTo().performClick()
+        compose.waitUntil(timeoutMillis = 15_000) {
+            compose.onAllNodesWithTag("row-credits").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    /**
+     * The credits, one page in. About is the version, the terms, and the way to
+     * write to the maker; the page behind its row is where the sources' terms
+     * are kept (owner decision, 2.7).
+     */
+    private fun openCredits() {
+        compose.onNodeWithTag("row-credits").performClick()
         compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithText(
                 compose.activity.getString(SettingsR.string.about_group_content),

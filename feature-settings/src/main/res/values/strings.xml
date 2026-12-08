@@ -68,6 +68,12 @@
     <string name="settings_pack_chosen_missing">Chosen, not on the device yet</string>
 
     <string name="settings_version">Version</string>
+    <!-- Who made what the app carries, one tap past About, so About stays the
+         app's own version, terms, and the way to write to the maker. The row
+         says what is behind it, because a row that says only "Credits" asks a
+         reader to guess (owner decision, 2.7). -->
+    <string name="settings_title_credits">Credits</string>
+    <string name="about_credits_subtitle">Content, fonts, and recitations</string>
 
     <string name="about_group_content">Content</string>
     <string name="about_group_fonts">Fonts</string>

@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.muntasimulhaque.quran.feature.settings.R as SettingsR
 import io.github.muntasimulhaque.quran.ui.settings.AboutPage
+import io.github.muntasimulhaque.quran.ui.settings.CreditsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -17,19 +18,19 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The fonts are credited where a reader already is, and their terms travel
- * with them.
+ * About is three lines and two doors, and the credits are the page they open.
  *
- * The page names every face and the hand that made it, and the license screen
- * is gone: it was a second copy of the same seven credits followed by a text
- * no reader asked for, and its opening sentence called the KFGQPC Hafs face
- * OFL when the file carries KFGQPC's own terms (owner report; owner decision,
- * 15.5). What the six open faces need is a copy of their license in
- * the package, and it ships there beside them, the way every library's LICENSE
- * travels in META-INF. The page's one door is the letter to the maker, which
- * opens the reader's own mail app on the maker's inbox and touches nothing on
- * the device. The project's issue tracker is only the fallback for a phone
- * with no mail app.
+ * The credits used to stand on About under its version line, so a reader who
+ * came for a version number scrolled past fourteen credits to reach the letter
+ * to the maker (owner decision, 2.7). They are now one row in, and this holds
+ * the split from both sides: About has the credits row and the letter and
+ * nothing else to tap, and the credits page names every face and holds no door
+ * at all.
+ *
+ * The license screen is gone since 15.5, and it stays gone: it was a second
+ * copy of the same seven credits followed by a text no reader asked for. What
+ * the six open faces need is a copy of their license in the package, and it
+ * ships there beside them.
  */
 @RunWith(AndroidJUnit4::class)
 class FontCreditTest {
@@ -38,11 +39,44 @@ class FontCreditTest {
     val compose = createComposeRule()
 
     @Test
-    fun theAboutPageCreditsEveryFaceAndHoldsOneDoor() {
+    fun theAboutPageIsTheCreditsRowAndTheLetter() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.setContent {
             MaterialTheme {
-                AboutPage(packs = emptyList(), version = "12.5 (127)")
+                AboutPage(version = "12.5 (127)") {}
+            }
+        }
+
+        // The row that opens the credits, and its summary: the reader decides
+        // by that line whether to follow (owner decision, 2.7).
+        compose.onNodeWithText(context.getString(SettingsR.string.settings_title_credits))
+            .assertIsDisplayed()
+        compose.onNodeWithText(context.getString(SettingsR.string.about_credits_subtitle))
+            .assertIsDisplayed()
+
+        // The letter to the maker is the page's other door, and it is the
+        // reader's own mail app on the maker's inbox (owner decision, 16.1).
+        compose.onNodeWithText(context.getString(SettingsR.string.about_feedback))
+            .performScrollTo()
+            .assertIsDisplayed()
+        assertEquals(
+            "the feedback letter goes to the maker's own inbox",
+            "muntasim.haque@gmail.com",
+            context.getString(SettingsR.string.about_feedback_email),
+        )
+        assertEquals(
+            "About holds two doors: the credits and the letter to the maker",
+            2,
+            compose.onAllNodes(hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes().size,
+        )
+    }
+
+    @Test
+    fun theCreditsPageNamesEveryFaceAndHoldsNoDoor() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.setContent {
+            MaterialTheme {
+                CreditsPage(packs = emptyList())
             }
         }
 
@@ -63,20 +97,12 @@ class FontCreditTest {
             .performScrollTo()
             .assertIsDisplayed()
 
-        // One door, and it is the letter to the maker: the page is facts and
-        // credits, with no second account and no analytics
-        // (owner decision, 15.5).
-        compose.onNodeWithText(context.getString(SettingsR.string.about_feedback))
-            .performScrollTo()
-            .assertIsDisplayed()
+        // No credit is a door, and the page has none of its own: a third level
+        // is where a reader stops knowing how far back they are
+        // (owner decision, 2.7).
         assertEquals(
-            "the feedback letter goes to the maker's own inbox",
-            "muntasim.haque@gmail.com",
-            context.getString(SettingsR.string.about_feedback_email),
-        )
-        assertEquals(
-            "About holds its one door: the letter to the maker",
-            1,
+            "the credits page is facts and credits, with no door",
+            0,
             compose.onAllNodes(hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes().size,
         )
     }
