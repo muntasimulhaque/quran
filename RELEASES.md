@@ -49,7 +49,8 @@ and the workflow rendered the feature graphic as evidence. The signed bundle
 the same key every release since 21.4 shipped under. The debug APK built from
 this commit declares versionCode 266 and versionName 2.5, and its merged
 manifest requests the same permissions as 2.4 with no exact alarm. The
-hand-off copy waits in `play-store/aab/` for Play.
+2.5 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it.
 
 **What did not change.** No permission moved. WorkManager merges
 `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, and `FOREGROUND_SERVICE`,
