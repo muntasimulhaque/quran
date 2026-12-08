@@ -2706,7 +2706,6 @@ Lio/github/muntasimulhaque/quran/daily/DailyAyahBootReceiver;
 SPLio/github/muntasimulhaque/quran/daily/DailyAyahBootReceiver;-><clinit>()V
 SPLio/github/muntasimulhaque/quran/daily/DailyAyahBootReceiver;-><init>()V
 SPLio/github/muntasimulhaque/quran/daily/DailyAyahBootReceiver;->onReceive(Landroid/content/Context;Landroid/content/Intent;)V
-Lio/github/muntasimulhaque/quran/daily/DailyAyahScheduler$Receiver;
 Lio0;
 PLio0;-><clinit>()V
 SPLio0;-><clinit>()V

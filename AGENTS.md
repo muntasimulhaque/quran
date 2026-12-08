@@ -64,7 +64,8 @@ as a dead letter.
    asks is decided beside the code that asks, tagged `owner decision`.
    Library-merged permissions are documented, not fought. A new permission
    needs the owner's sign-off written here first.
-3. **No ads, trackers, analytics, or accounts.** AndroidX, Kotlin, Media3, and
+3. **No ads, trackers, analytics, or accounts.** AndroidX (WorkManager among
+   it, for the daily ayah), Kotlin, Media3, and
    DataStore only, with kotlinx.serialization in `tools/` alone; the
    accessibility test's framework is test-only and never ships. The reader's
    own work never leaves the device: there is no backup, no export, and no

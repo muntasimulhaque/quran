@@ -7,6 +7,43 @@ beside the code it decided, tagged `owner decision`, and in `git log`. Every
 version before 1.0 was the app's private pre-release line; 1.0 is the first
 public release on Google Play.
 
+## 2.5
+
+**2.5 (versionCode 266).** The daily ayah is held by the system's own
+scheduler now, through WorkManager, instead of the alarm the app set itself
+(owner decision, 2.5). The alarm was the platform's batched one, which the
+platform documents as deliverable up to an hour after its moment on Android
+12 and later, and it arrived a quarter of an hour late and later, morning
+after morning, beside apps on the same phone that were on time by this road.
+WorkManager hands the reminder to JobScheduler as deferred work whose
+minimum latency is the time until the reader's hour, and the work is put
+back on that hour at every launch and after a reboot, an update, or a new
+clock. The reminder is still inexact: it needs no exact permission, it
+wears no alarm icon, and the page still says the ayah arrives around the
+hour. A launch never takes a morning the system still owes: a worker that
+is running, or a run that is overdue and waiting for the phone, is left
+where it is, while the reader's own switch and hour always win. The
+settings page, its strings, and the notification's shape are unchanged.
+
+**The legs.** The release gate is green on this machine, every one of them by
+exit code: the whole JVM suite, `checkdb`, `search`, `storecards --check`,
+`graphic --check`, lint, and `assembleDebug`. `DailyAyahTest`,
+`DailyAyahToggleTest`, and `DailyReminderTest` ran on `quran_phone` as a
+clean install: 8, 4, and 5 tests, none failed and none ignored. The
+accessibility leg was skipped, because the diff touches no path under its
+trigger: the comment in `ReaderViewModel.kt` sits outside the reading's
+`ui/reader/` folder, and no file under the features or `ui-kit/` changed. No
+store capture ran, because no visible surface changed, and the Bangla leg
+was skipped, because no Bangla string changed.
+
+**What did not change.** No permission moved. WorkManager merges
+`ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, and `FOREGROUND_SERVICE`,
+and the merged manifest already carried all three, so the pinned set stands
+and the privacy policy is unchanged. The new dependency is WorkManager
+2.11.2 and the AndroidX Room, SQLite, and tracing artifacts it brings; their
+checksums are pinned in `gradle/verification-metadata.xml`. The Quran text,
+every dataset, and every pack are unchanged.
+
 ## 2.4
 
 **2.4 (versionCode 265).** A Marks page in Settings names each sign the

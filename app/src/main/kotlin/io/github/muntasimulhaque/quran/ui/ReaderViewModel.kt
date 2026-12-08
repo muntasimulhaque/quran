@@ -842,10 +842,10 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
-     * The daily reminder, armed or cleared where it is chosen. Turning it on
+     * The daily reminder, held or cleared where it is chosen. Turning it on
      * also asks for the notification permission, because a switch that
-     * cannot speak is not a working switch; the alarm itself is set on the
-     * worker, so the main thread never touches the system alarm manager.
+     * cannot speak is not a working switch; the schedule itself is set on
+     * the reminder's own worker, so the main thread never waits on it.
      */
     fun setDailyAyah(enabled: Boolean, onPermission: () -> Unit) {
         if (enabled) onPermission()

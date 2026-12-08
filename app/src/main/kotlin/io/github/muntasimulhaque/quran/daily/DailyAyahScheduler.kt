@@ -1,24 +1,21 @@
 package io.github.muntasimulhaque.quran.daily
 
-import android.Manifest
-import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.text.Layout
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.AlignmentSpan
+import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
-import io.github.muntasimulhaque.quran.MainActivity
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import io.github.muntasimulhaque.quran.R
 import io.github.muntasimulhaque.quran.core.DailyReminder
 import io.github.muntasimulhaque.quran.data.LAST_MINUTE_OF_DAY
@@ -30,69 +27,78 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Locale
-import java.util.TimeZone
+import java.util.concurrent.TimeUnit
 
 /**
  * The daily reminder: one quiet notification a day, carrying one ayah of the
  * Book and, when the reader reads with a translation, its first translation.
  *
- * The reminder is the only thing in the app that has a life outside it, so it
- * is built to be counted, not trusted. It schedules itself with the phone's own
- * batched alarm, the one that needs no special access: the reader picks an
- * hour, the ayah arrives around it, and the page says so. The exact alarm and
- * its permission were removed in 23.8 (owner decision, 23.8): a nudge is not an
- * appointment, and asking a reader to leave the app for a system screen was the
- * one setup step this app had. `USE_EXACT_ALARM` was never declared; Play
- * accepts it for an alarm clock or a calendar, and rejected this app's 3.9
- * build over it. The reminder wears no alarm icon, because an alarm mark
- * standing in every status bar is the reader's own grievance (owner report,
- * 3.9). Nothing here fetches anything: the ayah is read from the content
- * database that already ships on the device, and the translation from a pack
- * the reader installed themselves.
+ * The reminder is the only thing in the app that has a life outside it, so
+ * it is built to be counted, not trusted. It is held by the system's own
+ * scheduler: WorkManager keeps the schedule in its own database and hands
+ * each run to JobScheduler as deferred work whose minimum latency is the
+ * time until the reader's hour, and the system starts the run once that
+ * latency has passed and the phone is awake (owner decision, 2.5). Until 2.5
+ * the app armed the platform's batched alarm itself, which the platform
+ * documents as deliverable up to an hour after its moment on Android 12 and
+ * later; it arrived a quarter of an hour late and later, morning after
+ * morning, beside apps on the same phone that were on time by this road.
+ * The exact alarm and its permission stay out: a nudge is not an
+ * appointment, and Play rejected 3.9 over USE_EXACT_ALARM (owner decision,
+ * 23.8). The reminder still wears no alarm icon (owner report, 3.9), and the
+ * page still says the ayah arrives around the hour, because the system may
+ * still hold a run for a phone that is dozing. Nothing here fetches anything:
+ * the ayah is read from the content database that already ships on the
+ * device, and the translation from a pack the reader installed themselves.
  *
- * An alarm is a one-shot, so the next one is armed in the same breath the
- * current one fires, and it is armed *before* the ayah is read: a receiver has
- * seconds to live, a database read is real work, and a process the system takes
- * back mid-read must not also be the reason there is no reminder tomorrow. The
- * alarm is armed only while the reader has the switch on, and is re-armed from
- * the app's own launch too, and from the phone's boot, its own clock or zone
- * change, and the app's own update through [DailyAyahBootReceiver], so a reboot
- * no longer costs a morning. A reader who force-stops the app loses its alarms
- * until the next launch, which is platform law and nothing here can change
- * (owner decision, 3.8).
+ * The schedule is one unit of periodic work under [WORK_NAME], put back on
+ * the reader's hour at every launch and after a boot, a clock change, a time
+ * zone change, or an app update through [DailyAyahBootReceiver]. WorkManager
+ * counts each period from the moment the last run finished, so a morning the
+ * phone deferred would otherwise push every later morning later, and the
+ * re-anchor is what puts the hour back. The re-anchor replaces the work, and
+ * replacing cancels whatever it replaces, so it stands back from two things:
+ * a worker that is running right now, and a morning the system still owes, a
+ * run whose hour has passed and that the phone has not yet delivered. Either
+ * would be lost to the re-anchor, which is the failure the day-numbered alarm
+ * slots once prevented (owner report, 1.5), so a launch leaves them where
+ * they are. The reader's own acts, the switch and the hour, always replace:
+ * what the reader has just chosen wins over a morning that is late.
  *
- * Every alarm is armed under its own day's request code, which is the whole of
- * the launch re-arm. A pending intent is identified by the code as well as by
- * the intent, so an alarm for a moment that has passed and an alarm for
- * tomorrow are two different alarms rather than one alarm moved: opening the
- * app in the afternoon can no longer throw away the eight o'clock the phone is
- * still holding, which when only the batched alarm is left is the difference
- * between a reminder that arrived late and a morning with nothing in it (owner
- * report, 3.8). Re-arming today is still a re-arm, because the same day is the
- * same slot.
+ * A reader who force-stops the app loses the schedule until the next launch,
+ * which is platform law and nothing here can change (owner decision, 3.8).
  */
 object DailyAyahScheduler {
-
-    /** Marks the intent as the reminder's own, for the receiver's own check. */
-    const val ACTION_SHOW = "io.github.muntasimulhaque.quran.action.DAILY_AYAH"
 
     /** The channel the reminder uses, created by the app's first launch. */
     const val CHANNEL_ID = "daily_ayah"
 
     /**
      * The one notification the reminder posts under. It is a single number for
-     * the whole life of the app, so a fire that lands twice in one morning
-     * (a reader who changed the time with one already held, say) updates the
-     * one line in the shade instead of leaving two.
+     * the whole life of the app, so a run that lands twice in one morning (a
+     * retry after a failure, say) updates the one line in the shade instead of
+     * leaving two.
      */
     const val NOTIFICATION_ID = 2
 
     /**
-     * The receiver's own worker, one per process. A receiver is finished the
-     * moment its coroutine is launched, so the scope outlives it on purpose
-     * and the `goAsync` pending result is what keeps the process alive.
+     * The name the reminder's work stands under. WorkManager keeps one
+     * schedule per name, which is what makes every re-anchor a replacement
+     * rather than a second reminder.
      */
-    private val workers = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    internal const val WORK_NAME = "daily_ayah_reminder"
+
+    private const val TAG = "DailyAyahScheduler"
+
+    /**
+     * The reminder's own worker, one per process. WorkManager's calls block
+     * until its database has answered, so they run here, off the main thread,
+     * one at a time and in the order they were asked, so a cancel and a
+     * re-anchor can never overtake one another.
+     */
+    private val workers = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO.limitedParallelism(1),
+    )
 
     /**
      * Creates the reminder's channel at app start, so it is visible in the
@@ -126,96 +132,48 @@ object DailyAyahScheduler {
     }
 
     /**
-     * Arms the reminder for the next occurrence of [minuteOfDay], or clears it
-     * when the reader has turned it off. This is also the launch re-arm, and
-     * it is safe to call at any moment: an alarm for a moment still ahead is
-     * the same day's slot and is replaced by an identical one, and an alarm
-     * for a moment already past is left where the platform is holding it
-     * while tomorrow is armed beside it.
+     * Holds or clears the reminder: [enabled] false cancels the work, and true
+     * puts it back on the next occurrence of [minuteOfDay].
      *
-     * The alarm is the platform's own batched one, the shape that needs no
-     * special access. It can reach a phone that is asleep and can be late; the
-     * page says "around" for that reason. The moment is the reader's stored
-     * minute, which is the top of the hour for a time set since 23.8 and may be
-     * a legacy half hour; the arithmetic lives in `core`, and the JVM suite
-     * pins it (owner decision, 23.8).
-     */
-    fun apply(context: Context, enabled: Boolean, minuteOfDay: Int) {
-        applyAt(
-            context = context,
-            enabled = enabled,
-            minuteOfDay = minuteOfDay,
-            now = System.currentTimeMillis(),
-        )
-    }
-
-    /**
-     * [apply] with the clock named, which is what the device test needs to
-     * stand on a morning without arming an alarm in the past. Production
-     * callers use [apply] and its real clock.
+     * This is also the launch re-arm, and it is safe to call at any moment. A
+     * launch passes [preserveOwedMorning] true, so a morning the system still
+     * owes is left where it is; the reader's own acts leave it false, so what
+     * the reader has just chosen always wins.
      *
-     * The sweep around an arm never takes today's slot while it is arming
-     * tomorrow: an inexact alarm can be delivered hours late, and a launch
-     * after the reader's minute must not cancel the delivery the phone is still
-     * holding (owner report, 1.5).
+     * The call returns at once and the work is done on the reminder's own
+     * worker, so no caller waits on a database. A hold that cannot be made is
+     * logged and left for the next launch; it must never take the process down.
      */
-    internal fun applyAt(
+    fun apply(
         context: Context,
         enabled: Boolean,
         minuteOfDay: Int,
-        now: Long,
+        preserveOwedMorning: Boolean = false,
     ) {
-        val alarm = context.getSystemService(AlarmManager::class.java) ?: return
-        val today = localDay(now)
-        if (!enabled) {
-            // An arm always asks for the next occurrence of the reader's own
-            // minute, which lands on today or tomorrow under the clock it was
-            // armed with. A clock or a time zone that moves afterwards
-            // translates that same alarm onto a day number the new clock does
-            // not produce, so the sweep reaches two days either side of the
-            // reader's today rather than one day behind: a reminder that was
-            // turned off must not speak (owner decision, 6.5).
-            cancelAround(context, alarm, today)
-            return
-        }
-        val at = DailyReminder.nextOccurrence(minuteOfDay, now, LAST_MINUTE_OF_DAY)
-        val day = localDay(at)
-        // The sweep runs on this path too: a clock or a time zone that moved
-        // after an earlier arm leaves a slot under a day number the new clock
-        // never produces, and arming today's beside it would speak twice. It
-        // runs before the arm, so two applies that interleave still end with
-        // the later one's arm standing. It spares today when tomorrow is the
-        // day being armed, because the phone may still owe that delivery.
-        cancelAround(context, alarm, day, today)
-        val pending = pendingIntent(context, day)
-        // RTC_WAKEUP, not RTC: an alarm that does not wake the phone can be held
-        // until the reader next touches it, which is the one thing a morning
-        // reminder must not do. The batched alarm is still allowed to wake the
-        // device; it is only the punctuality that is the platform's.
-        //
-        // The set can throw on a phone that refuses the alarm. A reminder that
-        // cannot be armed is left for the next launch; it must never take the
-        // process down.
-        runCatching {
-            alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-        }.onFailure {
-            android.util.Log.w("DailyAyahScheduler", "the reminder could not be armed", it)
+        val application = context.applicationContext
+        workers.launch {
+            runCatching {
+                hold(application, enabled, minuteOfDay, preserveOwedMorning)
+            }.onFailure {
+                Log.w(TAG, "the reminder could not be held", it)
+            }
         }
     }
 
     /**
      * The reminder's re-arm after the phone's own events: a boot, an app
-     * update, a clock change, or a time zone change. An alarm is a one-shot and
-     * a reboot takes it with it, so without this a restart could cost a morning
-     * (owner report, 3.8); the reader's settings are read fresh and the alarm
-     * is put back exactly as the app's own launch puts it back.
+     * update, a clock change, or a time zone change. WorkManager reschedules
+     * its own work after a boot, but from the moment the last run finished
+     * and not from the reader's hour on the clock the phone has now, so this
+     * puts the schedule back exactly as the app's own launch puts it back,
+     * and a morning still owed is left where it is.
      *
      * A receiver has seconds to live, so the work runs on the reminder's own
-     * worker scope and [onFinished] is called when it is done, which is what
-     * lets the caller hold its process with `goAsync` until the alarm is
-     * really armed. Every failure is silence: a boot is not a place to show
-     * anyone a crash, and the next launch of the app arms the alarm again
-     * anyway.
+     * worker and [onFinished] is called when it is done, which is what lets
+     * the caller hold its process with `goAsync` until the work is really
+     * held. Every failure is logged and nothing more: a boot is not a place
+     * to show anyone a crash, and the next launch of the app holds the work
+     * again anyway.
      */
     internal fun rearm(context: Context, onFinished: () -> Unit = {}) {
         val application = context.applicationContext
@@ -224,11 +182,14 @@ object DailyAyahScheduler {
                 val settings = runCatching { SettingsStore(application).settings.first() }
                     .getOrNull() ?: return@launch
                 runCatching {
-                    apply(
-                        context = application,
-                        enabled = settings.dailyAyah,
-                        minuteOfDay = settings.dailyAyahMinute,
+                    hold(
+                        application,
+                        settings.dailyAyah,
+                        settings.dailyAyahMinute,
+                        preserveOwedMorning = true,
                     )
+                }.onFailure {
+                    Log.w(TAG, "the reminder could not be put back", it)
                 }
             } finally {
                 onFinished()
@@ -236,18 +197,59 @@ object DailyAyahScheduler {
         }
     }
 
-    /** The reader's own day number, the one the alarm's request code is. */
-    private fun localDay(millis: Long): Int =
-        Math.floorDiv(
-            millis + TimeZone.getDefault().getOffset(millis),
-            DAY_MILLIS,
-        ).toInt()
+    /**
+     * True when the work already under [WORK_NAME] must be left where it is:
+     * a worker that is running, or a run whose moment has passed and that the
+     * system has not yet delivered. A re-anchor cancels what it replaces, and
+     * either of those would be a morning lost to the app being opened
+     * (owner report, 1.5).
+     */
+    internal fun heldWorkKeepsTheMorning(infos: List<WorkInfo>, now: Long): Boolean =
+        infos.any { it.state == WorkInfo.State.RUNNING } ||
+            infos.any {
+                it.state == WorkInfo.State.ENQUEUED && it.nextScheduleTimeMillis <= now
+            }
+
+    /**
+     * The hold itself, on the reminder's worker: WorkManager's database
+     * answers each call, and the caller has already left.
+     */
+    private fun hold(
+        context: Context,
+        enabled: Boolean,
+        minuteOfDay: Int,
+        preserveOwedMorning: Boolean,
+    ) {
+        val manager = WorkManager.getInstance(context)
+        if (!enabled) {
+            manager.cancelUniqueWork(WORK_NAME).result.get()
+            return
+        }
+        if (preserveOwedMorning &&
+            heldWorkKeepsTheMorning(
+                manager.getWorkInfosForUniqueWork(WORK_NAME).get(),
+                System.currentTimeMillis(),
+            )
+        ) {
+            return
+        }
+        val now = System.currentTimeMillis()
+        val delay = DailyReminder.nextOccurrence(minuteOfDay, now, LAST_MINUTE_OF_DAY) - now
+        // REPLACE, not UPDATE: UPDATE keeps the old enqueue time, so the new
+        // delay would be counted from the last launch instead of from now.
+        // REPLACE counts from now, which is the whole point of the re-anchor.
+        val request = PeriodicWorkRequestBuilder<DailyAyahWorker>(1, TimeUnit.DAYS)
+            .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+            .build()
+        manager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.REPLACE, request)
+            .result.get()
+    }
 
     /**
      * The next moment the reminder should come, in the reader's own local
      * time. The hour and the minute are theirs, read off the one number the
      * picker writes, and the arithmetic lives in `core` so the JVM suite can
-     * pin it without an alarm manager.
+     * pin it without a scheduler.
      */
     internal fun nextOccurrence(minuteOfDay: Int, now: Long = System.currentTimeMillis()): Long =
         DailyReminder.nextOccurrence(
@@ -255,155 +257,48 @@ object DailyAyahScheduler {
             now = now,
             lastMinuteOfDay = LAST_MINUTE_OF_DAY,
         )
-
-    /**
-     * The reminder itself. The reader tapped nothing to get here, so the
-     * notification carries the whole thought: the Arabic, the translation
-     * when they read with one, and the place, with the tap opening that ayah
-     * in the reading.
-     *
-     * A receiver runs with seconds to live and no process, so the work is
-     * small and every failure is a skipped morning rather than a crash: the
-     * ayah is looked up, and if it cannot be, the reminder is simply not
-     * posted. A switch the reader turned off while the phone slept is honored
-     * here too: a held alarm from a day the reminder was still on must not
-     * speak for a reader who has since turned it off.
-     */
-    class Receiver : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent?) {
-            if (intent?.action != ACTION_SHOW) return
-            // The reader can revoke notifications at any moment; a reminder
-            // must never throw at the system door.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val granted = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
-                if (!granted) return
-            }
-            // Reading the ayah is a database read, and a receiver has seconds
-            // to live on the main thread: the work moves to a worker through
-            // goAsync, and the pending result is finished in every path so
-            // the system is never left holding a receiver that has not
-            // returned. A receiver's process may die the moment it returns,
-            // which is why the reminder's next alarm is armed before the
-            // notification is built: a skipped morning must never also mean
-            // no further reminders.
-            val pending = goAsync()
-            val application = context.applicationContext
-            workers.launch {
-                try {
-                    // The alarm that fired is spent, and tomorrow's is armed
-                    // before anything else: a receiver's process may be taken
-                    // back the moment it goes quiet, and a reader whose process
-                    // died reading the ayah must still have a reminder
-                    // tomorrow. Arming after the notification was the one order
-                    // that lost a whole day (owner report, 3.8). The
-                    // reader's own settings are read here rather than taken
-                    // from the fire, so a switch turned off while the phone
-                    // slept is honored and the alarm is anchored on the
-                    // moment again rather than on the fire, so a late delivery
-                    // never walks the hour forward day after day.
-                    val settings = runCatching { SettingsStore(application).settings.first() }
-                        .getOrNull() ?: return@launch
-                    apply(
-                        context = application,
-                        enabled = settings.dailyAyah,
-                        minuteOfDay = settings.dailyAyahMinute,
-                    )
-                    if (!settings.dailyAyah) return@launch
-                    val content = runCatching { DailyAyahContent.load(application) }.getOrNull()
-                        ?: return@launch
-                    val title = notificationTitle(application, settings.uiLanguage, content)
-                    val notification = runCatching {
-                        NotificationCompat.Builder(application, CHANNEL_ID)
-                            // The reminder wears the app's mark, the book on
-                            // its stand, drawn here as the sturdy silhouette:
-                            // the shade reads only the alpha channel and paints
-                            // the shape in the notification color, so a ground
-                            // and an outline would both be thrown away, and at
-                            // the status bar's size the outline drawing's lines
-                            // would turn to dust (owner decision, 5.2). The
-                            // mark lives in ui-kit so the recitation's own
-                            // notification wears it too.
-                            .setSmallIcon(UiKitR.drawable.ic_book_mark)
-                            .setContentTitle(title)
-                            .setContentText(centered(content.arabic))
-                            .setStyle(
-                                NotificationCompat.BigTextStyle().bigText(
-                                    centered(
-                                        buildString {
-                                            append(content.arabic)
-                                            content.translation?.takeIf { it.isNotBlank() }?.let {
-                                                append("\n\n")
-                                                append(it)
-                                            }
-                                        },
-                                    ),
-                                ),
-                            )
-                            .setContentIntent(content.pendingIntent(application))
-                            .setAutoCancel(true)
-                            // A reminder is not an alarm: no sound of its own
-                            // beyond the channel, no ongoing flag.
-                            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                            .setPriority(NotificationCompat.PRIORITY_LOW)
-                            .build()
-                    }.getOrNull() ?: return@launch
-                    runCatching {
-                        NotificationManagerCompat.from(application)
-                            .notify(NOTIFICATION_ID, notification)
-                    }
-                } finally {
-                    pending.finish()
-                }
-            }
-        }
-    }
-
-    /**
-     * Cancels the reminder slots the new arm replaces around [day]: the day
-     * itself and two days either side, less [today] when [day] is another
-     * day. A slot that was never armed is a no-op.
-     *
-     * Today is spared on that path because the platform may still owe its
-     * delivery: an inexact alarm can be hours late, and a launch in the
-     * afternoon that cancelled it would throw away the morning the reader
-     * was still owed. Turning the reminder off centers the sweep on today
-     * instead, and spares nothing, because no delivery is owed after that.
-     */
-    private fun cancelAround(
-        context: Context,
-        alarm: AlarmManager,
-        day: Int,
-        today: Int = day,
-    ) {
-        for (slot in reminderSlotsToCancel(day, today)) {
-            alarm.cancel(pendingIntent(context, slot))
-        }
-    }
-
-    /**
-     * The reminder's own pending intent, one per day.
-     *
-     * The request code is the reader's day number, so an alarm for a moment
-     * that has passed and an alarm for tomorrow are two alarms rather than one
-     * alarm moved, and a launch, a time change, or a fire touches only the
-     * day it means to. The day number is a small positive number for the
-     * life of any phone that is running, so the codes never collide.
-     */
-    private fun pendingIntent(context: Context, day: Int): PendingIntent {
-        val intent = Intent(context, Receiver::class.java).setAction(ACTION_SHOW)
-        return PendingIntent.getBroadcast(
-            context,
-            day,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-    }
-
-    private const val DAY_MILLIS = 86_400_000L
 }
+
+/**
+ * The reminder as the shade draws it: the app's mark, the ayah centered with
+ * its translation under it, and the tap that opens the ayah in the reading.
+ */
+internal fun dailyNotification(
+    context: Context,
+    title: String,
+    content: DailyAyahContent,
+): Notification =
+    NotificationCompat.Builder(context, DailyAyahScheduler.CHANNEL_ID)
+        // The reminder wears the app's mark, the book on its stand, drawn
+        // here as the sturdy silhouette: the shade reads only the alpha
+        // channel and paints the shape in the notification color, so a ground
+        // and an outline would both be thrown away, and at the status bar's
+        // size the outline drawing's lines would turn to dust (owner
+        // decision, 5.2). The mark lives in ui-kit so the recitation's own
+        // notification wears it too.
+        .setSmallIcon(UiKitR.drawable.ic_book_mark)
+        .setContentTitle(title)
+        .setContentText(centered(content.arabic))
+        .setStyle(
+            NotificationCompat.BigTextStyle().bigText(
+                centered(
+                    buildString {
+                        append(content.arabic)
+                        content.translation?.takeIf { it.isNotBlank() }?.let {
+                            append("\n\n")
+                            append(it)
+                        }
+                    },
+                ),
+            ),
+        )
+        .setContentIntent(content.pendingIntent(context))
+        .setAutoCancel(true)
+        // A reminder is not an alarm: no sound of its own beyond the
+        // channel, no ongoing flag.
+        .setCategory(NotificationCompat.CATEGORY_REMINDER)
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .build()
 
 /**
  * The reminder's title in the reader's own language: the surah's name, the

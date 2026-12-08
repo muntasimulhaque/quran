@@ -217,7 +217,7 @@ class DailyAyahTest {
     }
 
     /**
-     * The alarm itself: the next moment the reminder should come is the
+     * The moment itself: the next time the reminder should come is the
      * reader's own minute today, or tomorrow when that minute has passed.
      */
     @Test
@@ -256,9 +256,9 @@ class DailyAyahTest {
     }
 
     /**
-     * The alarm that fires is spent, and the next one is armed from the same
+     * The run that lands is spent, and the next one is counted from the same
      * moment: asked at the moment of a fire, the answer is tomorrow, not the
-     * same second. That is what makes a one-shot alarm a daily reminder.
+     * same second. That is what keeps a daily reminder one day apart.
      */
     @Test
     fun theNextDayIsArmedWhenOneFires() {

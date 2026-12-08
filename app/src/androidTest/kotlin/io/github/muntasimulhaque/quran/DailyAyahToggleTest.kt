@@ -51,10 +51,10 @@ import java.io.File
  * The hub row's switch turns the reminder on and nothing else does; the rest
  * of the row opens the page; the page carries the same switch at its top and
  * the hour below it; and the time row opens the picker, whose Set writes the
- * hour where the alarm reads it. A tap on the row body that flipped the
+ * hour where the reminder reads it. A tap on the row body that flipped the
  * switch would be the bug this pins, and so would a page switch that answered
  * a different value from the hub's, or a picker that promised a minute the
- * batched alarm cannot keep (owner decision, 23.8).
+ * system's scheduler cannot keep (owner decision, 23.8).
  */
 @RunWith(AndroidJUnit4::class)
 class DailyAyahToggleTest {
@@ -93,7 +93,7 @@ class DailyAyahToggleTest {
                     setDailyAyahTime(8 * 60)
                 }
             }
-            // The reminder's own alarm goes when its switch does, so none is
+            // The reminder's own work goes when its switch does, so none is
             // left standing.
             io.github.muntasimulhaque.quran.daily.DailyAyahScheduler.apply(
                 context,

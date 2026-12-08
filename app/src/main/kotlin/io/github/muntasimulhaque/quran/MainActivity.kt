@@ -155,12 +155,13 @@ class MainActivity : ComponentActivity() {
         // The reminder's channel exists from the first launch, so it is
         // visible in the system's own settings before it ever speaks.
         DailyAyahScheduler.createChannel(this)
-        // The alarm is armed here rather than at the moment the switch is
-        // flipped, so a reboot, a timezone change, or a Doze deferral is
-        // corrected on the next launch. Nothing is scheduled while the
-        // switch is off: the setting is read, and no alarm is set. A launch
-        // cannot throw away a delivery the platform is still holding, because
-        // each day is armed under its own pending intent.
+        // The schedule is put back on the reader's hour here rather than
+        // only when the switch is flipped, so a reboot, a time zone change,
+        // or a morning the phone deferred is corrected on the next launch.
+        // Nothing is held while the switch is off: the setting is read, and
+        // the work is cancelled. A launch cannot throw away a morning the
+        // system still owes, because the re-anchor stands back from a run
+        // that is still owed.
         //
         // The work runs on the window's own lifecycle scope, so a launch one
         // rotation long is cancelled with the window, and the application
@@ -173,6 +174,7 @@ class MainActivity : ComponentActivity() {
                 applicationContext,
                 enabled = settings.dailyAyah,
                 minuteOfDay = settings.dailyAyahMinute,
+                preserveOwedMorning = true,
             )
         }
         setContent {

@@ -18,16 +18,17 @@
          queue is empty. The download is the one other foreground service the
          app owns (owner decision, 23.1). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <!-- The daily reminder is the platform's own batched alarm, at an hour
-         the reader chooses; it needs no special access, and the page says the
-         ayah arrives around it. USE_EXACT_ALARM and SCHEDULE_EXACT_ALARM are
-         not declared and must not be: Play accepts exact alarms for an alarm
-         clock or a calendar, and the exact permission was removed in 23.8
-         because a nudge is not an appointment. The reminder wears no alarm
-         icon (owner decision, 23.8). -->
-    <!-- A reboot takes every alarm with it, and a reminder that waits for the
-         next app open after a restart is not the reminder the reader set, so
-         the boot receiver below puts the alarm back (owner decision, 3.8). -->
+    <!-- The daily reminder is deferred work that the system's own scheduler
+         holds, at an hour the reader chooses (owner decision, 2.5); it needs
+         no special access, and the page says the ayah arrives around it.
+         USE_EXACT_ALARM and SCHEDULE_EXACT_ALARM are not declared and must
+         not be: Play accepts exact alarms for an alarm clock or a calendar,
+         and the exact permission was removed in 23.8 because a nudge is not
+         an appointment. The reminder wears no alarm icon (owner decision,
+         23.8). -->
+    <!-- A restart, an update, or a new clock must not move the hour, so the
+         boot receiver below puts the schedule back on the reader's hour
+         (owner decision, 2.5). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Nothing of the reader's leaves the phone. allowBackup="false" refuses
@@ -97,22 +98,13 @@
                 android:resource="@xml/share_paths" />
         </provider>
 
-        <!-- The daily reminder, fired by the alarm the app itself set. The
-             alarm's pending intent names this receiver directly, so the
-             receiver is not exported and carries no intent filter: nothing
-             outside the app can reach it, and it needs no permission of its
-             own. -->
-        <receiver
-            android:name=".daily.DailyAyahScheduler$Receiver"
-            android:exported="false" />
-
-        <!-- The reminder's re-arm after the things that take an alarm away:
-             a boot, an app update, a clock change, or a time zone change. A
-             reboot is the one that mattered: an alarm does not survive one,
-             and a morning lost to a restart is the same missed reminder the
-             exact alarm exists to prevent (owner report, 3.8). The system is
-             the only sender of these protected broadcasts, so the receiver is
-             not exported. -->
+        <!-- The reminder's re-arm after the things that move the hour: a
+             boot, an app update, a clock change, or a time zone change. The
+             work itself survives all four, because the system keeps it; what
+             does not survive is the hour on the phone's new clock, which
+             WorkManager counts from the last run instead (owner decision,
+             2.5). The system is the only sender of these protected
+             broadcasts, so the receiver is not exported. -->
         <receiver
             android:name=".daily.DailyAyahBootReceiver"
             android:exported="false">
