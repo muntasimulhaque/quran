@@ -51,6 +51,10 @@ workflow rendered the feature graphic as evidence. The signed bundle
 the same key every release since 21.4 shipped under. The debug APK built from
 this commit declares versionCode 267 and versionName 2.6.
 
+The 2.6 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 **What did not change.** No permission moved and no dependency was added. The
 Quran text, every dataset, and every pack are unchanged, and the hub's other
 ten rows and the pages behind them are unchanged.
