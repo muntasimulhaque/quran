@@ -7,6 +7,48 @@ beside the code it decided, tagged `owner decision`, and in `git log`. Every
 version before 1.0 was the app's private pre-release line; 1.0 is the first
 public release on Google Play.
 
+## 2.7
+
+**2.7 (versionCode 268).** About is the app's version, its terms, the door to
+the credits, and the letter to the maker. The credits leave the page a reader
+opens for a version number: the core text and every pack on the device, the
+seven faces, and the two recitations stand on their own page, one tap in,
+behind a row that says Credits and the summary Content, fonts, and
+recitations. The page is the settings sheet's own and not a second sheet over
+it, because the stack was tried once, read as two windows, and printed the
+same credits twice (owner decision, 2.7). No source's terms name a screen: the
+SIL Open Font License asks for the copyright notice and the license text to
+travel with the fonts, which they do in the package, and calls a mention in
+the About box good practice; Creative Commons asks for a credit reasonable to
+the medium; KFGQPC, QuranEnc, IslamHouse, and the Arabic Corpus ask to be
+named, and some to be linked. Every one of those is still readable, offline.
+The credits page holds no door, so the sheet asks one level fewer than the
+platform's own Settings does before its license list. The Bangla row says
+কৃতিত্ব, and its summary names the three groups in the words the page's own
+heads use. The test that presses the phone's Back on the credits page reads
+About again.
+
+**The legs.** The release gate is green on this machine, every one of them by
+exit code: the whole JVM suite, `checkdb`, `search`, `storecards --check`,
+`graphic --check`, lint, and `assembleDebug`. The accessibility leg ran on
+`quran_phone` after a clean install: `AccessibilityTest` 1, `LargeTextTest` 6,
+`ReadingSemanticsTest` 2, `KeyboardFocusTest` 1, 10 tests, none failed and
+none ignored. `FontCreditTest` and `AboutLanguageTest` ran on `quran_phone` as
+a clean install: 4 tests, none failed and none ignored, and `AboutLanguageTest`
+ran again once the credits page's Back was put under test, 1 test, green. Its
+first run failed in the harness and not in the app: the test pressed the
+activity's back dispatcher, which never sees an event while a sheet is up, so
+it closed the reading; the press is now the system's global Back, the one a
+reader makes. The Bangla capture was skipped, and the reason is recorded here
+rather than in a silence: the two new Bangla strings land on About and its
+credits row, and neither `bn-01-reading` nor `bn-02-settings` photographs
+either, so the leg could not show them (owner decision, 2.7). No store capture
+is owed: no card shows About, and `storecards --check` says the cards are
+current.
+
+**What did not change.** No permission moved and no dependency was added. The
+Quran text, every dataset, every pack, the reading, the sheets, and the hub
+are unchanged.
 ## 2.6
 
 **2.6 (versionCode 267).** The Reciter page leaves Settings, and the reciter is

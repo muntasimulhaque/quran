@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 2.6 (versionCode 267)
+Version: 2.7 (versionCode 268)
 
 ## Listing
 
@@ -297,6 +297,9 @@ The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (2.7, 345 characters)
+2.7 tidies About. The version and its license stay on the first line, and the credits, for the Quran text, the translations, the tafsirs, the word lists, the fonts, and the two recitations, now stand one tap in behind a Credits row. The letter to the maker stays where it was. Nothing about the reading changed. No ads, no trackers, no accounts.
 
 ## Release notes (2.6, 341 characters)
 2.6 moves the reciter choice to where you listen. The Reciter page in Settings is gone: tap the name on the playing pill to choose who reads, with each voice's size in view. The pill's listening panel now also holds the switch for the page following the reciter, under its own heading. Nothing else changed. No ads, no trackers, no accounts.
