@@ -7,6 +7,41 @@ beside the code it decided, tagged `owner decision`, and in `git log`. Every
 version before 1.0 was the app's private pre-release line; 1.0 is the first
 public release on Google Play.
 
+## 2.6
+
+**2.6 (versionCode 267).** The Reciter page leaves Settings, and the reciter is
+chosen in one place, on the pill (owner decision, 2.6). The page had been a
+second door to one choice since 1.4 took its downloaded-surah lists away: the
+same voices, the same whole names and style lines the pill's chooser already
+draws, with the price the pill adds and the page did not. Two doors to one
+choice had drifted. The pill closes its voice list while a package is on its
+way, because there is nothing to choose between, and the page stayed open, so
+a voice chosen there during a fetch was overwritten by the voice the fetch
+delivered when it landed. The hub row that opened the page goes with it, and
+the hub is ten rows. The page's one tenant the pill did not have, the Follow
+the reciter switch, moves to the listening panel as its fourth section, under
+the head The page, in the pill's own cloth, and like every answer in the panel
+it puts the panel away. The switch's two sentences move with it, from
+feature-settings to feature-playback, in English and in Bangla, and the
+page's own two leave.
+
+**The legs.** The release gate is green on this machine, every one of them by
+exit code: the whole JVM suite, `checkdb`, `search`, `storecards --check`,
+`graphic --check`, lint, and `assembleDebug`. The accessibility leg ran on
+`quran_phone` after a clean install: `AccessibilityTest` 1, `LargeTextTest` 6,
+`ReadingSemanticsTest` 2, `KeyboardFocusTest` 1, 10 tests, none failed and
+none ignored. Its first two runs failed in the harness and not in the app: a
+ten second wait after the emulator's cold boot, and Espresso's keyboard close
+waiting for the activity's orientation. The third run, on a warm device, was
+green. `PlaybackPillTest` and `ReciterLabelsTest` ran on `quran_phone` as a
+clean install: 45 and 2 tests, none failed and none ignored. The Bangla
+capture ran on `quran_phone` and wrote `bn-01-reading` and `bn-02-settings`.
+No store capture is owed: no card shows the hub or the panel.
+
+**What did not change.** No permission moved and no dependency was added. The
+Quran text, every dataset, and every pack are unchanged, and the hub's other
+ten rows and the pages behind them are unchanged.
+
 ## 2.5
 
 **2.5 (versionCode 266).** The daily ayah is held by the system's own

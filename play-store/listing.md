@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 2.5 (versionCode 266)
+Version: 2.6 (versionCode 267)
 
 ## Listing
 
@@ -297,6 +297,9 @@ The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (2.6, 341 characters)
+2.6 moves the reciter choice to where you listen. The Reciter page in Settings is gone: tap the name on the playing pill to choose who reads, with each voice's size in view. The pill's listening panel now also holds the switch for the page following the reciter, under its own heading. Nothing else changed. No ads, no trackers, no accounts.
 
 ## Release notes (2.5, 399 characters)
 2.5 keeps the daily ayah on time. The reminder used to arrive a quarter of an hour or more after the hour you chose. It is now held by your phone's own scheduler and arrives within a minute or two when the phone is awake, and around the hour when it is not. Nothing else changed: no new permission, still one reminder a day, and the reading opens where you left it. No ads, no trackers, no accounts.
