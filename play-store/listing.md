@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 2.7 (versionCode 268)
+Version: 2.8 (versionCode 269)
 
 ## Listing
 
@@ -277,26 +277,29 @@ changes.
 What each set shows, in order:
 
 1. The reading with its own chrome up: the surah's name, its juz, and the three
-   doors. The card says "Built to be read." with "Offline. No ads. No account."
-   under it.
+   doors. The card says "Open where you left off." with
+   "Offline. No ads. No account." under it.
 2. Recitation playing on Al-Fatihah, with the pill at the foot and the word
-   being recited washed on the verse. The card says "Listen and follow."
+   being recited washed on the verse. The card says "Follow the recitation."
 3. A word held on 2:7, with its English meaning, root, dictionary form,
    grammar, and its own speaker. The card says "Understand every word."
 4. Search reading a real match, with the found word washed in the English
-   translation. The card says "Search three languages."
+   translation. The card says "A word finds the verse."
 5. The tafsir open on its passage, with the source line above it. The card says
    "Tafsir, one tap away."
 6. The Tajweed page: seven color families, each with a word from the reading and
-   its rules. The card says "Tajweed, explained."
+   its rules. The card says "Tajweed rules, in color."
 7. The reading at night. The card says "Gentle after dark."
 8. The share card the app hands out, with Share image as its solid answer. The
-   card says "Share ayahs as images."
+   card says "Send an ayah as a card."
 
 The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (2.8, 386 characters)
+2.8 gives the store a new voice. The eight cards now say what a reader gets: open where you left off, follow the recitation, understand every word, find a verse by a word, read the tafsir, see what the colors mean, read at night, and send an ayah as a card. The app is unchanged: the same text, translations, tafsirs, recitations, and content database. No ads, no trackers, no accounts.
 
 ## Release notes (2.7, 345 characters)
 2.7 tidies About. The version and its license stay on the first line, and the credits, for the Quran text, the translations, the tafsirs, the word lists, the fonts, and the two recitations, now stand one tap in behind a Credits row. The letter to the maker stays where it was. Nothing about the reading changed. No ads, no trackers, no accounts.

@@ -166,8 +166,8 @@ object StoreCardSheet {
      * follows it, and the word meanings under it, then search, tafsir, and the
      * colors that explain the page, then the night page and the card the app
      * hands out. Each headline is under eight words, fits one line on every
-     * form, and ends a sentence; the first card also says, in the sub, the
-     * three things the app is free of.
+     * form, and ends a sentence; the first card also says, in the sub, that
+     * the reading is offline and free of ads and accounts.
      *
      * Listening and word meaning stand second and third because they are the
      * two things this app does that a shelf of Quran apps does not, and a
@@ -175,17 +175,27 @@ object StoreCardSheet {
      * and not its feature: three identical Remove rows and a half-empty sheet
      * were the weakest picture in the set, and the listing still says what the
      * reader keeps (owner decision, 1.7).
+     *
+     * The copy speaks to the reader rather than about the app (owner decision,
+     * 2.8). The first card sells the place the app keeps, the recitation sells
+     * the follow, the search sells the word that finds the verse, the tafsir
+     * keeps its ease, the colors say what they mean, and the share card names
+     * the object the app makes. The three languages and the wider search stay
+     * in the listing: a card promises what the screen shows, and the screen
+     * shows a word, not a language count. The word is the spine: the third
+     * card opens its meaning, the fourth its reach through the Book, so the
+     * same noun is deliberate rather than a repeated beat.
      */
     val cards: List<StoreCard> = listOf(
         StoreCard(
             frame = "01-reading",
-            headline = "Built to be read.",
+            headline = "Open where you left off.",
             sub = "Offline. No ads. No account.",
             alt = "Quran reading with Arabic text, English translation, tajweed colors, and the surah and juz above.",
         ),
         StoreCard(
             frame = "02-recitation",
-            headline = "Listen and follow.",
+            headline = "Follow the recitation.",
             sub = null,
             alt = "Al-Fatihah with the recitation pill and the word being recited highlighted on the page.",
             bleeds = false,
@@ -198,7 +208,7 @@ object StoreCardSheet {
         ),
         StoreCard(
             frame = "04-search",
-            headline = "Search three languages.",
+            headline = "A word finds the verse.",
             sub = null,
             alt = "Search results for mercy with matching words highlighted in English translations.",
         ),
@@ -210,7 +220,7 @@ object StoreCardSheet {
         ),
         StoreCard(
             frame = "06-tajweed",
-            headline = "Tajweed, explained.",
+            headline = "Tajweed rules, in color.",
             sub = null,
             alt = "The Tajweed colors page explaining each color family with an Arabic example and its rules.",
         ),
@@ -222,7 +232,7 @@ object StoreCardSheet {
         ),
         StoreCard(
             frame = "08-share-card",
-            headline = "Share ayahs as images.",
+            headline = "Send an ayah as a card.",
             sub = null,
             alt = "The ayah share sheet with a designed image card, English translation, and Share image action.",
             bleeds = false,

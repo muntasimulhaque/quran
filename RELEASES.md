@@ -7,6 +7,53 @@ beside the code it decided, tagged `owner decision`, and in `git log`. Every
 version before 1.0 was the app's private pre-release line; 1.0 is the first
 public release on Google Play.
 
+## 2.8
+
+**2.8 (versionCode 269).** The store's eight cards speak to the reader rather
+than about the app (owner decision, 2.8). The first card sells the place the
+app keeps, "Open where you left off." with "Offline. No ads. No account."
+under it, because returning to the page is the habit a reader of another Quran
+app loses and the one thing this app can promise on the first frame. The
+recitation card sells the follow, "Follow the recitation.", which is the
+rarer picture: the word under the voice is marked as the reciter says it. The
+word meanings card keeps "Understand every word.", the set's best promise,
+and the search card answers it with "A word finds the verse.": the search's
+reach is not a language count, which reads as a limit beside a shelf of apps
+advertising sixty languages, but the word that finds the verse. "Tafsir, one
+tap away." stays, because the tafsir is one tap from the ayah's menu and the
+ease is the benefit; "Tajweed rules, in color." says what the colors are for;
+"Gentle after dark." is unchanged; and "Send an ayah as a card." names the
+object the app makes. The three languages and the wider search stay in the
+listing, where a spec belongs.
+
+Every headline was measured in the app's own Literata at the band's own
+width before it was set: the band is 12 em on all three forms, so a line has
+about 22 to 25 characters, and the tightest line now is "Understand every
+word." at 981.8 of the phone's 1008 pixels. Two lines that were proposed and
+refused are recorded here so they are not proposed again: "Find what you're
+looking for." is 1172.5 pixels, 164.5 over the band, and "Search anything in
+any language." is 1338.5 over 1008 and is also untrue, because the app
+searches Arabic, English, and Bangla and not every language.
+
+**The legs.** The release gate is green on this machine, every one of them by
+exit code: the whole JVM suite, `checkdb`, `search`, `storecards --check`,
+`graphic --check`, lint, and `assembleDebug`. The accessibility leg was
+skipped, and the trigger is a path: no file under `feature-reading/`,
+`feature-search/`, `feature-settings/`, `ui-kit/`, or the reading's own screen
+changed, so the phone's ear had nothing new to hear. No instrumented run was
+owed and none was made: no app surface changed, and the eight frames under the
+cards are the committed captures of the 2.4 session, recomposed rather than
+retaken. The store capture of all three forms was therefore not run, because
+the rule is a change of the glass, and the glass did not move.
+
+**The bundle.** The signed bundle comes from the newest green `build` run on
+`main`, and the run's hash, size, signature, and certificate are recorded in
+this section once it lands.
+
+**What did not change.** No permission moved, no dependency was added, and no
+line of app code changed. The Quran text, every dataset, every pack, the
+reading, the sheets, the hub, and the frames are unchanged.
+
 ## 2.7
 
 **2.7 (versionCode 268).** About is the app's version, its terms, the door to
