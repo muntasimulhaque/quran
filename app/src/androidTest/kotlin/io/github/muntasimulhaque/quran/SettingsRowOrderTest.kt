@@ -49,7 +49,6 @@ class SettingsRowOrderTest {
                     SettingsHub(
                         settings = AppSettings(uiLanguage = "en", wordByWord = true),
                         packs = emptyList(),
-                        recitations = emptyList(),
                         version = "1.0",
                         notificationsBlocked = false,
                         packSetup = null,

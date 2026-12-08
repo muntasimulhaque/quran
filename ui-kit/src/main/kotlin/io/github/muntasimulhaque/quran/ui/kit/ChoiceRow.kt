@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -205,6 +206,74 @@ fun ChoiceRow(
         if (trailing != null) {
             Box(Modifier.padding(start = Space.Row)) { trailing() }
         }
+    }
+}
+
+/**
+ * A switch in a choice list: the one row a list of the app's choice rows
+ * draws for an answer that is on or off. The listening panel draws it for
+ * whether the page follows the reciter, under the voices, the pace, and the
+ * end of the audio, which are all choices (owner decision, 2.6).
+ *
+ * It is [ChoiceRow]'s own rhythm in every measure but the mark: the capsule
+ * the row presses, its inset from the popup's edge, its room over and under
+ * itself, the 48 dp target every row owes a finger, and the name in the
+ * choice's voice. The mark is the app's switch, at the trailing end where a
+ * choice row's action ends, because a switch is 44 wide and the column a
+ * choice's name follows is 22. So the name stands on the row's own inset,
+ * the popup's gutter, where the heads above the rows stand and where the
+ * sheet's own switch rows stand, and not on the line a choice's name begins.
+ *
+ * The row is the control (see [AppSwitch]): a finger that lands on the words
+ * flips it, and a screen reader hears one stop that says the setting, its
+ * value, and that it is a switch. The switch drawn at the row's end is a
+ * picture of the row's state, so the words and the mark can never answer
+ * different taps.
+ */
+@Composable
+fun SwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    /** The tag a test reads the row by, which is the control itself. */
+    tag: String? = null,
+) {
+    val press = remember { MutableInteractionSource() }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = checked,
+                interactionSource = press,
+                indication = null,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+            .minimumInteractiveComponentSize()
+            .padding(
+                start = RowGutter,
+                end = RowGutter,
+                top = CapsuleGutter,
+                bottom = Space.Row - CapsulePad,
+            )
+            .clip(Radii.Pill)
+            .focusRing(press, Radii.Pill)
+            .indication(press, ripple())
+            .padding(start = Space.Row, end = Space.Row, top = CapsulePad, bottom = CapsulePad)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        AppSwitch(
+            checked = checked,
+            modifier = Modifier.padding(start = Space.Row),
+        )
     }
 }
 

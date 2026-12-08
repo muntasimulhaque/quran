@@ -1,11 +1,13 @@
 package io.github.muntasimulhaque.quran
 
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -15,7 +17,7 @@ import io.github.muntasimulhaque.quran.data.AppTheme
 import io.github.muntasimulhaque.quran.data.PackStore
 import io.github.muntasimulhaque.quran.data.SettingsStore
 import io.github.muntasimulhaque.quran.data.UiLanguage
-import io.github.muntasimulhaque.quran.feature.settings.R as SettingsR
+import io.github.muntasimulhaque.quran.feature.playback.R as PlaybackR
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -32,10 +34,13 @@ import java.util.Locale
  * Both recordings are murattal, a fact the pack databases and the About
  * credits already carry. The chooser is where a reader decides who they will
  * hear, and "Husary" alone is the informal form the pill and the notification
- * keep; here the row says "Mahmoud Khalil Al-Husary" over "Murattal"
- * (owner decision, 24.6). The page is the same list the listening panel draws,
- * so a row read here is a row read there, without a recitation's audio in the
- * way of a label.
+ * keep; here the row says "Mahmoud Khalil Al-Husary" over "Murattal" and the
+ * price (owner decision, 24.6). The chooser is the pill's listening panel,
+ * the one place the voices are listed since the settings page that drew a
+ * second copy left (owner decision, 2.6), so the catalog's names are read
+ * where the reader meets them. The panel is opened on Al-Fatiha, whose
+ * recitation ships in the app, so no download stands between the test and the
+ * list.
  *
  * The phone is handed back as it was found, in a finally: every instrumented
  * class in a run shares one process and one set of settings.
@@ -74,23 +79,24 @@ class ReciterLabelsTest {
     val chain: TestRule = RuleChain.outerRule(library).around(rule)
 
     @Test
-    fun theRecitersPageNamesTheWholeVoiceAndItsStyle() {
+    fun theVoiceListNamesTheWholeVoiceAndItsStyle() {
         runBlocking { SettingsStore(context).setUiLanguage(UiLanguage.English.tag) }
         ActivityScenario.launch(MainActivity::class.java).use {
-            openTheRecitersPage(englishWords, "Reciter")
+            openTheListeningPanel(englishWords)
             waitForText("Mahmoud Khalil Al-Husary")
             waitForText("Muhammad Siddiq Al-Minshawi")
             waitForText("Murattal")
             rule.onNodeWithText("Follow the reciter").assertExists()
+            rule.onNodeWithTag("playback-follow").assertIsOn()
             rule.onNodeWithText("Surahs on this device", substring = true).assertDoesNotExist()
         }
     }
 
     @Test
-    fun theRecitersPageNamesTheWholeVoiceAndItsStyleInBangla() {
+    fun theVoiceListNamesTheWholeVoiceAndItsStyleInBangla() {
         runBlocking { SettingsStore(context).setUiLanguage(UiLanguage.Bangla.tag) }
         ActivityScenario.launch(MainActivity::class.java).use {
-            openTheRecitersPage(banglaWords, banglaWords.getString(SettingsR.string.settings_title_reciters))
+            openTheListeningPanel(banglaWords)
             waitForText("মাহমুদ খলিল আল-হুসারি")
             waitForText("মুহাম্মদ সিদ্দিক আল-মিনশাবি")
             waitForText("মুরাত্তাল")
@@ -107,15 +113,39 @@ class ReciterLabelsTest {
         return context.createConfigurationContext(configuration).resources
     }
 
-    private fun openTheRecitersPage(words: android.content.res.Resources, recitersTitle: String) {
+    /**
+     * Opens the pill's listening panel on 1:1: the ayah's door, its Play, and
+     * then the pill's own words. Al-Fatiha's recitation is in the app's
+     * assets in Husary's voice, so Play raises a playing pill with no fetch,
+     * and its words open the whole panel. The voices reach the pill a moment
+     * after it rises, once the scope is known, so the words are tapped again
+     * until the panel's first head shows, the way the review capture does.
+     */
+    private fun openTheListeningPanel(words: android.content.res.Resources) {
         waitForAReading(words)
         revealChrome(words)
-        rule.onNodeWithContentDescription(words.getString(R.string.action_settings)).performClick()
-        rule.waitUntil(timeoutMillis = 20_000) {
-            rule.onAllNodesWithTag("settings-hub", useUnmergedTree = true)
+        rule.onNodeWithTag("door-1:1").performClick()
+        rule.onAllNodesWithText(words.getString(R.string.action_play)).onFirst().performClick()
+        rule.waitUntil(timeoutMillis = 60_000) {
+            rule.onAllNodesWithTag("playback-bar", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        rule.onNodeWithText(recitersTitle).performClick()
+        Thread.sleep(1_500)
+        val head = words.getString(PlaybackR.string.playback_reciter_label)
+        repeat(3) {
+            if (rule.onAllNodesWithText(head).fetchSemanticsNodes().isNotEmpty()) {
+                return
+            }
+            rule.onNodeWithTag("playback-words").performClick()
+            runCatching {
+                rule.waitUntil(timeoutMillis = 5_000) {
+                    rule.onAllNodesWithText(head).fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+        }
+        rule.waitUntil(timeoutMillis = 15_000) {
+            rule.onAllNodesWithText(head).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private fun waitForAReading(words: android.content.res.Resources) {

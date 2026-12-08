@@ -345,11 +345,9 @@ internal fun PlaybackWordsLine(
  * heard in, with what each one would still need for the surah at hand.
  *
  * The name wears a chevron the way every other door in the app does, so the
- * choice is found without a guess. It is a chooser and not a hop to the
- * settings: a reader who wants another voice is not asking where the voices are
- * listed. The settings page is where the voices are managed, with the surahs
- * each one has on the device, not where one is picked for the ayah being heard
- * (owner report, 3.5).
+ * choice is found without a guess. It is a chooser and not a hop to another
+ * surface: a reader who wants another voice is not asking where the voices
+ * are listed, and since 2.6 no other surface lists them (owner report, 3.5).
  *
  * The door carries the app's 48 dp target around its own line, so the thin
  * strip of type and its chevron are not the whole of what a finger has to hit,

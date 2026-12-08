@@ -155,7 +155,6 @@ internal fun ReaderSheets(
                 )
             },
             wordAudio = wordAudio,
-            recitations = viewModel.recitations,
             version = BuildConfig.VERSION_NAME,
             preview = { viewModel.sizePreviewRow() },
             tajweedSample = { viewModel.tajweedSampleAyah() },
@@ -196,7 +195,6 @@ internal fun ReaderSheets(
                         viewModel.setTypeSize(io.github.muntasimulhaque.quran.data.TypeRole.Tafsir, step)
                     }
                 },
-                onFollowReciter = { viewModel.setFollowReciter(it) },
                 onShowTranslation = { viewModel.setShowTranslation(it) },
                 onWordByWord = { viewModel.setWordByWord(it) },
                 onTajweed = { viewModel.setTajweed(it) },
@@ -209,7 +207,6 @@ internal fun ReaderSheets(
                     viewModel.setDailyAyahTime(minute, onReminderPermission)
                 },
                 onOpenNotificationSettings = onOpenNotificationSettings,
-                onSelectRecitation = { viewModel.selectRecitation(it) },
                 onToggleTranslation = { viewModel.toggleTranslationPack(it) },
                 onToggleTafsir = { viewModel.toggleTafsirPack(it) },
                 onInstallPack = { viewModel.installPack(it) },

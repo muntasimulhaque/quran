@@ -54,11 +54,12 @@ internal class WordControl(
 /**
  * The two popups the pill opens, named so the capsule can say which one is
  * standing. A recitation opens the whole listening panel, the voices, the
- * pace, and the end of the audio, because a recitation exists to answer all
- * three. A voice that is not a recitation opens the voices alone: a failure,
- * an unavailable answer, and a download request ask one question, which voice
- * is chosen, and a pace and an ending over a recitation that is not there are
- * answers before the question (owner decision, 9.5).
+ * pace, the end of the audio, and whether the page follows, because a
+ * recitation exists to answer all four. A voice that is not a recitation
+ * opens the voices alone: a failure, an unavailable answer, and a download
+ * request ask one question, which voice is chosen, and a pace, an ending, and
+ * a page's following over a recitation that is not there are answers before
+ * the question (owner decision, 9.5).
  *
  * Which one is open is the view model's state and not the capsule's, so a
  * panel outlives the ayah, the surah, the voice, and the end of the

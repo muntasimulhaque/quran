@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -28,6 +29,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -36,6 +38,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.text.TextLayoutResult
@@ -163,6 +166,7 @@ class PlaybackPillTest {
     private fun showPill(
         onSpeed: (Float) -> Unit = {},
         onEndOfAudio: (EndOfAudio) -> Unit = {},
+        onFollow: (Boolean) -> Unit = {},
         onReciter: (String) -> Unit = {},
         /** The close's own act, which has no shape any more. */
         onStop: () -> Unit = {},
@@ -188,6 +192,7 @@ class PlaybackPillTest {
         measureWidth: Dp? = null,
         speed: Float = 1f,
         end: EndOfAudio = EndOfAudio.CONTINUE_AYAH,
+        follow: Boolean = true,
         /** The offer state, when the leg is about the offer bar. */
         /** The fetch state, when the leg is about the fetch bar. */
         fetch: ListenFetch? = null,
@@ -231,6 +236,8 @@ class PlaybackPillTest {
                         onCancelDownload = onCancelDownload,
                         onSpeed = onSpeed,
                         onEndOfAudio = onEndOfAudio,
+                        follow = follow,
+                        onFollow = onFollow,
                         modifier = pillWidth,
                     )
                 }
@@ -753,10 +760,12 @@ class PlaybackPillTest {
         var speed: Float? = null
         var end: EndOfAudio? = null
         var reciter: String? = null
+        var follow: Boolean? = null
         showPill(
             onSpeed = { speed = it },
             onEndOfAudio = { end = it },
             onReciter = { reciter = it },
+            onFollow = { follow = it },
         )
         fun openThePanel() {
             compose.onNodeWithTag("playback-words").performClick()
@@ -776,6 +785,15 @@ class PlaybackPillTest {
         openThePanel()
         compose.onNodeWithText("Minshawi").performClick()
         assertEquals("the voice must reach the pill's setter", "minshawi", reciter)
+        compose.onNodeWithTag("app-popup").assertDoesNotExist()
+
+        // The page's switch is an answer too. The row is on when the panel
+        // opens, so the tap turns it off and the panel goes
+        // (owner decision, 2.6). The row is scrolled into view first,
+        // because a small glass keeps it under the fold.
+        openThePanel()
+        compose.onNodeWithTag("playback-follow").performScrollTo().performClick()
+        assertEquals("the follow must reach the pill's setter", false, follow)
         compose.onNodeWithTag("app-popup").assertDoesNotExist()
     }
 
@@ -1424,9 +1442,25 @@ class PlaybackPillTest {
     fun theListeningPanelsSectionsAreHeads() {
         showPill()
         compose.onNodeWithTag("playback-words").performClick()
-        listOf("Reciter", "Playback speed", "When the audio ends").forEach { head ->
+        listOf("Reciter", "Playback speed", "When the audio ends", "The page").forEach { head ->
             compose.onNodeWithText(head).assert(isHeading())
         }
+    }
+
+    /**
+     * The panel carries the page's switch, on by default: whether the reading
+     * follows the reciter used to stand on the settings page that chose the
+     * reciter, and it is the panel's fourth section now, a head of its own
+     * over one switch row (owner decision, 2.6).
+     */
+    @Test
+    fun thePanelCarriesTheFollowSwitchOnByDefault() {
+        showPill()
+        compose.onNodeWithTag("playback-words").performClick()
+        compose.onNodeWithTag("app-popup").assertExists()
+        compose.onNodeWithText("The page").assert(isHeading())
+        compose.onNodeWithText("Follow the reciter").assertExists()
+        compose.onNodeWithTag("playback-follow").assertIsOn().assert(isToggleable())
     }
 
     /**

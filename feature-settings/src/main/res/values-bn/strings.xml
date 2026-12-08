@@ -24,7 +24,6 @@
     <string name="settings_daily_picker_around">আয়াতটি এই ঘণ্টার আশেপাশেই আসবে।</string>
     <string name="settings_cancel">বাতিল</string>
     <string name="settings_set">নির্ধারণ করুন</string>
-    <string name="settings_title_follow">তিলাওয়াতের সাথে চলুন</string>
     <string name="settings_row_translation">অনুবাদ</string>
     <string name="settings_title_show_translation">অনুবাদ দেখান</string>
     <string name="settings_row_words">শব্দের অর্থ ও উচ্চারণ</string>
@@ -90,7 +89,6 @@
 
     <string name="settings_title_appearance">থিম</string>
     <string name="settings_title_text">লেখার আকার</string>
-    <string name="settings_title_reciters">তিলাওয়াতকারী</string>
     <string name="settings_title_translations">অনুবাদ</string>
     <string name="settings_translations_full">একসাথে সর্বোচ্চ %1$dটি অনুবাদ চালু থাকতে পারে। আরেকটি পড়তে একটি বন্ধ করুন।</string>
     <string name="settings_title_tafsirs">তাফসীর</string>

@@ -1071,7 +1071,8 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     fun removePack(id: String) = library.remove(id)
 
     /**
-     * The reader's reciter, chosen in settings or on the playing pill: it
+     * The reader's reciter, chosen on the playing pill, or the voice of a
+     * reciter pack the library has just installed at the reader's ask: it
      * becomes the default, and an ayah already playing moves to it. The move
      * goes through the same door Play uses, so a reciter whose timings or
      * audio are not on the device is offered, never reported as unavailable.
@@ -1507,7 +1508,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
             // The chosen voice's timing pack is the one schema attached
             // beside the core, so the choice is what reopens the library
             // over it, and the price is read once the new voice's rows are
-            // attached, the same door the settings page uses (owner
+            // attached, the same door `selectRecitation` uses (owner
             // decision, 20.0; 20.4 gave the pill's chooser the same
             // refresh).
             library.refresh()

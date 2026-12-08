@@ -72,8 +72,9 @@ import io.github.muntasimulhaque.quran.uikit.R as UiKitR
  * for the second line because the block is as wide as its wider line, not the
  * sum of both: one line of the four facts is 247 dp in Bangla at the default
  * type, where 236 are there. The panel it opens is one panel: the voices, the
- * pace, and what happens at the end of the audio. The order is the offer's own
- * grammar, who is reading before where, and now it is the reading order of a
+ * pace, what happens at the end of the audio, and whether the page follows.
+ * The order is the offer's own grammar, who is reading before where, and now
+ * it is the reading order of a
  * lockup too. The voices that are not a recitation keep one line, the name
  * beside the state's sentence, and their name opens the voice list alone,
  * because the pace and the end answer a recitation that is not there (owner
@@ -203,6 +204,9 @@ fun PlaybackBar(
      * settings. */
     onSpeed: (Float) -> Unit = {},
     onEndOfAudio: (EndOfAudio) -> Unit = {},
+    /** Whether the page follows the reciter, set from the panel's own switch. */
+    follow: Boolean = true,
+    onFollow: (Boolean) -> Unit = {},
     /**
      * Which of the pill's two popups is open, and the door back to that
      * state. It is held above the pill because the panel is the reader's and
@@ -540,6 +544,8 @@ fun PlaybackBar(
                             onReciter = onReciter,
                             onSpeed = onSpeed,
                             onEndOfAudio = onEndOfAudio,
+                            follow = follow,
+                            onFollow = onFollow,
                         )
                     }
                 }

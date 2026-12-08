@@ -237,6 +237,8 @@ internal fun BottomStack(
                 end = viewModel.settings.endOfAudio,
                 onSpeed = { viewModel.setPlaybackSpeed(it) },
                 onEndOfAudio = { viewModel.setEndOfAudio(it) },
+                follow = viewModel.settings.followReciter,
+                onFollow = { viewModel.setFollowReciter(it) },
             )
         }
     }

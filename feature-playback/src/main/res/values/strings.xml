@@ -36,4 +36,12 @@
     <string name="playback_continue_surah">Continue to the next surah</string>
     <string name="playback_stop_after_ayah">Stop after this ayah</string>
     <string name="playback_end_label">When the audio ends</string>
+    <!-- The panel's fourth section: whether the page follows the reciter,
+         the one answer in the panel that is a switch. The head names the
+         subject the way the other three heads do, so the row never reads as
+         a sixth answer to the end of the audio, and the row's own name is
+         the switch's sentence, moved from the settings page that chose the
+         reciter (owner decision, 2.6). -->
+    <string name="playback_follow_label">The page</string>
+    <string name="playback_follow">Follow the reciter</string>
 </resources>

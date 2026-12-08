@@ -23,4 +23,6 @@
     <string name="playback_continue_surah">পরের সূরায় চালিয়ে যান</string>
     <string name="playback_stop_after_ayah">এই আয়াতের পর থামুন</string>
     <string name="playback_end_label">তিলাওয়াত শেষ হলে</string>
+    <string name="playback_follow_label">পাতা</string>
+    <string name="playback_follow">তিলাওয়াতের সাথে চলুন</string>
 </resources>

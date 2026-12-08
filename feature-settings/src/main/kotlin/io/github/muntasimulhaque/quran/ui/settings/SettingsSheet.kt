@@ -19,7 +19,6 @@ import io.github.muntasimulhaque.quran.data.AppSettings
 import io.github.muntasimulhaque.quran.data.Ayah
 import io.github.muntasimulhaque.quran.data.ContentPack
 import io.github.muntasimulhaque.quran.data.DownloadError
-import io.github.muntasimulhaque.quran.data.Recitation
 import io.github.muntasimulhaque.quran.data.ReadingRow
 import io.github.muntasimulhaque.quran.data.TypeRole
 import io.github.muntasimulhaque.quran.data.WordAudioState
@@ -40,14 +39,12 @@ data class SettingsActions(
     val onLanguage: (String) -> Unit = {},
     val onTheme: (AppTheme) -> Unit = {},
     val onTypeSize: (TypeRole, Float) -> Unit = { _, _ -> },
-    val onFollowReciter: (Boolean) -> Unit = {},
     val onShowTranslation: (Boolean) -> Unit = {},
     val onWordByWord: (Boolean) -> Unit = {},
     val onTajweed: (Boolean) -> Unit = {},
     val onDailyAyah: (Boolean) -> Unit = {},
     val onDailyAyahTime: (Int) -> Unit = {},
     val onOpenNotificationSettings: () -> Unit = {},
-    val onSelectRecitation: (String) -> Unit = {},
     val onToggleTafsir: (String) -> Unit = {},
     val onToggleTranslation: (String) -> Unit = {},
     val onInstallPack: (String) -> Unit = {},
@@ -81,7 +78,6 @@ fun SettingsSheet(
     packs: List<ContentPack>,
     packSetup: PackSetupState?,
     wordAudio: WordAudioState = WordAudioState(),
-    recitations: List<Recitation>,
     version: String,
     preview: suspend () -> ReadingRow?,
     tajweedSample: suspend () -> Ayah?,
@@ -152,7 +148,6 @@ fun SettingsSheet(
                     SettingsHub(
                         settings = settings,
                         packs = packs,
-                        recitations = recitations,
                         version = version,
                         notificationsBlocked = notificationsBlocked(),
                         packSetup = packSetup,
@@ -190,11 +185,6 @@ fun SettingsSheet(
                     SettingsPage.FontSize -> TextPage(settings, preview) { role, step ->
                         actions.onTypeSize(role, step)
                     }
-                    SettingsPage.Reciters -> RecitersPage(
-                        settings = settings,
-                        packs = packs,
-                        actions = actions,
-                    )
                     SettingsPage.Daily -> DailyPage(
                         settings = settings,
                         notificationsBlocked = notificationsBlocked(),

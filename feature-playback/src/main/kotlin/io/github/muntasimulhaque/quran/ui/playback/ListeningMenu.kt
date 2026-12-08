@@ -18,12 +18,14 @@ import io.github.muntasimulhaque.quran.ui.kit.ChoiceRow
 import io.github.muntasimulhaque.quran.ui.kit.SectionHead
 import io.github.muntasimulhaque.quran.ui.kit.ScaleRow
 import io.github.muntasimulhaque.quran.ui.kit.SpeedSteps
+import io.github.muntasimulhaque.quran.ui.kit.SwitchRow
 import io.github.muntasimulhaque.quran.ui.kit.speedText
 import io.github.muntasimulhaque.quran.ui.theme.Space
 
 /**
  * The whole of what a reader can change about the recitation, in one panel:
- * who is reading, how fast, and what happens when the audio ends.
+ * who is reading, how fast, what happens when the audio ends, and whether
+ * the page follows the voice.
  *
  * The voices lead, because the block that opens the panel leads with the
  * reciter's name; the pace and the answers follow, in the order the listening
@@ -41,6 +43,18 @@ import io.github.muntasimulhaque.quran.ui.theme.Space
  * did not need. The voices keep the app's choice row, with the leading mark
  * and what that voice would still need for the surah at hand, so a reciter is
  * chosen with its price in view.
+ *
+ * **The page's switch is the fourth section** (owner decision, 2.6). Whether
+ * the reading follows the reciter used to stand on the settings page that
+ * chose the reciter, the one tenant of that page the pill did not have. The
+ * page left, because it had become a second door to the pill's own voice
+ * list and the two had drifted: the pill closes its list while a package is
+ * on its way, since there is nothing to choose between, and the page stayed
+ * open, so a voice chosen there during a fetch was overwritten by the voice
+ * the fetch delivered when it landed. The switch stands here now, under the
+ * head The page, in the pill's own cloth, and it puts the panel away like
+ * every other answer, because the reading itself says whether the page
+ * moved.
  *
  * **Every answer puts the panel away** (owner decision, 9.7). The voice list
  * has always closed on its choice, and the pace and the ending follow it. One
@@ -70,12 +84,27 @@ internal fun ColumnScope.ListeningPanel(
     end: EndOfAudio,
     onSpeed: (Float) -> Unit,
     onEndOfAudio: (EndOfAudio) -> Unit,
+    /** Whether the page follows the reciter from ayah to ayah. */
+    follow: Boolean,
+    onFollow: (Boolean) -> Unit,
 ) {
     if (options.isNotEmpty()) {
         MenuLabel(stringResource(R.string.playback_reciter_label))
         ReciterChoices(options = options, selected = selected, onChoose = onChoose)
     }
     ListeningMenu(speed = speed, end = end, onSpeed = onSpeed, onEndOfAudio = onEndOfAudio)
+    // The page's one answer, last because it is the one question in the
+    // panel that is not about the audio: whether the reading moves to the
+    // ayah being heard. It stands under a head of its own so it never reads
+    // as a sixth answer to the end of the audio, and a screen reader jumps
+    // to it as it does to the other three (owner decision, 2.6).
+    MenuLabel(stringResource(R.string.playback_follow_label))
+    SwitchRow(
+        title = stringResource(R.string.playback_follow),
+        checked = follow,
+        onCheckedChange = onFollow,
+        tag = "playback-follow",
+    )
 }
 
 /**

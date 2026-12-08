@@ -18,6 +18,8 @@ internal fun ColumnScope.PillMenuBody(
     onReciter: (String) -> Unit,
     onSpeed: (Float) -> Unit,
     onEndOfAudio: (EndOfAudio) -> Unit,
+    follow: Boolean,
+    onFollow: (Boolean) -> Unit,
 ) {
     when (openMenu) {
         // The whole of the listening, for a recitation
@@ -45,6 +47,11 @@ internal fun ColumnScope.PillMenuBody(
             onEndOfAudio = {
                 onDismiss()
                 onEndOfAudio(it)
+            },
+            follow = follow,
+            onFollow = {
+                onDismiss()
+                onFollow(it)
             },
         )
         // The voices alone, for a voice that has no

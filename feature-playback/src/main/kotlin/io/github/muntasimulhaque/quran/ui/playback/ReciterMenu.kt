@@ -13,9 +13,13 @@ import io.github.muntasimulhaque.quran.ui.kit.contentPackStyle
 /**
  * The reciters, as the list the playing pill carries.
  *
- * One list, in one shape: the playing pill carries it at the head of its
- * listening panel, and the Reciters page draws the same choice in its rows. A
- * reciter who is already chosen wears the app's one leading radio mark, so
+ * One list, in one shape, in one place: the playing pill carries it at the
+ * head of its listening panel, and nothing else draws it. The settings page
+ * that drew the same choice left in 2.6, because two doors to one choice had
+ * drifted: the pill closes this list while a package is on its way, where the
+ * page stayed open, and a voice chosen there during a fetch was overwritten
+ * by the voice the fetch delivered (owner decision, 2.6). A reciter who is
+ * already chosen wears the app's one leading radio mark, so
  * the pill and the page draw the same control and a screen reader hears the
  * chosen row as the chosen one; every other row says what that reciter would
  * still need for the surah at hand, so the choice is made with the price in

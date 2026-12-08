@@ -33,7 +33,6 @@
     <string name="settings_daily_picker_around">The ayah arrives around this hour.</string>
     <string name="settings_cancel">Cancel</string>
     <string name="settings_set">Set</string>
-    <string name="settings_title_follow">Follow the reciter</string>
     <string name="settings_row_translation">Translation</string>
     <string name="settings_title_show_translation">Show translation</string>
     <string name="settings_row_words">Word meanings and pronunciation</string>
@@ -113,7 +112,6 @@
 
     <string name="settings_title_appearance">Theme</string>
     <string name="settings_title_text">Font size</string>
-    <string name="settings_title_reciters">Reciter</string>
     <string name="settings_title_translations">Translations</string>
     <!-- The page holds four columns, so the fifth row is drawn quiet and this
          line says why. The number is the cap itself, so the sentence cannot

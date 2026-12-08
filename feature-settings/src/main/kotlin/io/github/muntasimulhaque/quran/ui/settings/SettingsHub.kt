@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import io.github.muntasimulhaque.quran.data.AppSettings
 import io.github.muntasimulhaque.quran.data.ContentPack
-import io.github.muntasimulhaque.quran.data.Recitation
 import io.github.muntasimulhaque.quran.data.UiLanguage
 import io.github.muntasimulhaque.quran.data.hasChosenTranslation
 import io.github.muntasimulhaque.quran.data.readingMetrics
@@ -19,12 +18,11 @@ import io.github.muntasimulhaque.quran.data.wantedWordsPack
 import io.github.muntasimulhaque.quran.feature.settings.R
 import io.github.muntasimulhaque.quran.ui.kit.languageChoiceName
 import io.github.muntasimulhaque.quran.ui.kit.localizedDigits
-import io.github.muntasimulhaque.quran.ui.kit.reciterName
 import io.github.muntasimulhaque.quran.ui.theme.Literata
 
 /** The pages the settings hub opens, one at a time. */
 enum class SettingsPage {
-    Language, Theme, FontSize, Reciters, Daily, Translations, Tafsirs, Words, Tajweed, Marks, About,
+    Language, Theme, FontSize, Daily, Translations, Tafsirs, Words, Tajweed, Marks, About,
 }
 
 @Composable
@@ -33,7 +31,6 @@ fun SettingsPage.title(): String = stringResource(
         SettingsPage.Language -> R.string.settings_title_language
         SettingsPage.Theme -> R.string.settings_title_appearance
         SettingsPage.FontSize -> R.string.settings_title_text
-        SettingsPage.Reciters -> R.string.settings_title_reciters
         SettingsPage.Daily -> R.string.settings_title_daily
         SettingsPage.Translations -> R.string.settings_title_translations
         SettingsPage.Tafsirs -> R.string.settings_title_tafsirs
@@ -57,10 +54,14 @@ private fun themeSummary(settings: AppSettings): String = settings.theme.name()
  * The hub: one row per setting, each carrying where it stands, so a reader
  * can see their own setup at a glance and open only what they came to change.
  *
- * The eleven rows read as one list, ordered by what a reader comes to change: the
+ * The ten rows read as one list, ordered by what a reader comes to change: the
  * size of the text first, because that is the row this list is opened for most,
- * then the ground and the language, then the reading's own choices, the voice,
- * the reminder, and the app. It used to lead with the app's own surfaces on the
+ * then the ground and the language, then the reading's own choices, the
+ * reminder, and the app. The voice is not a row: it is chosen on the pill,
+ * where the listening is, and the page that chose it left with its row,
+ * because two doors to one choice had drifted and the pill's door is the one
+ * that knows when a package is on its way (owner decision, 2.6). It used to
+ * lead with the app's own surfaces on the
  * reasoning that they are the words everything else is read in; that is a
  * designer's reason and not a reader's (owner decision, 16.6). About is the
  * list's last row like any other. Every row keeps the same room above and below
@@ -69,7 +70,7 @@ private fun themeSummary(settings: AppSettings): String = settings.theme.name()
  * **The hub carries no leading icons** (owner decision, 18.2). The
  * value under each name is the row's sign: Aa is the text size, System is
  * the ground, English is the language, the pack names are the reading,
- * Minshawi is the voice, 8 AM is the reminder. A 20 dp leading mark would
+ * 8 AM is the reminder. A 20 dp leading mark would
  * take 32 dp from the words and move them off the page's gutter, and the
  * icon set is a vocabulary of controls and states, not categories. The row's
  * one mark is the chevron that says it opens.
@@ -78,7 +79,6 @@ private fun themeSummary(settings: AppSettings): String = settings.theme.name()
 fun SettingsHub(
     settings: AppSettings,
     packs: List<ContentPack>,
-    recitations: List<Recitation>,
     version: String,
     notificationsBlocked: Boolean,
     packSetup: PackSetupState?,
@@ -143,10 +143,6 @@ fun SettingsHub(
             summary = tafsirSummary(settings, packs),
             modifier = Modifier.testTag("row-tafsirs"),
         ) { onOpen(SettingsPage.Tafsirs) }
-        PageRow(
-            title = stringResource(R.string.settings_title_reciters),
-            summary = reciterRowName(settings, packs, recitations),
-        ) { onOpen(SettingsPage.Reciters) }
         // The daily ayah: one ayah a day, in the reader's own hour. The hour
         // is the row's value, and the page behind it is where the reminder is
         // turned on and the hour set.
@@ -180,23 +176,6 @@ private fun FontSizeSample(settings: AppSettings) {
         fontSize = settings.readingMetrics().translationSp.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-}
-
-/**
- * The reader's reciter, in the reader's own language: the hub row used to
- * draw the catalog's English name beside a Bangla interface, and the name is
- * now the catalog's own pair, read where the row is drawn
- * (owner decision, 8.3, 20.2).
- */
-@Composable
-private fun reciterRowName(
-    settings: AppSettings,
-    packs: List<ContentPack>,
-    recitations: List<Recitation>,
-): String {
-    val chosen = recitations.firstOrNull { it.id == settings.recitation }
-    return chosen?.let { reciterName(packs, it.id, it.name) }
-        ?: stringResource(R.string.settings_none_yet)
 }
 
 /**

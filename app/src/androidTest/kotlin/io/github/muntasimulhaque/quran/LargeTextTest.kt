@@ -107,7 +107,6 @@ class LargeTextTest {
                         SettingsHub(
                             settings = AppSettings(),
                             packs = emptyList(),
-                            recitations = emptyList(),
                             version = "14.7",
                             notificationsBlocked = false,
                             packSetup = null,

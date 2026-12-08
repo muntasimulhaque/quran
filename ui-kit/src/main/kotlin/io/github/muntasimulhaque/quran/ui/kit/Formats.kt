@@ -71,8 +71,8 @@ fun formatBytes(bytes: Long): String {
  *
  * The names are content: the catalog carries each pack's English name and its
  * Bangla one, and [packName] is the one rule that picks between them. The
- * reciters are packs too, so the pill, the offer, the settings list, the
- * About page, and the reading's footnote line all name a pack through here
+ * reciters are packs too, so the pill, the offer, the About page, and the
+ * reading's footnote line all name a pack through here
  * and a pack added later is named without a line of app code. A composable
  * because the language is the composition's, and the pure rule is tested
  * without a window, the way [speedText] is (owner decision, 20.2).
@@ -117,8 +117,8 @@ fun contentPackStyle(style: String, styleBn: String): String {
 
 /**
  * One reciter's pack, the one the catalog ids `reciter-<voice>`. The voice
- * list, the pill, and the settings row all hold a voice id while the catalog
- * holds the pack, so the lookup stands here once and no surface spells the
+ * list and the pill hold a voice id while the catalog holds the pack, so the
+ * lookup stands here once and no surface spells the
  * id's shape itself (owner decision, 20.2).
  */
 fun List<ContentPack>.reciterPack(voice: String): ContentPack? =
