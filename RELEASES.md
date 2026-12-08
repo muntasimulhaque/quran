@@ -46,9 +46,17 @@ cards are the committed captures of the 2.4 session, recomposed rather than
 retaken. The store capture of all three forms was therefore not run, because
 the rule is a change of the glass, and the glass did not move.
 
-**The bundle.** The signed bundle comes from the newest green `build` run on
-`main`, and the run's hash, size, signature, and certificate are recorded in
-this section once it lands.
+**The bundle.** The signed bundle comes from `build` run 48105560041, green on
+`main` for the commit `3d426a54`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+signed-bundle job signed the result. The signed bundle `quran-2.8-vc269.aab`
+has SHA-256
+`9a18725f30cc22f37ab0034978d0d0441bbfe5e2a1600719c56d5d3ec7c8c3a9` and measures
+15,194,331 bytes, and the workflow's own `.sha256` names the same hash.
+`jarsigner` says `jar verified.` and names the certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under. The debug APK built from
+this commit declares versionCode 269 and versionName 2.8.
 
 **What did not change.** No permission moved, no dependency was added, and no
 line of app code changed. The Quran text, every dataset, every pack, the
