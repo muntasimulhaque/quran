@@ -15,7 +15,7 @@ PNG with no alpha.
 
 # Store kit
 
-Version: 2.4 (versionCode 265)
+Version: 2.5 (versionCode 266)
 
 ## Listing
 
@@ -297,6 +297,9 @@ The recitation frame is captured last on purpose. It is the one frame that
 leaves a player running, so every still page is taken before it and the player
 is stopped after the capture. Its place in the store set is second, where a
 reader meets the voice before the study tools.
+
+## Release notes (2.5, 399 characters)
+2.5 keeps the daily ayah on time. The reminder used to arrive a quarter of an hour or more after the hour you chose. It is now held by your phone's own scheduler and arrives within a minute or two when the phone is awake, and around the hour when it is not. Nothing else changed: no new permission, still one reminder a day, and the reading opens where you left it. No ads, no trackers, no accounts.
 
 ## Release notes (2.4, 473 characters)
 2.4 explains the marks on the page. A new page in Settings names each sign the printed mushaf carries, on a word from the reading: the quarter hizb, the fifteen verses of prostration and why schools count them differently, where to stop and where not to, and the brief pause. A verse of prostration is now spoken to TalkBack. The Bangla name of Surah 11 is হূদ, the spelling of its source index, and two Bangla sentences read more plainly. No ads, no trackers, no accounts.
