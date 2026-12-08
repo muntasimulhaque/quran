@@ -58,6 +58,10 @@ has SHA-256
 the same key every release since 21.4 shipped under. The debug APK built from
 this commit declares versionCode 269 and versionName 2.8.
 
+The 2.8 bundle was submitted for Play review, and the hand-off copy in
+`play-store/aab/` was deleted once Play had it, so a stale bundle can never be
+uploaded twice.
+
 **What did not change.** No permission moved, no dependency was added, and no
 line of app code changed. The Quran text, every dataset, every pack, the
 reading, the sheets, the hub, and the frames are unchanged.
