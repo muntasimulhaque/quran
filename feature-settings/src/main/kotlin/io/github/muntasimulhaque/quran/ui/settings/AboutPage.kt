@@ -40,7 +40,7 @@ import io.github.muntasimulhaque.quran.ui.theme.Space
  * written.
  *
  * Corrections and rights requests travel to the maker's own inbox, and the
- * page's last row is the door to it: a letter the reader's mail app composes,
+ * page ends with the door to it: a letter the reader's mail app composes,
  * never analytics and never an account (owner decision, 16.1). The project
  * repository remains the fallback for a phone with no mail app, so a tap is
  * never dead.

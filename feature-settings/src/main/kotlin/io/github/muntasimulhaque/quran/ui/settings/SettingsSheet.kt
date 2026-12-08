@@ -159,7 +159,13 @@ fun SettingsSheet(
                         version = version,
                         notificationsBlocked = notificationsBlocked(),
                         packSetup = packSetup,
-                        onOpen = { page = it },
+                        // A row always opens its own page, so a credits page
+                        // left open can never stand over a page the reader has
+                        // just chosen.
+                        onOpen = {
+                            page = it
+                            credits = false
+                        },
                     )
                 }
             } else if (credits && open == SettingsPage.About) {

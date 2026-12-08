@@ -47,8 +47,8 @@ private const val SEPARATOR = " · "
  * app tried the second picture once: a stack of two sheets read as two windows,
  * and it printed the same credits twice, once on About and once behind the
  * door. This page has no twin and no door of its own. Two taps from the hub is
- * the depth the platform's own Settings keeps its license list at, and a third
- * level is where a reader stops knowing how far back they are.
+ * one fewer than the platform's own Settings asks before its license list, and
+ * a third level is where a reader stops knowing how far back they are.
  *
  * The shape is the sheet's own, one step quieter than its rows: a name in the
  * reading size, and under it one line that says what the thing is, its maker

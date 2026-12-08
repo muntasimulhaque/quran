@@ -1,5 +1,6 @@
 package io.github.muntasimulhaque.quran
 
+import android.accessibilityservice.AccessibilityService
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -94,6 +95,20 @@ class AboutLanguageTest {
             compose.onAllNodesWithText("QPC Hafs", substring = true)
                 .fetchSemanticsNodes().isEmpty(),
         )
+
+        // Back from the credits is About again, not the hub: the credits are a
+        // page of this sheet, and the page they opened from is where they
+        // return (owner decision, 2.7).
+        back()
+        compose.waitUntil(timeoutMillis = 15_000) {
+            compose.onAllNodesWithText(
+                compose.activity.getString(SettingsR.string.about_group_content),
+            ).fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodesWithTag("row-credits").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(
+            compose.activity.getString(SettingsR.string.about_version_license, version),
+        ).assertExists()
     }
 
     /** The reading, the chrome, Settings, and the About row at the hub's foot. */
@@ -131,5 +146,19 @@ class AboutLanguageTest {
                 compose.activity.getString(SettingsR.string.about_group_content),
             ).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    /**
+     * The phone's own Back, the way a reader leaves a page. The settings sheet
+     * is its own window with its own back handling, so the press is the
+     * system's global action, the way `AccessibilityTest` presses it: the
+     * activity's dispatcher never sees an event while a sheet is up, and a
+     * press through it closes the reading instead of stepping back inside the
+     * sheet.
+     */
+    private fun back() {
+        InstrumentationRegistry.getInstrumentation().uiAutomation
+            .performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+        compose.waitForIdle()
     }
 }
