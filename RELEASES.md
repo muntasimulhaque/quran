@@ -38,6 +38,19 @@ clean install: 45 and 2 tests, none failed and none ignored. The Bangla
 capture ran on `quran_phone` and wrote `bn-01-reading` and `bn-02-settings`.
 No store capture is owed: no card shows the hub or the panel.
 
+**The bundle.** The signed bundle comes from `build` run 48072348839, green on
+`main` for the commit `11b6e09a`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+workflow rendered the feature graphic as evidence. The signed bundle
+`quran-2.6-vc267.aab` has SHA-256
+`dae4d6d58394bdbef60fc35123676047975c5f871a22f3e49b5aaf9ff013f125` and measures
+15,190,594 bytes, and the workflow's own `.sha256` names the same hash.
+`jarsigner` says `jar verified` and names the signer
+`CN=Count & Play Admin, OU=Engineering, O=Count & Play, C=US`, certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under. The debug APK built from
+this commit declares versionCode 267 and versionName 2.6.
+
 **What did not change.** No permission moved and no dependency was added. The
 Quran text, every dataset, and every pack are unchanged, and the hub's other
 ten rows and the pages behind them are unchanged.
