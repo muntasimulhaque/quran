@@ -46,6 +46,20 @@ either, so the leg could not show them (owner decision, 2.7). No store capture
 is owed: no card shows About, and `storecards --check` says the cards are
 current.
 
+**The bundle.** The signed bundle comes from `build` run 48087987414, green on
+`main` for the commit `2c6379ef`: the gates job passed the whole JVM suite,
+`checkdb`, `search`, `storecards --check`, lint, and `assembleDebug`, and the
+signed-bundle job signed the result. The signed bundle `quran-2.7-vc268.aab`
+has SHA-256
+`4e8f8e5c21533b98045a00c1ceccac7e66bdb981b1c699f8b352f8cc731e16ce` and measures
+15,194,343 bytes, and the workflow's own `.sha256` names the same hash.
+`jarsigner` says `jar verified.` and names the signer
+`CN=Count & Play Admin, OU=Engineering, O=Count & Play, C=US`, certificate
+`53:7D:09:D2:03:00:12:9E:97:3B:79:45:31:6B:FE:24:CF:AD:CF:BC:77:EE:C5:22:9C:BF:30:17:0D:9D:E5:21`,
+the same key every release since 21.4 shipped under, and says the certificate
+will expire on 2081-04-15. The debug APK built from this commit declares
+versionCode 268 and versionName 2.7.
+
 **What did not change.** No permission moved and no dependency was added. The
 Quran text, every dataset, every pack, the reading, the sheets, and the hub
 are unchanged.
